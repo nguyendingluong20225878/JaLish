@@ -6,7 +6,7 @@ JaLish giúp người Việt đã có nền tảng tiếng Nhật và tiếng An
 
 ## Bắt đầu
 
-1. Đọc [intent.md](intent.md), [đặc tả](docs/spec/system-spec.md), rồi [quy trình ADLC](docs/adlc/operating-model.md).
+1. Đọc [intent.md](intent.md), [đặc tả](docs/spec/system-spec.md), rồi [sổ tay ADLC chi tiết](docs/adlc/jalish-adlc-handbook.md) và [quy trình ngắn](docs/adlc/operating-model.md).
 2. Bắt đầu với [workstream 000 Foundation](workstreams/000-foundation/intent.md): hoàn thiện spec của lát cắt, plan, tasks và evals trước khi triển khai.
 3. Mỗi task tạo một branch/PR riêng; cập nhật tài liệu, code và test trong cùng thay đổi. Chỉ đánh dấu xong khi có bằng chứng đạt eval.
 4. Sau Foundation, mở workstream tiếp theo cho Auth, Content, Learning, Review, Progress và Release theo backlog E1–E6 của đặc tả.
@@ -21,6 +21,7 @@ JaLish/
 ├── docs/
 │   ├── spec/system-spec.md         Đặc tả hệ thống baseline
 │   ├── adlc/operating-model.md     Quy trình artifact, gate, trách nhiệm
+│   ├── adlc/jalish-adlc-handbook.md  Sổ tay thực thi ADLC
 │   └── adr/                       Quyết định kiến trúc có phiên bản
 ├── workstreams/
 │   └── 000-foundation/             Intent → spec → plan → tasks → evals
@@ -33,4 +34,6 @@ JaLish/
 ```
 
 Nguồn Page: https://chatgpt.com/space/page_ab9af5233fd881919aa9f1d42457bdc9. File trong repo là bản được quản lý phiên bản kể từ lúc khởi tạo.
+
+
 
