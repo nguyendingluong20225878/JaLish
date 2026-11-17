@@ -1,0 +1,15 @@
+.env
+.env.*
+!.env.example
+**/bin/
+**/obj/
+**/.dart_tool/
+**/build/
+**/.flutter-plugins*
+**/coverage/
+**/TestResults/
+**/node_modules/
+**/.DS_Store
+**/Thumbs.db
+*.log
+

@@ -1,0 +1,20 @@
+# Workstream 000 — Foundation
+
+**Trạng thái:** Proposed. **Epic:** E0 trong [baseline](../../docs/spec/system-spec.md#11-kiểm-thử-backlog-và-definition-of-done).
+
+## Mục tiêu
+
+Dựng bộ khung có thể chạy và kiểm chứng cho Flutter learner/CMS, .NET API/worker và PostgreSQL. Một developer mới có thể khởi chạy local, thấy health/readiness, xem OpenAPI và chạy CI mà không cần secret production.
+
+## Trong phạm vi
+
+Solution/project, dependency boundaries, Compose local, migration đầu tiên, health/readiness, OpenAPI, log/trace cơ bản, CI build/test, env example, README chạy local. Nội dung học, auth và FSRS sẽ ở workstream tiếp theo.
+
+## Acceptance criteria
+
+- Fresh checkout chạy được local bằng lệnh được ghi trong README.
+- API health và readiness phân biệt tiến trình sống với DB sẵn sàng.
+- Migration lên database mới và chạy lại không lỗi; có cách tạo DB sạch cho test.
+- CI build/test backend và frontend, kiểm tra format; báo đỏ khi một bước hỏng.
+- Secret local được đưa qua env; không có secret thật trong repo.
+

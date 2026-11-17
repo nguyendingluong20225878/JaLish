@@ -1,0 +1,6 @@
+# Architecture Decision Records
+
+Tạo `ADR-NNNN-ten-quyet-dinh.md` khi lựa chọn ảnh hưởng kiến trúc, dữ liệu, contract, bảo mật, chi phí hoặc vận hành. Mỗi ADR ghi: trạng thái, bối cảnh, lựa chọn, lý do, lựa chọn khác đã xem, tác động migration/rollback, người chịu trách nhiệm, ngày quyết định.
+
+Các ADR còn phải xác nhận theo §13 của [đặc tả](../spec/system-spec.md): sizing và chi phí production, nguồn/giấy phép 500 cặp + audio, retention/xóa dữ liệu theo thị trường phát hành, capacity sau load test. Không đánh dấu đã chốt trước khi có bằng chứng.
+

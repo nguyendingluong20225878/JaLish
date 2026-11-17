@@ -1,0 +1,12 @@
+# Tasks — Foundation
+
+Chỉ đánh dấu Done sau khi có bằng chứng trong [evals.md](evals.md) và PR.
+
+- [ ] T001 — Khóa SDK/runtime/image versions; README nêu lệnh setup và cách kiểm tra. Phụ thuộc: không.
+- [ ] T002 — Tạo backend solution/project references đúng dependency graph; build và dependency test. Phụ thuộc: T001.
+- [ ] T003 — Tạo Compose API/worker/Postgres/Mailpit + env example, không commit secret. Phụ thuộc: T002.
+- [ ] T004 — Health/live, health/ready, migration đầu tiên và integration tests trên Postgres. Phụ thuộc: T003.
+- [ ] T005 — OpenAPI, structured logging, correlation ID và startup validation. Phụ thuộc: T004.
+- [ ] T006 — Quyết định cấu trúc Flutter bằng ADR, tạo skeleton learner/CMS và smoke build. Phụ thuộc: T001.
+- [ ] T007 — CI backend/frontend build, format, tests và kiểm tra secret; README local được kiểm chứng trên checkout sạch. Phụ thuộc: T004–T006.
+
