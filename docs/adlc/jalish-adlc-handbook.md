@@ -148,7 +148,7 @@ Tip: giao agent một mục tiêu quan sát được, cho phép tự kiểm tra,
 
 ## 6. Kỹ năng, quy tắc và công cụ của agent
 
-- `AGENTS.md` là hướng dẫn chung ngắn, ổn định; `CLAUDE.md` trỏ tới nó. Đừng lặp một chính sách trong nhiều file.
+- `AGENTS.md` là hướng dẫn chung ngắn, ổn định để Codex đọc khi làm việc trong repo. Chỉ giữ một nguồn quy tắc vận hành; chi tiết nghiệp vụ nằm ở đặc tả và workstream.
 - Khi một quy trình lặp lại ít nhất vài lần và có owner, cân nhắc skill riêng: `review-api-contract`, `validate-content-pair`, `check-review-transaction`. Skill phải chỉ rõ **khi nào dùng, cần đọc gì, phải chạy lệnh nào, output nào chứng minh pass**.
 - Quy tắc chắc chắn và rẻ (format, secret scan, migration check) nên thành CI/hook. Hướng dẫn văn bản không thay được kiểm tra tự động.
 - Chỉ cấp tool cần cho task. Agent làm UI không cần credential production; agent kiểm tra nội dung không cần quyền sửa DB production.

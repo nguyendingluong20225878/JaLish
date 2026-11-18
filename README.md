@@ -17,7 +17,6 @@ JaLish giúp người Việt đã có nền tảng tiếng Nhật và tiếng An
 JaLish/
 ├── intent.md                       Ý định sản phẩm và giới hạn
 ├── AGENTS.md                       Hướng dẫn agent dùng Codex
-├── CLAUDE.md                       Điểm vào cho Claude Code
 ├── docs/
 │   ├── spec/system-spec.md         Đặc tả hệ thống baseline
 │   ├── adlc/operating-model.md     Quy trình artifact, gate, trách nhiệm
