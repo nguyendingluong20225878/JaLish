@@ -2,7 +2,7 @@
 
 | Gate | Phép kiểm cần chạy | Kết quả hiện tại |
 |---|---|---|
-| Contract | ADR 0004, OpenAPI và browser cookie/CSRF được chốt | ADR Proposed; chưa code API |
+| Contract | ADR 0004, OpenAPI và browser cookie/CSRF được chốt | ADR 0004 Accepted cho E1 browser; OpenAPI/API chưa code hoặc kiểm |
 | PostgreSQL | Migration sạch/chạy lại, unique email, token hash/expiry, outbox rollback | V2 chạy sạch và trên volume cũ; constraint tests pass. Outbox rollback chưa chạy |
 | Abuse | 401/403/IDOR, login/register rate limit, CSRF write, no role escalation | Chưa chạy |
 | Refresh | Rotation atomic, reuse thu hồi family, logout/revocation | Chưa chạy |
@@ -10,6 +10,8 @@
 | CI/Compose | JDK 21, Mailpit local, smoke, secret scan | [PR #2](https://github.com/nguyendingluong20225878/JaLish/pull/2) CI JDK 21 pass 3/3 jobs; Mailpit/Auth smoke chưa chạy |
 
 Ngày 01/12/2026: kiểm kê repo chưa có workstream 004; backend hiện chỉ là local demo không có Spring Security/worker/Mailpit. Không coi CI của 002/003 là bằng chứng cho Auth. Các quyết định mở ở ADR 0004 cần được xử lý trước phần code phụ thuộc.
+
+Chủ dự án giao chọn phương án ADR 0004 ngày 01/12/2026. Đã chốt cookie refresh thay JSON, CSRF cho mọi write, JWT RS256 có `kid`, role/disabled check ở DB, token email mã hóa AES-256-GCM trong outbox và đăng ký 202 chung; cập nhật system/workstream spec tương ứng. Đây là quyết định contract, chưa phải bằng chứng implementation hay security review. Provider email, secret manager và quy trình cấp role production vẫn tách riêng. T001 chưa Done vì OpenAPI, phép kiểm contract và review bảo mật chưa có.
 
 ## Migration đầu tiên — 01/12/2026
 
