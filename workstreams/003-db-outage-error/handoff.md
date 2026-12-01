@@ -16,6 +16,8 @@ Xem [evals](evals.md): Maven 13/13, frontend 8/8 và build, Docker build JDK 21,
 
 01/12/2026 sau sửa ranh giới: local Maven/PostgreSQL 13/13, Docker build JDK 21, outage harness 003 và smoke demo exit 0. Lỗi SQL trigger trong rollback test không bị phân loại thành dependency tạm thời. [PR run 46605667949](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46605667949) attempt 2 success sau lỗi Maven Central HTTP 429 ở attempt 1; run trên commit sửa mới còn chờ.
 
+[PR run 46608468011](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46608468011) trên `43e00d7` success cả ba job, gồm outage contract trên JDK 21/Compose remote.
+
 ## Còn mở
 
 - Chủ dự án đã chấp nhận ADR 0003, code `DEPENDENCY_UNAVAILABLE` và phạm vi mapping cho local demo ngày 01/12/2026. Chưa đánh dấu task Done vì review diff PR vẫn mở.

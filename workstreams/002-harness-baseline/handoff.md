@@ -20,6 +20,7 @@ Ngày cập nhật: 01/12/2026. Đọc [assessment](assessment.md), [intent](int
 - [PR #1 draft](https://github.com/nguyendingluong20225878/JaLish/pull/1) ở branch `codex/harness-db-outage-ci-review`, commit code `a411991`. [PR CI run 46603354253](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46603354253) success: backend Temurin 21.0.13/Maven 13/13, frontend 8/8, Compose smoke và outage harness 002/003 pass.
 - Chi tiết và giới hạn ở [evals](evals.md).
 - 01/12/2026: sau sửa ranh giới của 003, Maven/PostgreSQL 13/13, Compose build JDK 21, readiness outage và smoke demo đều exit 0; số đo ready 503 khi DB dừng là 2011/2008 ms qua API/proxy. PR run `46605667949` attempt 2 success sau Maven Central HTTP 429 ở attempt 1; run trên workflow mới còn chờ.
+- [PR run 46608468011](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46608468011) trên `43e00d7` success cả ba job; chỉ có một run `pull_request` trên SHA này.
 
 ## Còn mở
 
