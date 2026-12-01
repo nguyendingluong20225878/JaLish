@@ -11,9 +11,9 @@ Tham chiếu [system-spec.md](../../docs/spec/system-spec.md) §2, §4, §9, §1
 
 ## Ràng buộc
 
-- .NET 10, PostgreSQL 17 và Flutter stable theo baseline; khóa version/lockfile tại thời điểm tạo project.
-- API → Application → Domain; Infrastructure phụ thuộc Application/Domain. Unit test phải có thể chạy mà không khởi DB.
-- Compose gồm API, worker, PostgreSQL, Mailpit; MinIO chỉ thêm khi test upload đòi hỏi.
+- Java/Spring Boot, ReactJS, PostgreSQL và Docker theo ADR 0001; khóa JDK, Spring Boot, Node, PostgreSQL image, package manager và lockfiles tại thời điểm tạo project. React code mới dùng TypeScript.
+- Spring API → Application → Domain; Infrastructure phụ thuộc Application/Domain. Domain không import Spring/JPA; unit test phải có thể chạy mà không khởi DB.
+- Compose gồm React web, Spring API, worker, PostgreSQL, Mailpit; MinIO chỉ thêm khi test upload đòi hỏi.
 - Chưa tạo migration giả cho toàn bộ data dictionary nếu model chưa được định nghĩa; E0 tạo cơ chế migration và bảng đầu tiên có test.
 
 ## Trường hợp lỗi

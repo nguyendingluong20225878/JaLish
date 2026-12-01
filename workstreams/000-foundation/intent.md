@@ -4,7 +4,7 @@
 
 ## Mục tiêu
 
-Dựng bộ khung có thể chạy và kiểm chứng cho Flutter learner/CMS, .NET API/worker và PostgreSQL. Một developer mới có thể khởi chạy local, thấy health/readiness, xem OpenAPI và chạy CI mà không cần secret production.
+Dựng bộ khung có thể chạy và kiểm chứng cho ReactJS learner/CMS web responsive/PWA, Java Spring Boot API/worker và PostgreSQL bằng Docker Compose. Một developer mới có thể khởi chạy local, thấy health/readiness, xem OpenAPI và chạy CI mà không cần secret production.
 
 ## Trong phạm vi
 

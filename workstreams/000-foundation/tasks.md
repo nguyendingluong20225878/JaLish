@@ -7,6 +7,6 @@ Chỉ đánh dấu Done sau khi có bằng chứng trong [evals.md](evals.md) v�
 - [ ] T003 — Tạo Compose API/worker/Postgres/Mailpit + env example, không commit secret. Phụ thuộc: T002.
 - [ ] T004 — Health/live, health/ready, migration đầu tiên và integration tests trên Postgres. Phụ thuộc: T003.
 - [ ] T005 — OpenAPI, structured logging, correlation ID và startup validation. Phụ thuộc: T004.
-- [ ] T006 — Quyết định cấu trúc Flutter bằng ADR, tạo skeleton learner/CMS và smoke build. Phụ thuộc: T001.
+- [ ] T006 — Tạo ReactJS web skeleton với learner/admin routes, PWA manifest, TypeScript, smoke build và test app shell. Phụ thuộc: T001.
 - [ ] T007 — CI backend/frontend build, format, tests và kiểm tra secret; README local được kiểm chứng trên checkout sạch. Phụ thuộc: T004–T006.
 

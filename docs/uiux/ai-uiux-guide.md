@@ -1,12 +1,12 @@
 # Hướng dẫn cho Codex khi thiết kế và triển khai UI/UX JaLish
 
-> **Nguồn cảm hứng:** các ảnh chụp bài [Telos Academy do chủ dự án cung cấp](https://www.facebook.com/share/p/1Lt1WJeZG9/) về Figma, design system, accessibility và brief sáng tạo. Đây là **bản chuyển thể cho Codex + Flutter JaLish**; các tên lệnh `/figma-...` trong ảnh thuộc hệ sinh thái được bài viết mô tả, chưa phải skill hay lệnh đã cài trong repo. Hiện JaLish chưa có file Figma hoặc design system đã duyệt.
+> **Nguồn cảm hứng:** các ảnh chụp bài [Telos Academy do chủ dự án cung cấp](https://www.facebook.com/share/p/1Lt1WJeZG9/) về Figma, design system, accessibility và brief sáng tạo. Đây là **bản chuyển thể cho Codex + ReactJS JaLish**; các tên lệnh `/figma-...` trong ảnh thuộc hệ sinh thái được bài viết mô tả, chưa phải skill hay lệnh đã cài trong repo. Hiện JaLish chưa có file Figma hoặc design system đã duyệt.
 
 ## 1. Mục đích và nguồn chân lý
 
-Tài liệu này là hướng dẫn **cho Codex làm công việc UI/UX**, từ hiểu bài toán, thiết kế luồng, dựng màn hình Flutter, kiểm tra khả năng sử dụng đến bàn giao. Nó bổ sung [đặc tả JaLish](../spec/system-spec.md), [sổ tay ADLC](../adlc/jalish-adlc-handbook.md) và [AGENTS.md](../../AGENTS.md). Nếu một quyết định UI làm đổi hành vi nghiệp vụ/API, cập nhật workstream spec và contract trước khi code.
+Tài liệu này là hướng dẫn **cho Codex làm công việc UI/UX**, từ hiểu bài toán, thiết kế luồng, dựng màn hình React, kiểm tra khả năng sử dụng đến bàn giao. Áp dụng [đặc tả chương trình học](../spec/product-learning-spec.md) v1.1 cho curriculum, hai hướng học và prototype P0/P1. Nó bổ sung [đặc tả JaLish](../spec/system-spec.md), [sổ tay ADLC](../adlc/jalish-adlc-handbook.md) và [AGENTS.md](../../AGENTS.md). Nếu một quyết định UI làm đổi hành vi nghiệp vụ/API, cập nhật workstream spec và contract trước khi code.
 
-JaLish giúp người Việt đã có nền tảng Anh/Nhật liên kết trực tiếp **nghĩa Anh ↔ nghĩa Nhật trong ngữ cảnh**. UI học không dùng bản dịch tiếng Việt. Giao diện tài khoản, trợ giúp và vận hành có thể dùng tiếng Việt. Learner MVP là Android/iOS; CMS là Flutter Web; Learner Web là giai đoạn sau theo đặc tả §1.
+JaLish giúp người Việt đã có nền tảng Anh/Nhật liên kết trực tiếp **nghĩa Anh ↔ nghĩa Nhật trong ngữ cảnh**. UI học không dùng bản dịch tiếng Việt. Giao diện tài khoản, trợ giúp và vận hành có thể dùng tiếng Việt. Learner và CMS MVP là web responsive/PWA ReactJS theo [ADR 0001](../adr/0001-stack-and-platform.md); native Android/iOS là giai đoạn sau nếu có ADR riêng.
 
 ## 2. Quy tắc ưu tiên khi Codex làm UI/UX
 
@@ -17,7 +17,7 @@ JaLish giúp người Việt đã có nền tảng Anh/Nhật liên kết trực
 5. **Hỗ trợ người học ở hai trình độ độc lập.** Không suy luận người giỏi EN cũng giỏi JA. Cho thấy reading và ví dụ theo nhu cầu, giữ font Nhật dễ đọc.
 6. **Thiết kế mọi trạng thái.** Loading, empty, error, retry, partial sync, offline, archived, stale version, email pending, rate limit và permission denied đều có cách xử lý.
 7. **Accessibility là điều kiện chấp nhận.** Không dựa riêng vào màu, âm thanh hoặc cử chỉ; hỗ trợ TalkBack/VoiceOver, bàn phím CMS, text scale 200% và focus rõ.
-8. **Bằng chứng trước Done.** Codex phải chạy widget/accessibility tests phù hợp, xem screenshot ở kích thước yêu cầu và báo điều gì đã/chưa kiểm tra.
+8. **Bằng chứng trước Done.** Codex phải chạy component/browser accessibility tests phù hợp, xem screenshot ở kích thước yêu cầu và báo điều gì đã/chưa kiểm tra.
 
 ## 3. Quy trình UI/UX trong một workstream ADLC
 
@@ -37,7 +37,7 @@ Tạo wireframe thấp trước, dùng copy thực tế Anh/Nhật có độ dà
 
 ### D. Xây design system tối thiểu
 
-Định nghĩa token có tên: màu nền/chữ/primary/feedback, typography cho Latin và Japanese, spacing, radius, elevation, focus, motion. Chỉ đặt giá trị số sau khi thử trên màn hình thật; không biến các giá trị minh họa thành “chuẩn” chưa kiểm chứng. Một component có states enabled, disabled, loading, error và focus phù hợp. Dùng component của Flutter/Material khi đáp ứng nhu cầu; tùy biến có lý do.
+Định nghĩa token có tên: màu nền/chữ/primary/feedback, typography cho Latin và Japanese, spacing, radius, elevation, focus, motion. Chỉ đặt giá trị số sau khi thử trên màn hình thật; không biến các giá trị minh họa thành “chuẩn” chưa kiểm chứng. Một component có states enabled, disabled, loading, error và focus phù hợp. Dùng semantic HTML và component React đã duyệt; tùy biến có lý do. Không tạo div giả button/input khi HTML gốc đáp ứng được.
 
 **Brief sáng tạo trước khi vẽ:** ghi mục đích màn, cảm giác muốn truyền đạt, giới hạn sản phẩm và một điểm nhận diện. Với JaLish, ví dụ: “Màn ôn tập giúp người học tập trung vào một nghĩa trong ngữ cảnh; yên tĩnh, rõ chữ Nhật, hai chiều minh bạch; không dùng cờ quốc gia hay thẻ mặc định dày đặc”. Brief là đầu vào để chọn hướng nhìn, không phải giấy phép bỏ qua component và accessibility.
 
@@ -47,7 +47,7 @@ Tạo wireframe thấp trước, dùng copy thực tế Anh/Nhật có độ dà
 
 ### E. Triển khai và kiểm tra
 
-Tạo widget theo feature; tách state/data khỏi presentation theo cấu trúc đã chốt ở E0. Cập nhật widget test cho behavior, golden/screenshot check cho layout có rủi ro, accessibility guideline checks và kiểm thủ công trên thiết bị/emulator. Kiểm ở 320/768/1280 px cho CMS; thiết bị Android/iOS phổ biến cho learner; text scale 100% và 200%. Đối chiếu screenshot thực tế với brief, không đánh dấu pass chỉ vì build xanh.
+Tạo React component theo feature; tách state/data khỏi presentation theo cấu trúc E0. Cập nhật component test cho behavior, browser E2E/screenshot cho layout có rủi ro, accessibility checks và kiểm thủ công trên trình duyệt desktop/mobile. Kiểm 320/768/1280 px cho learner và CMS; zoom/text scale 100% và 200%. Đối chiếu screenshot thực tế với brief, không đánh dấu pass chỉ vì build xanh.
 
 ### F. Bàn giao
 
@@ -58,7 +58,7 @@ PR ghi màn hình/flow đổi, ảnh trước/sau, trạng thái đã kiểm, l�
 | Màn hình | Mục tiêu và action chính | Các trạng thái phải thiết kế |
 |---|---|---|
 | Đăng ký/xác minh | Tạo tài khoản, xác minh email | Invalid, pending, expired, resend limit, email provider retry |
-| Onboarding | Chọn EN level, JA level, timezone, goal, direction | Chưa hoàn tất, validation, save failure |
+| Onboarding | Chọn ngôn ngữ nền/đích, trình độ tự khai báo nếu biết, timezone, goal | Chưa hoàn tất, không rõ level đích, validation, save failure |
 | Home | Bắt đầu bài tiếp hoặc due review | 0 due, loading, progress stale, API error |
 | Search/Pair | Tìm sense, đọc context, reading, ví dụ, audio nếu có | 0 kết quả, nhiều sense cùng lexeme, cache offline, pair archived |
 | Lesson | Học từng section, lưu checkpoint, làm quiz | Resume, stale progress, submission timeout, pass/fail |
@@ -98,12 +98,12 @@ Copy ở bảng là **gợi ý UX**, chưa phải bản dịch/chuẩn nội dun
 ## 7. Responsive, typography và accessibility
 
 - Thiết kế theo constraints và nội dung, không theo một ảnh chụp cố định. Kiểm màn nhỏ, chữ dài, bàn phím mở, safe area, landscape khi phù hợp và text scale 200%.
-- Theo [Flutter accessibility](https://docs.flutter.dev/ui/accessibility), kiểm TalkBack/VoiceOver, nhãn các control, tương phản, vùng chạm và khả năng đọc ở text scale lớn. Flutter khuyến nghị vùng chạm ít nhất 48×48 logical pixels; iOS dùng guideline riêng. Đừng lẫn con số này với tiêu chí WCAG 2.2 AA tối thiểu 24×24 CSS pixels trên web.
-- Nhắm tương phản văn bản thường ít nhất 4.5:1 và chữ lớn ít nhất 3:1 theo [Flutter accessibility styling](https://docs.flutter.dev/ui/accessibility/ui-design-and-styling). Đo trên màu thực của trạng thái enabled/focus/error; màu disabled cần đánh giá khả năng hiểu riêng.
+- Theo [WCAG 2.2](https://www.w3.org/TR/WCAG22/), kiểm keyboard, focus, tên control, tương phản, kích thước mục tiêu và zoom. Test TalkBack trên Chrome Android, VoiceOver trên Safari iOS và screen reader trên desktop. Kiểm target tối thiểu theo tiêu chí WCAG áp dụng; với thao tác học/rating ưu tiên vùng chạm rộng, tránh nút sát nhau.
+- Nhắm tương phản văn bản thường ít nhất 4.5:1 và chữ lớn ít nhất 3:1 theo [WCAG 2.2](https://www.w3.org/TR/WCAG22/). Đo trên màu thực của trạng thái enabled/focus/error; màu disabled cần đánh giá khả năng hiểu riêng.
 - Không khóa text scale hay tràn/cắt tiếng Nhật để giữ layout. Chữ cần wrap; CTA có thể chuyển từ ngang sang dọc. [Apple HIG](https://developer.apple.com/design/human-interface-guidelines/accessibility) khuyến nghị hỗ trợ phóng to văn bản ít nhất 200%.
-- CMS Web cần đi bằng bàn phím theo thứ tự logic, có focus thấy được, label cho form và lỗi gắn field. Kiểm screen reader; Flutter Web có semantics cần bật/kiểm trong runtime theo [Flutter Web accessibility](https://docs.flutter.dev/ui/accessibility/web-accessibility).
+- Cả learner web và CMS phải đi bằng bàn phím theo thứ tự logic, có focus thấy được, label cho form và lỗi gắn field. Kiểm screen reader trên DOM thực và không gắn ARIA khi native HTML đã diễn đạt đúng.
 - Không dùng màu đỏ/xanh làm tín hiệu duy nhất cho đúng/sai. Kèm chữ, icon có nhãn và thông báo có thể đọc. Đừng chỉ dùng âm thanh/haptic để thông báo thành công hoặc lỗi.
-- Dùng [Flutter accessibility guideline tests](https://docs.flutter.dev/ui/accessibility/accessibility-testing) cho contrast, target size, labels; kết hợp manual test vì test tự động không phát hiện ngữ cảnh sai hoặc flow khó hiểu.
+- Dùng browser accessibility checks cho contrast, target size, labels; kết hợp manual screen reader/keyboard test vì test tự động không phát hiện ngữ cảnh sai hoặc flow khó hiểu.
 
 ## 8. Bộ kiểm tra thị giác và hành vi trước PR
 
@@ -131,13 +131,13 @@ copy đề xuất, accessibility checklist và câu hỏi contract còn thiếu.
 Không sửa API/data contract hoặc bất biến học liệu.
 ```
 
-### Triển khai Flutter từ flow đã duyệt
+### Triển khai React từ flow đã duyệt
 
 ```text
 Triển khai màn <tên> theo workstream <ID> và UI/UX guide.
 Nêu trước component, state, file dự kiến sửa và test.
 Dùng dữ liệu EN/JA có độ dài thật; triển khai loading/empty/error/offline
-nếu liên quan. Chạy flutter analyze/test và widget/accessibility tests đã có.
+nếu liên quan. Chạy lint, typecheck, component/browser tests và accessibility checks đã có.
 Chụp màn 100% và 200% text scale; kiểm các kích thước theo spec.
 Báo lệnh, kết quả, ảnh và giới hạn. Không đánh dấu Done nếu chưa xem UI thật.
 ```
@@ -160,7 +160,7 @@ và mức độ; phân biệt vấn đề bắt buộc sửa với lựa chọn 
 - Layout ổn trên kích thước liên quan và text scale 200%; Nhật/Anh không cắt.
 - Component và token bám nguồn thiết kế đã duyệt; báo cáo mọi lệch chuẩn. Nếu chưa có nguồn đó, ghi rõ quyết định thiết kế mới và người review.
 - Control có label, focus, vùng chạm, tương phản và phương thức thay thế cho audio/cử chỉ.
-- Widget/contract tests cần thiết chạy pass; screenshot/kiểm thủ công được ghi bằng chứng.
+- Component/contract tests cần thiết chạy pass; screenshot/kiểm thủ công được ghi bằng chứng.
 - PR nêu ảnh trước/sau, lệnh test, thiết bị/kích thước và giới hạn.
 - Reviewer xác nhận rủi ro nghiệp vụ, ngôn ngữ và accessibility liên quan.
 
@@ -178,16 +178,16 @@ Các ảnh mô tả mười khả năng/skill xoay quanh Figma. Chúng là **g�
 | `/audit-design-system`: tìm chỗ lệch chuẩn | Báo cáo token ngoài chuẩn, component bị tách, trạng thái thiếu, typography và spacing lệch; phân loại theo ảnh hưởng. | Sau khi có library |
 | `/apply-design-system`: đưa phần tử lệch về chuẩn | Sửa từng nhóm có preview/diff và rollback; không áp dụng hàng loạt khi làm hỏng layout hoặc accessibility. | Sau audit và review |
 | `/sync-figma-token`: so sánh Figma với code | So tên/giá trị/token version, báo thiếu/khác, chọn nguồn chân lý trước khi đồng bộ. | Khi có Figma + code |
-| `/figma-generate-library`: code → Figma | Hữu ích nếu UI đã phát triển nhanh hơn thư viện Figma; mapping component Flutter ↔ variant cần người duyệt. | Sau khi code ổn định |
+| `/figma-generate-library`: code → Figma | Hữu ích nếu UI đã phát triển nhanh hơn thư viện Figma; mapping component React ↔ variant cần người duyệt. | Sau khi code ổn định |
 | `/cc-figma-component` và `/cc-figma-tokens`: JSON chung | Có thể dùng design contract có version để tạo token/component ở hai bên; schema và generator phải được kiểm chứng. | Khi có nhu cầu đồng bộ lặp lại |
 
 ### 11.1 Lộ trình phù hợp với hiện trạng JaLish
 
-**Bây giờ, không có Figma:** làm brief, flow, wireframe, token nhỏ và component Flutter cho onboarding/search/review. Lưu quyết định trong repo, chụp screenshot chạy thật, rà bằng checklist ở §8. Không tạo file JSON “chuẩn chung” giả khi chưa có design system đã duyệt.
+**Bây giờ, không có Figma:** làm brief, flow, wireframe, token nhỏ và component React cho onboarding/search/review. Lưu quyết định trong repo, chụp screenshot chạy thật, rà bằng checklist ở §8. Không tạo file JSON “chuẩn chung” giả khi chưa có design system đã duyệt.
 
 **Khi bắt đầu dùng Figma:** xác định ai sở hữu file, tên frame, component/variant, variables, mode sáng/tối, cách gắn version với commit và quyền đọc/ghi của Codex. Dùng công cụ Figma phù hợp nếu được kết nối; nếu chưa kết nối, dùng ảnh/export và ghi rõ giới hạn, không tuyên bố đã đọc layer/variable.
 
-**Khi có cả Figma và Flutter:** chọn một nguồn chân lý cho từng token; lập bảng mapping `token name → Figma variable → Flutter Theme/extension → màn sử dụng`. Mỗi thay đổi token tạo diff có thể review, screenshot trước/sau, accessibility check và kế hoạch rollback. Báo cáo drift trước, chỉ sửa sau khi chủ thiết kế/tech lead chốt.
+**Khi có cả Figma và React:** chọn một nguồn chân lý cho từng token; lập bảng mapping `token name → Figma variable → CSS variable/theme → màn sử dụng`. Mỗi thay đổi token tạo diff có thể review, screenshot trước/sau, accessibility check và kế hoạch rollback. Báo cáo drift trước, chỉ sửa sau khi chủ thiết kế/tech lead chốt.
 
 **Khi app lớn lên:** cân nhắc đồng bộ tự động hoặc JSON design contract nếu việc đối chiếu thủ công lặp lại nhiều lần. Generator phải kiểm tra schema, kiểu dữ liệu, biến thể, tên token, xung đột và output; không coi JSON hợp lệ là giao diện đúng.
 
@@ -207,14 +207,14 @@ Thiết bị và kích thước cần kiểm:
 Tiêu chí pass/fail và ảnh cần chụp:
 ```
 
-Một design contract có thể gồm `version`, `tokens.color`, `tokens.type`, `tokens.space`, `tokens.radius`, `components.<name>.variants/states` và `mappings.figma/flutter`. **Không copy các giá trị màu/kích thước minh họa trong bài viết** vào JaLish; chúng là ví dụ của một sản phẩm khác.
+Một design contract có thể gồm `version`, `tokens.color`, `tokens.type`, `tokens.space`, `tokens.radius`, `components.<name>.variants/states` và `mappings.figma/react`. **Không copy các giá trị màu/kích thước minh họa trong bài viết** vào JaLish; chúng là ví dụ của một sản phẩm khác.
 
 ### 11.3 Prompt khi có file Figma thật
 
 ```text
 Đọc docs/uiux/ai-uiux-guide.md, workstream <ID> và Figma file/frame <URL>.
 Chỉ dùng công cụ Figma đã được kết nối để kiểm component, variant và variable.
-Trả bảng provenance: phần tử → Figma node/variable → token/component Flutter.
+Trả bảng provenance: phần tử → Figma node/variable → token/component React.
 Báo phần không truy cập được; không tự đoán. Đề xuất màn <tên> dựa trên
 component đã duyệt, kèm state inventory và accessibility spec.
 Trước khi sửa Figma hoặc code hàng loạt, đưa diff/preview để người phụ trách
@@ -231,9 +231,7 @@ chốt. Sau thay đổi, so sánh screenshot, token và semantics thực tế.
 
 ## Nguồn chính thức
 
-- [Flutter Accessibility](https://docs.flutter.dev/ui/accessibility)
-- [Flutter UI design & styling](https://docs.flutter.dev/ui/accessibility/ui-design-and-styling)
-- [Flutter accessibility testing](https://docs.flutter.dev/ui/accessibility/accessibility-testing)
-- [Flutter Web accessibility](https://docs.flutter.dev/ui/accessibility/web-accessibility)
+- [React documentation](https://react.dev/learn)
+- [MDN PWA installation](https://developer.mozilla.org/en-US/docs/Web/Progressive_web_apps/Guides/Making_PWAs_installable)
 - [W3C WCAG 2.2](https://www.w3.org/TR/WCAG22/)
 - [Apple Human Interface Guidelines — Accessibility](https://developer.apple.com/design/human-interface-guidelines/accessibility)

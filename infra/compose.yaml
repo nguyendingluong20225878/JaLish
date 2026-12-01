@@ -1,0 +1,32 @@
+services:
+  db:
+    image: postgres:17.12
+    environment:
+      POSTGRES_DB: jalish
+      POSTGRES_USER: jalish
+      POSTGRES_PASSWORD: ${JALISH_DB_PASSWORD:-local_demo_only}
+    volumes:
+      - jalish_demo_db:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U jalish -d jalish"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+  api:
+    build: ../backend
+    environment:
+      JALISH_DB_URL: jdbc:postgresql://db:5432/jalish
+      JALISH_DB_USER: jalish
+      JALISH_DB_PASSWORD: ${JALISH_DB_PASSWORD:-local_demo_only}
+      JALISH_DEMO_ENABLED: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build: ../apps/web
+    ports:
+      - "127.0.0.1:5173:80"
+    depends_on:
+      - api
+volumes:
+  jalish_demo_db:

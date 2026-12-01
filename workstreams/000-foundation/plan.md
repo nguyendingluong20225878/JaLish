@@ -2,12 +2,12 @@
 
 **Trạng thái:** Proposed, cần cập nhật khi bắt đầu code. Nguồn: [intent](intent.md), [spec](spec.md).
 
-1. Chốt version cụ thể của .NET SDK, Flutter SDK, Postgres image và lockfile; ghi vào README/CI.
-2. Tạo backend solution gồm Api, Application, Domain, Infrastructure, Worker và test projects; xác minh dependency rule.
-3. Tạo Flutter app learner; tạo CMS Flutter Web khi shared design/auth contracts đã rõ hoặc giữ trong cùng project với entrypoint riêng theo quyết định ghi ADR. Cập nhật plan trước khi tạo cấu trúc.
+1. Chốt JDK, Spring Boot, Node/package manager, PostgreSQL image và lockfiles; ghi vào README/CI. Dùng ADR 0001 cho stack/platform.
+2. Tạo Java backend build gồm api, application, domain, infrastructure, worker và tests; xác minh dependency rule.
+3. Tạo `apps/web` ReactJS responsive/PWA với learner/admin route groups, TypeScript, API client và manifest. Chốt routing/state/test tooling tại E0; quyền admin vẫn kiểm tại API.
 4. Dựng Compose local và env example; health/readiness; migration đầu tiên.
 5. Thêm OpenAPI, log JSON, trace/correlation nền; CI build/format/test.
 6. Chạy [evals.md](evals.md), sửa lỗi và ghi lệnh khởi chạy thực tế vào README.
 
-**Rủi ro:** lựa chọn một hay hai Flutter project ảnh hưởng chia sẻ code/CI; chốt bằng ADR trước task frontend tương ứng. Migration đầu tiên phải khớp model thực tế của E0, không tự giả định toàn bộ schema đã hoàn thành. Không deploy production trong workstream này.
+**Rủi ro:** cấu hình PWA cache nhầm response riêng tư hoặc khiến client dùng học liệu cũ; E0 đặt ranh giới app shell/public content và test cache invalidation. Migration đầu tiên phải khớp model thực tế của E0, không tự giả định toàn bộ schema đã hoàn thành. Không deploy production trong workstream này.
 

@@ -1,0 +1,10 @@
+# Tasks — DB outage error
+
+- [ ] T001 — Contract và ADR đề xuất; chốt phạm vi exception.
+- [ ] T002 — Backend map lỗi dependency thành 503 và mô tả OpenAPI.
+- [ ] T003 — Client DTO và outage eval kiểm 503/body/retry cùng event ID.
+- [ ] T004 — Chạy backend/frontend/Compose gates, ghi bằng chứng và review.
+
+Chỉ đánh dấu Done sau eval và review theo operating model. Workstream 002 vẫn chờ remote CI/review riêng.
+
+**Tiến độ 01/12/2026:** T001–T004 đã có diff và local eval pass; giữ trạng thái chờ review ADR/contract và remote CI, chưa đánh dấu Done.
