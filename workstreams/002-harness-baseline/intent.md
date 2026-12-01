@@ -12,6 +12,7 @@ Biến một phần ranh giới kiến trúc đã chốt thành gate tự độn
 - Existing PostgreSQL integration tests vẫn pass, bao gồm idempotency, baseVersion, ownership và transaction rollback.
 - Evals ghi lệnh, exit code, số test và giới hạn. Không gọi remote CI pass nếu chưa chạy.
 - Phép kiểm outage chạy lại được đo `/health/ready` qua API trực tiếp và web proxy, xác nhận status/body, trả exit khác 0 khi timeout, sai contract hoặc vượt 5 giây; DB luôn được khởi động lại. Sửa độ trễ không làm hỏng request học/review.
+- Workflow chạy một bộ gate cho mỗi lần cập nhật PR; `push` vào `main` vẫn chạy gate sau merge, tránh build song song hai lần từ cùng một commit nhánh PR.
 
 ## Ngoài phạm vi
 

@@ -8,6 +8,7 @@ Ngày cập nhật: 01/12/2026. Đọc [assessment](assessment.md), [intent](int
 - Maven thêm ArchUnit JUnit 5 phiên bản 1.5.1 ở scope test. `ArchitectureTest` kiểm bốn chiều dependency đã ghi trong spec.
 - Thêm test HTTP ready/live với PostgreSQL thật và test fallback 503 khi probe lỗi.
 - Thêm harness readiness outage có đo API trực tiếp/web proxy, kiểm status/body/timeout và luôn khởi động lại DB; một script riêng kiểm tác động lên request học/review. Đặt Hikari connection timeout 2 giây để ready trả 503 trong gate 5 giây.
+- Workflow chỉ chạy `push` trên `main`, giữ `pull_request` cho nhánh PR để tránh hai build Maven/Compose đồng thời trên cùng commit. ArchUnit chặn thêm Spring DAO/transaction import ở API và Spring/Jakarta/SQL ở Application.
 
 ## Bằng chứng
 
@@ -18,6 +19,7 @@ Ngày cập nhật: 01/12/2026. Đọc [assessment](assessment.md), [intent](int
 - 01/12/2026: trước sửa ready 503 sau 30.025/30.009 giây (API/proxy), harness exit 1; sau sửa 2.006/2.005 giây, exit 0. Ép curl timeout 1 giây cho exit 1 và vẫn phục hồi DB. Maven 13/13, Docker build và smoke học/review exit 0; impact check exit 0 sau khi đợi API ready để thử phục hồi.
 - [PR #1 draft](https://github.com/nguyendingluong20225878/JaLish/pull/1) ở branch `codex/harness-db-outage-ci-review`, commit code `a411991`. [PR CI run 46603354253](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46603354253) success: backend Temurin 21.0.13/Maven 13/13, frontend 8/8, Compose smoke và outage harness 002/003 pass.
 - Chi tiết và giới hạn ở [evals](evals.md).
+- 01/12/2026: sau sửa ranh giới của 003, Maven/PostgreSQL 13/13, Compose build JDK 21, readiness outage và smoke demo đều exit 0; số đo ready 503 khi DB dừng là 2011/2008 ms qua API/proxy. PR run `46605667949` attempt 2 success sau Maven Central HTTP 429 ở attempt 1; run trên workflow mới còn chờ.
 
 ## Còn mở
 

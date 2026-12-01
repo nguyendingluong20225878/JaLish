@@ -20,13 +20,16 @@ class ArchitectureTest {
     @ArchTest
     static final ArchRule application_does_not_depend_on_outer_layers =
             noClasses().that().resideInAPackage("..application..")
-                    .should().dependOnClassesThat().resideInAnyPackage("..api..", "..infrastructure..");
+                    .should().dependOnClassesThat().resideInAnyPackage(
+                            "..api..", "..infrastructure..", "org.springframework..",
+                            "jakarta..", "java.sql..", "javax.sql..");
 
     @ArchTest
     static final ArchRule api_uses_application_not_persistence =
             noClasses().that().resideInAPackage("..api..")
                     .should().dependOnClassesThat().resideInAnyPackage(
                             "..domain..", "..infrastructure..", "org.springframework.jdbc..",
+                            "org.springframework.dao..", "org.springframework.transaction..",
                             "java.sql..", "javax.sql..");
 
     @ArchTest

@@ -11,6 +11,7 @@ Khi PostgreSQL tạm thời không khả dụng, các endpoint demo trả lỗi 
 - GET unit, GET reviews và POST review hoạt động như trước khi DB bình thường. Các lỗi 400/401/404/409 đã có không đổi.
 - OpenAPI mô tả 503 cho demo endpoints; client DTO nhận lỗi này mà vẫn giữ cơ chế retry cùng ID.
 - Test PostgreSQL thật, frontend build/test và Compose outage eval có lệnh, exit code, kết quả ghi trong `evals.md`.
+- API không import exception DAO/transaction của Spring; Infrastructure phân loại lỗi DB tạm thời, Application cung cấp lỗi trung lập để API trả contract 503 đã chốt.
 
 ## Ngoài phạm vi
 

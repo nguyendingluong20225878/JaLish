@@ -5,6 +5,7 @@
 - [ ] T003 — Thêm architecture test chạy trong Maven test; xác nhận bắt các dependency đã định nghĩa.
 - [ ] T004 — Chạy backend PostgreSQL tests, gate kiến trúc và kiểm diff; ghi lệnh/kết quả/giới hạn.
 - [ ] T005 — Tạo và chạy phép kiểm lặp lại được cho độ trễ readiness khi DB dừng: API trực tiếp và web proxy, status/body/timeout/exit code, luôn phục hồi DB; đo trước/sau sửa và kiểm request học/review.
+- [ ] T006 — Tránh hai run CI song song cho cùng commit nhánh PR: chỉ chạy `push` trên `main`, giữ `pull_request` và xác nhận run PR sau sửa.
 
 Chỉ chuyển Done sau khi eval và review theo operating model. Remote CI và các gate của workstream khác giữ trạng thái riêng.
 

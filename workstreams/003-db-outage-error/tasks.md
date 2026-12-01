@@ -4,6 +4,7 @@
 - [ ] T002 — Backend map lỗi dependency thành 503 và mô tả OpenAPI.
 - [ ] T003 — Client DTO và outage eval kiểm 503/body/retry cùng event ID.
 - [ ] T004 — Chạy backend/frontend/Compose gates, ghi bằng chứng và review.
+- [ ] T005 — Sửa vi phạm ranh giới API → Application trong error mapping: Infrastructure phân loại lỗi DB, Application chứa exception trung lập, ArchUnit chặn Spring DAO/transaction ở API; chạy lại contract và CI.
 
 Chỉ đánh dấu Done sau eval và review diff PR theo operating model. Workstream 002 có gate/review riêng.
 

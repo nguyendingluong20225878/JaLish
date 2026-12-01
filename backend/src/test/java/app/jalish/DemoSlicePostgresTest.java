@@ -1,5 +1,6 @@
 package app.jalish;
 
+import app.jalish.application.DemoDependencyUnavailable;
 import app.jalish.application.DemoProblem;
 import app.jalish.application.DemoService;
 import app.jalish.application.DemoService.Attempt;
@@ -175,7 +176,9 @@ class DemoSlicePostgresTest {
         db.execute("CREATE OR REPLACE FUNCTION demo_reject_schedule_update() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'injected failure'; END $$");
         db.execute("CREATE TRIGGER demo_fail_update BEFORE UPDATE ON demo_schedules FOR EACH ROW EXECUTE FUNCTION demo_reject_schedule_update()");
         try {
-            assertThrows(RuntimeException.class,()->service.review(learner,new Review(id,PAIR,PAIR_REV,"en_to_ja",0,3)));
+            RuntimeException failure=assertThrows(RuntimeException.class,
+                    ()->service.review(learner,new Review(id,PAIR,PAIR_REV,"en_to_ja",0,3)));
+            assertFalse(failure instanceof DemoDependencyUnavailable);
         } finally {
             db.execute("DROP TRIGGER IF EXISTS demo_fail_update ON demo_schedules");
             db.execute("DROP FUNCTION IF EXISTS demo_reject_schedule_update()");

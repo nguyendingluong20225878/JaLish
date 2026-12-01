@@ -5,6 +5,7 @@ Ngày cập nhật: 01/12/2026. Đọc [intent](intent.md), [spec](spec.md), [pl
 ## Thay đổi
 
 - `ApiErrors` chỉ áp dụng cho DemoController và ánh xạ lỗi tài nguyên DB/khởi tạo transaction thành 503 với code `DEPENDENCY_UNAVAILABLE`. `ApiErrorResponse` giữ JSON `code,message,requestId` cho lỗi hiện có.
+- Sau review kỹ thuật: `DependencyAwareDemoService` ở Infrastructure phân loại hai loại lỗi DB/transaction và ném `DemoDependencyUnavailable` thuộc Application; `ApiErrors` không còn import Spring DAO/transaction. ArchUnit chặn dependency sai này.
 - DemoController mô tả 503 trong OpenAPI. Client TypeScript có `ApiErrorBody` và giữ `requestId` trong `ApiProblem`; hành vi retry cùng ID giữ nguyên.
 - Contract demo ở workstream 001 được bổ sung; CI compose-smoke gọi outage eval mới.
 - `check-db-outage-contract.ps1` dừng DB local, kiểm 4 endpoint, luôn khởi động lại DB và xác nhận review retry sau phục hồi.
@@ -12,6 +13,8 @@ Ngày cập nhật: 01/12/2026. Đọc [intent](intent.md), [spec](spec.md), [pl
 ## Bằng chứng
 
 Xem [evals](evals.md): Maven 13/13, frontend 8/8 và build, Docker build JDK 21, outage contract và smoke đều exit 0. [PR #1 draft](https://github.com/nguyendingluong20225878/JaLish/pull/1) ở commit code `a411991`; [PR CI run 46603354253](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46603354253) success trên Temurin 21.0.13, backend/frontend/Compose đều xanh. Compose local có db healthy.
+
+01/12/2026 sau sửa ranh giới: local Maven/PostgreSQL 13/13, Docker build JDK 21, outage harness 003 và smoke demo exit 0. Lỗi SQL trigger trong rollback test không bị phân loại thành dependency tạm thời. [PR run 46605667949](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46605667949) attempt 2 success sau lỗi Maven Central HTTP 429 ở attempt 1; run trên commit sửa mới còn chờ.
 
 ## Còn mở
 
