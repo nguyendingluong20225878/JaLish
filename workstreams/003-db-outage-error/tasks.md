@@ -8,3 +8,5 @@
 Chỉ đánh dấu Done sau eval và review theo operating model. Workstream 002 vẫn chờ remote CI/review riêng.
 
 **Tiến độ 01/12/2026:** T001–T004 đã có diff và local eval pass; giữ trạng thái chờ review ADR/contract và remote CI, chưa đánh dấu Done.
+
+**CI/PR 01/12/2026:** PR #1 draft ở commit `a411991`; remote Temurin 21/PostgreSQL, frontend và Compose outage gates pass. Giữ T001–T004 chưa đánh dấu Done vì ADR 0003/contract chưa được người phụ trách review.

@@ -6,12 +6,18 @@
 | OpenAPI | Mọi demo operation mô tả 503 và JSON error DTO | 01/12/2026: test trong DemoSlicePostgresTest xác nhận POST review có 503 và schema ApiErrorResponse. HTTP `/v3/api-docs` trên Compose xác nhận cả 6 operation demo có 503. |
 | Frontend | Test/build pass; client nhận error DTO | 01/12/2026: `npm.cmd test` exit 0, 8/8; `npm.cmd run build` exit 0. Error DTO có code/message/requestId; ApiProblem giữ requestId và retry logic hiện tại. |
 | Compose DB outage | GET unit, GET reviews, POST review/session trả 503 và body chung; không ACK giả; phục hồi/retry đúng một lần | 01/12/2026: `docker compose -f infra/compose.yaml up --build -d` exit 0, build API bằng JDK 21; `pwsh -NoProfile -File workstreams/003-db-outage-error/check-db-outage-contract.ps1` exit 0 sau lần rebuild cuối. Khi DB dừng: GET unit 503/31 ms, GET reviews 503/2014 ms, POST review 503/2012 ms, POST session 503/2009 ms; code DEPENDENCY_UNAVAILABLE, body ba field và UUID hợp lệ. DB khởi động lại healthy, ready 200, review cùng eventId được accept một lần và retry giữ version/dueAt. `pwsh -NoProfile -File evals/smoke-demo.ps1` exit 0 sau phục hồi. |
-| Diff/remote CI | Không whitespace lỗi; CI chỉ ghi khi có run thật | `git diff --check` exit 0, chỉ warning CRLF có trước ở `.gitignore`; file mới được quét trailing whitespace riêng, 0 match. Workflow compose-smoke đã gọi outage script, nhưng remote CI chưa có run. |
+| Diff/remote CI | Không whitespace lỗi; JDK 21 và Compose outage trên remote | `git diff --cached --check` exit 0 trước commit; staged 86 file source/tài liệu, không có artifact/secret mẫu. [PR run 46603354253](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46603354253) trên `a411991`: backend/frontend/compose-smoke đều success. Backend log xác nhận Temurin 21.0.13 và Maven 13/13; Compose log có `PASS DB outage contract check`; frontend 8/8. [Push run 46603213152](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46603213152) cũng success. [PR #1 draft](https://github.com/nguyendingluong20225878/JaLish/pull/1) chờ review ADR 0003. |
 
 ## Giới hạn
 
 - Đã thử dừng container PostgreSQL local, chưa thử mất mạng từng phần, pool cạn dưới tải hoặc lỗi sau khi transaction commit nhưng trước ACK. Client phải retry cùng ID để phân giải trường hợp cuối.
 - Hikari timeout 2 giây của workstream 002 áp dụng cho mọi DB request; chưa có load test. Workstream này không thay đổi timeout đó.
-- Docker build thành công trên JDK 21 nhưng Maven tests local chạy JDK 23.0.1; remote CI JDK 21 vẫn cần run.
+- Docker build thành công trên JDK 21; Maven tests local chạy JDK 23.0.1 và remote CI đã chạy Temurin 21.0.13 trên PostgreSQL 17.12 thật.
 - ADR 0003 còn Proposed; code và contract là bản để review, chưa tự đánh dấu Done.
-- Repo hiện có nhiều file modified/untracked từ trước; không gom tất cả thành commit/PR tự động.
+- Trước khi tạo branch, repo có nhiều thay đổi chưa commit; PR draft đã gom 86 file source/tài liệu cần thiết cho baseline + 002/003, không gom ảnh/bản build.
+
+## Branch/PR và bằng chứng remote — 01/12/2026
+
+`main` chưa có ứng dụng chạy được, nên [PR #1 draft](https://github.com/nguyendingluong20225878/JaLish/pull/1) mang change set nền 000/001 cùng 002/003 để CI có backend/web/Compose. Trước commit kiểm kê 14 tracked sửa + 214 untracked; 86 source/tài liệu được commit ở `a411991`, 142 screenshot/generated vẫn ở local và không vào PR. Quét mẫu private key/PAT/AWS key/credential URL: 0; không có staged file >1 MB. PR body nêu riêng ADR 0003 và rủi ro Hikari 2 giây.
+
+[PR run 46603354253](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46603354253) kết luận success: backend Temurin 21.0.13 chạy 13 test, failures/errors/skipped 0; frontend 8/8; Compose smoke chạy `./evals/smoke-demo.ps1`, harness 002 và `./workstreams/003-db-outage-error/check-db-outage-contract.ps1`, log xác nhận `PASS DB outage contract check`. Local sau khi nối workflow: script 003 exit 0, GET unit/reviews và POST review/session khi DB dừng trả 503 `DEPENDENCY_UNAVAILABLE` trong 2.223/2.012/2.018/2.008 giây; DB phục hồi, review retry cùng eventId giữ version/dueAt. Commit tài liệu ghi link CI sẽ tạo run mới; review ADR/contract còn mở, chưa đánh dấu Done.
