@@ -22,6 +22,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.http.HttpStatus;
+import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.context.DynamicPropertyRegistry;
@@ -185,5 +186,74 @@ class DemoSlicePostgresTest {
         }
         assertEquals(0,db.queryForObject("SELECT count(*) FROM demo_review_events WHERE learner_id=? AND event_id=?",Integer.class,learner,id));
         assertEquals(0L,db.queryForObject("SELECT version FROM demo_schedules WHERE learner_id=? AND pair_id=? AND direction='en_to_ja'",Long.class,learner,PAIR));
+    }
+
+    private UUID schemaUser(String label) {
+        UUID id=UUID.randomUUID();
+        db.update("INSERT INTO app_users(id,normalized_email,password_hash) VALUES (?,?,?)",
+                id,label+"-"+id+"@example.invalid","{bcrypt}test-fixture-only");
+        return id;
+    }
+
+    @Test void identitySchemaRejectsDuplicateEmailAndUnsafeTokenRows() {
+        UUID user=schemaUser("identity");
+        String email=db.queryForObject("SELECT normalized_email FROM app_users WHERE id=?",String.class,user);
+        assertThrows(DataIntegrityViolationException.class,()->db.update(
+                "INSERT INTO app_users(id,normalized_email,password_hash) VALUES (?,?,?)",
+                UUID.randomUUID(),email,"{bcrypt}test-fixture-only"));
+        db.update("INSERT INTO user_roles(user_id,role) VALUES (?,?)",user,"learner");
+        assertThrows(DataIntegrityViolationException.class,()->db.update(
+                "INSERT INTO user_roles(user_id,role) VALUES (?,?)",user,"superuser"));
+        byte[] digest=new byte[32];
+        digest[0]=42;
+        db.update("INSERT INTO account_tokens(id,user_id,purpose,token_hash,issued_at,expires_at) VALUES (?,?,?,?,now(),now()+interval '1 day')",
+                UUID.randomUUID(),user,"verify_email",digest);
+        assertThrows(DataIntegrityViolationException.class,()->db.update(
+                "INSERT INTO account_tokens(id,user_id,purpose,token_hash,issued_at,expires_at) VALUES (?,?,?,?,now(),now()+interval '1 day')",
+                UUID.randomUUID(),user,"verify_email",digest));
+        assertThrows(DataIntegrityViolationException.class,()->db.update(
+                "INSERT INTO refresh_sessions(id,user_id,family_id,token_hash,issued_at,expires_at) VALUES (?,?,?,?,now(),now())",
+                UUID.randomUUID(),user,UUID.randomUUID(),new byte[32]));
+    }
+
+    @Test void contentSchemaGuardsLanguagesApprovalAndPublishedSnapshot() {
+        UUID editor=schemaUser("editor"), publisher=schemaUser("publisher");
+        UUID source=UUID.randomUUID(), enLexeme=UUID.randomUUID(), jaLexeme=UUID.randomUUID();
+        UUID enSense=UUID.randomUUID(), jaSense=UUID.randomUUID(), pair=UUID.randomUUID(), revision=UUID.randomUUID();
+        UUID example=UUID.randomUUID();
+        db.update("INSERT INTO content_sources(id,kind,author_name,license_code) VALUES (?,'original','JaLish test fixture','fixture-only')",source);
+        db.update("INSERT INTO lexemes(id,language_code,lemma,normalized_lemma,part_of_speech) VALUES (?,'en','student','student','noun')",enLexeme);
+        db.update("INSERT INTO lexemes(id,language_code,lemma,normalized_lemma,part_of_speech) VALUES (?,'ja','学生','学生','noun')",jaLexeme);
+        db.update("INSERT INTO senses(id,lexeme_id,definition_en) VALUES (?,?,?)",enSense,enLexeme,"a person studying at a school");
+        db.update("INSERT INTO senses(id,lexeme_id,definition_en) VALUES (?,?,?)",jaSense,jaLexeme,"student in the context of school attendance");
+        db.update("INSERT INTO learning_pairs(id,logical_key) VALUES (?,?)",pair,"fixture-"+pair);
+        String insert="INSERT INTO pair_revisions(id,pair_id,revision_no,en_sense_id,ja_sense_id,display_en,display_ja,reading_ja,definition_en,usage_note_en,context_en,context_ja,source_id,license_code,created_by) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)";
+        assertThrows(DataIntegrityViolationException.class,()->db.update(insert,
+                UUID.randomUUID(),pair,1,jaSense,enSense,"student","学生","がくせい","student","school","I am a student.","私は学生です。",source,"fixture-only",editor));
+        db.update(insert,revision,pair,1,enSense,jaSense,"student","学生","がくせい","student","school","I am a student.","私は学生です。",source,"fixture-only",editor);
+        db.update("INSERT INTO example_pairs(id,pair_revision_id,english_sentence,japanese_sentence) VALUES (?,?,?,?)",
+                example,revision,"I am a student.","私は学生です。");
+        assertThrows(DataIntegrityViolationException.class,()->db.update(
+                "UPDATE pair_revisions SET status='published',reviewed_by=?,published_at=now() WHERE id=?",publisher,revision));
+        db.update("UPDATE pair_revisions SET status='in_review',version=version+1 WHERE id=?",revision);
+        assertThrows(DataIntegrityViolationException.class,()->db.update(
+                "UPDATE pair_revisions SET status='approved',reviewed_by=? WHERE id=?",editor,revision));
+        assertThrows(DataIntegrityViolationException.class,()->db.update(
+                "UPDATE pair_revisions SET status='approved',reviewed_by=? WHERE id=?",publisher,revision));
+        db.update("UPDATE content_sources SET rights_confirmed_by=? WHERE id=?",publisher,source);
+        db.update("UPDATE pair_revisions SET status='approved',reviewed_by=?,version=version+1 WHERE id=?",publisher,revision);
+        assertThrows(DataIntegrityViolationException.class,()->db.update(
+                "UPDATE example_pairs SET english_sentence='changed' WHERE id=?",example));
+        db.update("UPDATE pair_revisions SET status='published',published_at=now(),version=version+1 WHERE id=?",revision);
+        db.update("UPDATE learning_pairs SET current_revision_id=? WHERE id=?",revision,pair);
+        assertThrows(DataIntegrityViolationException.class,()->db.update(
+                "UPDATE pair_revisions SET display_en='changed' WHERE id=?",revision));
+        assertThrows(DataIntegrityViolationException.class,()->db.update("DELETE FROM example_pairs WHERE id=?",example));
+        assertThrows(DataIntegrityViolationException.class,()->db.update(
+                "UPDATE content_sources SET license_code='changed' WHERE id=?",source));
+        UUID otherPair=UUID.randomUUID();
+        db.update("INSERT INTO learning_pairs(id,logical_key) VALUES (?,?)",otherPair,"fixture-"+otherPair);
+        assertThrows(DataIntegrityViolationException.class,()->db.update(
+                "UPDATE learning_pairs SET current_revision_id=? WHERE id=?",revision,otherPair));
     }
 }

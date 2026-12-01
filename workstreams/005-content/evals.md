@@ -1,0 +1,23 @@
+# Evals — 005 Content
+
+| Gate | Phép kiểm cần chạy | Kết quả hiện tại |
+|---|---|---|
+| Data contract | ADR 0005, snapshot revision, provenance/license và quyền | ADR Proposed; schema nền V3/V4, chưa có API |
+| PostgreSQL | FK/CHECK/unique, published immutability, version/race/rollback | Constraint/immutability tests pass; race/rollback chưa chạy |
+| Quyền | Editor/Publisher tách người; no role escalation/IDOR | Chờ 004 auth thật |
+| Public | Draft/in_review/approved/archived không lộ; Unicode/cursor | Chưa chạy |
+| UI | CMS/public mobile, keyboard, screenshot, screen reader | Chưa chạy |
+| Học liệu | 20 cặp có nguồn/quyền và duyệt EN/JA độc lập | Chưa có cặp được duyệt; fixture `demo_*` không tính |
+| CI | JDK 21, PostgreSQL và contract/client tests | Compose JDK 21 pass; remote CI chưa chạy |
+
+Ngày 01/12/2026: repo chỉ có `demo_*` seed với hai cặp mẫu, không có CMS/auth/published revision; không dùng nó để tuyên bố E2 đạt. 005 phụ thuộc 004 cho actor/role. Câu hỏi về license/nguồn và người duyệt nằm trong ADR 0005.
+
+## Migration đầu tiên — 01/12/2026
+
+Thêm `V3__content_revision_foundation.sql`: source/lexeme/sense/pair/revision/example, FK/unique/role actor và trigger kiểm EN sense ↔ JA sense, luồng `draft → in_review → approved → published`, reviewer khác creator, source đã xác nhận quyền, có ví dụ, published snapshot/example/source bất biến và current revision phải thuộc đúng pair đã publish. `..\.tools\apache-maven-3.9.9\bin\mvn.cmd -B test` tại `backend` exit 0 trên PostgreSQL embedded 17.11 thật: 15/15; test mới cố tình gửi sai language, publish thẳng từ draft, tự duyệt, sửa example/source/revision sau duyệt và gán revision của pair khác, đều bị DB từ chối. Fixture EN/JA là nội dung tự soạn trong test, không phải học liệu được duyệt.
+
+`docker compose -f infra/compose.yaml up --build -d` exit 0 với JDK 21; Flyway V1/V2/V3 `success=true` trên volume demo hiện có, `learning_pairs=0`, smoke demo cũ exit 0. Chưa có CMS/public API, auth role thật, Unicode search, UI hoặc 20 cặp được duyệt; T002 mới có schema/test, chưa đủ để đánh dấu Done hay gọi E2 đạt. Chưa có remote CI cho branch 004/005.
+
+`docker compose -f infra/compose.yaml restart api` exit 0; `/health/ready` trở lại 200 sau restart, migration đã áp dụng được Flyway validate lại.
+
+V3 đã áp dụng trên volume demo nên không sửa checksum. V4 `V4__content_approval_guard.sql` bổ sung chốt nội dung, quyền nguồn và ví dụ tại thời điểm `in_review → approved`. Local Maven `test` exit 0, 15/15 trên PostgreSQL embedded 17.11; Flyway áp dụng V1–V4. `docker compose -f infra/compose.yaml up --build -d` exit 0 với image Maven/JDK 21 sau khi tách dependency test vào Maven profile `tests` và đóng image bằng `-Pimage`; volume cũ báo V1–V4 `success=true`, `learning_pairs=0`, 32 demo learner còn nguyên. `http://localhost:5173/health/ready` 200; `pwsh -NoProfile -File evals/smoke-demo.ps1` exit 0. Chưa có CMS/public endpoint nên OpenAPI/client DTO chưa đổi; 005 mới có schema nội bộ, workstream spec và DB test.
