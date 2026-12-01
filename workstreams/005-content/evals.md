@@ -8,7 +8,7 @@
 | Public | Draft/in_review/approved/archived không lộ; Unicode/cursor | Chưa chạy |
 | UI | CMS/public mobile, keyboard, screenshot, screen reader | Chưa chạy |
 | Học liệu | 20 cặp có nguồn/quyền và duyệt EN/JA độc lập | Chưa có cặp được duyệt; fixture `demo_*` không tính |
-| CI | JDK 21, PostgreSQL và contract/client tests | Compose JDK 21 pass; remote CI chưa chạy |
+| CI | JDK 21, PostgreSQL và contract/client tests | [PR #2](https://github.com/nguyendingluong20225878/JaLish/pull/2) CI JDK 21 pass 3/3 jobs; CMS/public contract tests chưa có |
 
 Ngày 01/12/2026: repo chỉ có `demo_*` seed với hai cặp mẫu, không có CMS/auth/published revision; không dùng nó để tuyên bố E2 đạt. 005 phụ thuộc 004 cho actor/role. Câu hỏi về license/nguồn và người duyệt nằm trong ADR 0005.
 
@@ -21,3 +21,5 @@ Thêm `V3__content_revision_foundation.sql`: source/lexeme/sense/pair/revision/e
 `docker compose -f infra/compose.yaml restart api` exit 0; `/health/ready` trở lại 200 sau restart, migration đã áp dụng được Flyway validate lại.
 
 V3 đã áp dụng trên volume demo nên không sửa checksum. V4 `V4__content_approval_guard.sql` bổ sung chốt nội dung, quyền nguồn và ví dụ tại thời điểm `in_review → approved`. Local Maven `test` exit 0, 15/15 trên PostgreSQL embedded 17.11; Flyway áp dụng V1–V4. `docker compose -f infra/compose.yaml up --build -d` exit 0 với image Maven/JDK 21 sau khi tách dependency test vào Maven profile `tests` và đóng image bằng `-Pimage`; volume cũ báo V1–V4 `success=true`, `learning_pairs=0`, 32 demo learner còn nguyên. `http://localhost:5173/health/ready` 200; `pwsh -NoProfile -File evals/smoke-demo.ps1` exit 0. Chưa có CMS/public endpoint nên OpenAPI/client DTO chưa đổi; 005 mới có schema nội bộ, workstream spec và DB test.
+
+Remote CI cho commit `48012f6` trên [PR nháp #2](https://github.com/nguyendingluong20225878/JaLish/pull/2), [run 46617588436](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46617588436): `backend` JDK 21, `frontend`, `compose-smoke` đều `success` (workflow exit 0). CI xác nhận migrations và demo regression, chưa xác nhận CMS ownership, public filter, Unicode search, race/rollback hay review nội dung. `git diff --cached --check` exit 0; kiểm mẫu secret trên diff staged 0 hit; không stage `apps/web/dist/` hoặc `artifacts/`.

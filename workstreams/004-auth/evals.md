@@ -7,7 +7,7 @@
 | Abuse | 401/403/IDOR, login/register rate limit, CSRF write, no role escalation | Chưa chạy |
 | Refresh | Rotation atomic, reuse thu hồi family, logout/revocation | Chưa chạy |
 | Frontend | Token chỉ ở memory/cookie, offline/error, keyboard/screen reader/mobile | Chưa chạy |
-| CI/Compose | JDK 21, Mailpit local, smoke, secret scan | Compose JDK 21 và demo smoke pass; Mailpit/Auth smoke và remote CI chưa chạy |
+| CI/Compose | JDK 21, Mailpit local, smoke, secret scan | [PR #2](https://github.com/nguyendingluong20225878/JaLish/pull/2) CI JDK 21 pass 3/3 jobs; Mailpit/Auth smoke chưa chạy |
 
 Ngày 01/12/2026: kiểm kê repo chưa có workstream 004; backend hiện chỉ là local demo không có Spring Security/worker/Mailpit. Không coi CI của 002/003 là bằng chứng cho Auth. Các quyết định mở ở ADR 0004 cần được xử lý trước phần code phụ thuộc.
 
@@ -24,3 +24,5 @@ Lần build lại sau thêm V4: `docker compose -f infra/compose.yaml up --build
 Sau sửa: `..\.tools\apache-maven-3.9.9\bin\mvn.cmd --% -B -Pimage -Dmaven.test.skip=true package` tại `backend` exit 0; `..\.tools\apache-maven-3.9.9\bin\mvn.cmd -B test` exit 0, 15/15 trên JDK 23.0.1 với PostgreSQL embedded 17.11. `docker compose -f infra/compose.yaml up --build -d` exit 0, image Maven/JDK 21 build được; `flyway_schema_history` trên volume cũ báo V1–V4 đều `success=true`; `SELECT count(*) FROM demo_learners` = 32 và `app_users=0`. `http://localhost:5173/health/ready` trả 200 `{"status":"ready"}`; `pwsh -NoProfile -File evals/smoke-demo.ps1` exit 0. Lệnh kiểm tra 8080 trực tiếp từ host exit 1 vì API không public port, chỉ web proxy 5173 được expose; đây là lỗi URL kiểm tra, không phải lỗi API.
 
 Chưa có endpoint Auth nên OpenAPI/client DTO chưa đổi; chỉ schema nội bộ và workstream spec/test được cập nhật. Không coi Compose demo smoke là Auth smoke hay bằng chứng outbox/JWT/CSRF hoạt động.
+
+Remote CI cho commit `48012f6` trên [PR nháp #2](https://github.com/nguyendingluong20225878/JaLish/pull/2), [run 46617588436](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46617588436): `backend` JDK 21, `frontend`, `compose-smoke` đều `success` (workflow exit 0). Đây là CI cho migrations và demo regression, chưa có Auth contract/security test hoặc review con người. Quét diff staged trước commit: `git diff --cached --check` exit 0; 6 mẫu private key, GitHub/AWS token, Bearer và secret assignment đều 0 hit. Chỉ stage 20 file của 004/005; `apps/web/dist/` và `artifacts/` untracked được giữ nguyên.
