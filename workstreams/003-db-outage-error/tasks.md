@@ -5,8 +5,10 @@
 - [ ] T003 — Client DTO và outage eval kiểm 503/body/retry cùng event ID.
 - [ ] T004 — Chạy backend/frontend/Compose gates, ghi bằng chứng và review.
 
-Chỉ đánh dấu Done sau eval và review theo operating model. Workstream 002 vẫn chờ remote CI/review riêng.
+Chỉ đánh dấu Done sau eval và review diff PR theo operating model. Workstream 002 có gate/review riêng.
 
 **Tiến độ 01/12/2026:** T001–T004 đã có diff và local eval pass; giữ trạng thái chờ review ADR/contract và remote CI, chưa đánh dấu Done.
 
 **CI/PR 01/12/2026:** PR #1 draft ở commit `a411991`; remote Temurin 21/PostgreSQL, frontend và Compose outage gates pass. Giữ T001–T004 chưa đánh dấu Done vì ADR 0003/contract chưa được người phụ trách review.
+
+**Quyết định 01/12/2026:** Chủ dự án chấp nhận ADR 0003 và contract 503 cho local demo; [PR run 46603941685](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46603941685) trên `879ad42` cũng success. T001–T004 tiếp tục chờ review diff PR #1 theo operating model; chưa đánh dấu Done.

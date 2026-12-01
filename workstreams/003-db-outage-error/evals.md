@@ -13,11 +13,15 @@
 - Đã thử dừng container PostgreSQL local, chưa thử mất mạng từng phần, pool cạn dưới tải hoặc lỗi sau khi transaction commit nhưng trước ACK. Client phải retry cùng ID để phân giải trường hợp cuối.
 - Hikari timeout 2 giây của workstream 002 áp dụng cho mọi DB request; chưa có load test. Workstream này không thay đổi timeout đó.
 - Docker build thành công trên JDK 21; Maven tests local chạy JDK 23.0.1 và remote CI đã chạy Temurin 21.0.13 trên PostgreSQL 17.12 thật.
-- ADR 0003 còn Proposed; code và contract là bản để review, chưa tự đánh dấu Done.
+- ADR 0003 đã được chủ dự án chấp nhận cho local demo ngày 01/12/2026; review diff PR #1 vẫn mở, chưa đánh dấu Done.
 - Trước khi tạo branch, repo có nhiều thay đổi chưa commit; PR draft đã gom 86 file source/tài liệu cần thiết cho baseline + 002/003, không gom ảnh/bản build.
 
 ## Branch/PR và bằng chứng remote — 01/12/2026
 
 `main` chưa có ứng dụng chạy được, nên [PR #1 draft](https://github.com/nguyendingluong20225878/JaLish/pull/1) mang change set nền 000/001 cùng 002/003 để CI có backend/web/Compose. Trước commit kiểm kê 14 tracked sửa + 214 untracked; 86 source/tài liệu được commit ở `a411991`, 142 screenshot/generated vẫn ở local và không vào PR. Quét mẫu private key/PAT/AWS key/credential URL: 0; không có staged file >1 MB. PR body nêu riêng ADR 0003 và rủi ro Hikari 2 giây.
 
-[PR run 46603354253](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46603354253) kết luận success: backend Temurin 21.0.13 chạy 13 test, failures/errors/skipped 0; frontend 8/8; Compose smoke chạy `./evals/smoke-demo.ps1`, harness 002 và `./workstreams/003-db-outage-error/check-db-outage-contract.ps1`, log xác nhận `PASS DB outage contract check`. Local sau khi nối workflow: script 003 exit 0, GET unit/reviews và POST review/session khi DB dừng trả 503 `DEPENDENCY_UNAVAILABLE` trong 2.223/2.012/2.018/2.008 giây; DB phục hồi, review retry cùng eventId giữ version/dueAt. Commit tài liệu ghi link CI sẽ tạo run mới; review ADR/contract còn mở, chưa đánh dấu Done.
+[PR run 46603354253](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46603354253) kết luận success: backend Temurin 21.0.13 chạy 13 test, failures/errors/skipped 0; frontend 8/8; Compose smoke chạy `./evals/smoke-demo.ps1`, harness 002 và `./workstreams/003-db-outage-error/check-db-outage-contract.ps1`, log xác nhận `PASS DB outage contract check`. Local sau khi nối workflow: script 003 exit 0, GET unit/reviews và POST review/session khi DB dừng trả 503 `DEPENDENCY_UNAVAILABLE` trong 2.223/2.012/2.018/2.008 giây; DB phục hồi, review retry cùng eventId giữ version/dueAt.
+
+## Quyết định và CI tiếp theo — 01/12/2026
+
+[PR run 46603941685](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46603941685) trên commit `879ad42` kết luận success cho backend, frontend và compose-smoke. Chủ dự án đã chấp nhận [ADR 0003](../../docs/adr/0003-demo-db-outage-error.md), gồm code `DEPENDENCY_UNAVAILABLE` và phạm vi mapping cho local demo. PR #1 vẫn Draft, chưa có review diff chấp thuận; T001–T004 chưa Done.

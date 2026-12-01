@@ -20,3 +20,5 @@ Rule quét production classes trong `app.jalish`, không quét test classes. N�
 Khi PostgreSQL dừng, hai đường gọi (API trực tiếp và qua web proxy) phải trả 503/body trên trong tối đa 5 giây theo thời gian HTTP client đo được. Harness dùng timeout 45 giây để phân biệt phản hồi chậm với không phản hồi; timeout, sai status/body hoặc vượt 5 giây đều là lỗi. DB phải được khởi động lại và xác nhận healthy/ready sau phép thử, kể cả khi gate thất bại. Ngưỡng này áp dụng cho local Compose; cần đo lại trong CI/staging trước khi dùng làm SLO vận hành.
 
 Không có migration, OpenAPI hay client DTO mới vì HTTP contract không đổi.
+
+Quyết định ngày 01/12/2026: chủ dự án chấp nhận Hikari `connection-timeout=2000` cho local demo để đáp ứng gate 5 giây. Cấu hình hiện nằm trong `application.properties` và áp dụng cho mọi request dùng pool, gồm học/review; trước khi dùng ở môi trường ngoài local demo cần đánh giá pool contention/P95 và cấu hình timeout theo môi trường. Chấp nhận quyết định này không thay thế review diff PR #1.

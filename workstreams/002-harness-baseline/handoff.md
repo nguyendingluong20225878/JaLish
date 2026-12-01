@@ -21,14 +21,14 @@ Ngày cập nhật: 01/12/2026. Đọc [assessment](assessment.md), [intent](int
 
 ## Còn mở
 
-- PR còn Draft và chưa có review chấp thuận; ADR 0003 vẫn Proposed. Không đánh dấu task Done chỉ vì CI xanh.
+- PR còn Draft và chưa có review diff chấp thuận. Chủ dự án đã chấp nhận ADR 0003 và timeout Hikari 2 giây cho local demo ngày 01/12/2026; quyết định này không thay thế review PR.
 - Local Maven dùng JDK 23.0.1, target 21; CI đã chạy Temurin 21.0.13 với PostgreSQL 17.12.
-- Hikari timeout 2 giây áp dụng cho cả học/review. Khi DB dừng, các request demo này hiện trả HTTP 500 (không có ACK giả) trong 49 ms–2.016 giây; spec §12 yêu cầu 503 cho DB timeout, cần contract/test riêng. Chưa đo pool contention hoặc P95 để biết ảnh hưởng dưới tải.
+- Hikari timeout 2 giây áp dụng cho cả học/review. Workstream 003 đã sửa các request demo trả 503 `DEPENDENCY_UNAVAILABLE` khi DB dừng và kiểm retry cùng ID. Chưa đo pool contention hoặc P95 để biết ảnh hưởng dưới tải; trước môi trường ngoài local demo cần đánh giá và cấu hình timeout theo môi trường.
 - Phép đo outage chỉ là local Compose, chưa kiểm mạng chập chờn hoặc migration lỗi.
-- Workstreams 000/001 còn gate riêng: Foundation TODO, UI screen reader/offline/stale thật, 3–5 learner sessions và remote CI.
-- HTTP 500 của demo khi DB dừng được xử lý như một API contract riêng trong [workstream 003](../003-db-outage-error/intent.md); 002 không tự nhận gate này là Done.
+- Workstreams 000/001 còn gate riêng: Foundation TODO, UI screen reader/offline/stale thật và 3–5 learner sessions. Remote CI của PR #1 đã xanh cho phạm vi đã chạy, không thay thế các eval thủ công này.
+- HTTP 500 từng ghi nhận trong eval 002 là baseline trước sửa; contract 503 và eval sau sửa thuộc [workstream 003](../003-db-outage-error/intent.md).
 - PR gồm change set nền 000/001 vì `main` chưa có backend/web/Compose; 142 ảnh/bản build vẫn untracked ở local, không bị xóa hoặc đưa vào PR.
 
 ## Bước tiếp theo nhỏ nhất
 
-Người phụ trách review PR #1, đặc biệt timeout Hikari dùng chung 2 giây và khả năng pool cạn dưới tải. Sau review, cập nhật ADR/task status và tiếp tục các gate riêng của workstream 001.
+Người phụ trách review diff PR #1 trên phạm vi app baseline + workstreams 002/003. Sau review, cập nhật task status theo operating model và tiếp tục các gate riêng của workstream 001. Đo pool contention/P95 trước khi áp dụng timeout 2 giây ngoài local demo.

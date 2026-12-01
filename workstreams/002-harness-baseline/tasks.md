@@ -13,3 +13,5 @@ Chỉ chuyển Done sau khi eval và review theo operating model. Remote CI và 
 **Tiến độ 01/12/2026:** T005 có harness và số đo trước/sau; local gate 5 giây, Maven 13/13 và Compose smoke pass. Vẫn chờ review/remote CI; timeout Hikari dùng chung và HTTP 500 của request học/review khi DB lỗi được ghi là giới hạn trong `evals.md`.
 
 **CI/PR 01/12/2026:** PR #1 draft ở commit `a411991`; remote Temurin 21/PostgreSQL và Compose outage gates pass. Giữ T001–T005 chưa đánh dấu Done vì review còn mở và rủi ro Hikari dưới tải chưa được chốt.
+
+**Quyết định 01/12/2026:** Chủ dự án chấp nhận timeout Hikari 2 giây cho local demo; [PR run 46603941685](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46603941685) trên `879ad42` cũng success. Rủi ro pool cạn/P95 trước môi trường ngoài local vẫn mở. T001–T005 tiếp tục chờ review diff PR #1 theo operating model; chưa đánh dấu Done.

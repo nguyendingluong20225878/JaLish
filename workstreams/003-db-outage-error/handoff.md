@@ -15,11 +15,11 @@ Xem [evals](evals.md): Maven 13/13, frontend 8/8 và build, Docker build JDK 21,
 
 ## Còn mở
 
-- Người phụ trách API review ADR 0003, nhất là tên code `DEPENDENCY_UNAVAILABLE` và phạm vi mapping. Chưa đánh dấu task Done.
-- PR còn Draft và chưa có review chấp thuận; ADR 0003 vẫn Proposed. Không đánh dấu task Done chỉ vì CI xanh.
+- Chủ dự án đã chấp nhận ADR 0003, code `DEPENDENCY_UNAVAILABLE` và phạm vi mapping cho local demo ngày 01/12/2026. Chưa đánh dấu task Done vì review diff PR vẫn mở.
+- PR còn Draft và chưa có review diff chấp thuận. CI xanh và quyết định contract đã chốt không thay thế review implementation.
 - Chưa đo pool cạn dưới tải và lỗi sau commit/trước ACK. Không suy ra thao tác thất bại từ 503; retry cùng ID vẫn là cách phân giải.
-- Workstream 002 đã có CI xanh nhưng tiếp tục chờ review; workstreams 000/001 có các gate UI/người học riêng. PR có change set nền 000/001 vì `main` chưa có ứng dụng chạy được; 142 ảnh/bản build vẫn untracked ở local.
+- Workstream 002 đã có CI xanh và quyết định timeout cho local demo, nhưng tiếp tục chờ review diff; workstreams 000/001 có các gate UI/người học riêng. PR có change set nền 000/001 vì `main` chưa có ứng dụng chạy được; 142 ảnh/bản build vẫn untracked ở local.
 
 ## Bước tiếp theo
 
-Người phụ trách review ADR 0003 và PR #1, nhất là phạm vi exception, code `DEPENDENCY_UNAVAILABLE` và retry cùng eventId khi chưa ACK. Sau review, cập nhật ADR/task status; tiếp tục các gate mở của workstream 001.
+Người phụ trách review diff PR #1, nhất là phạm vi exception và retry cùng eventId khi chưa ACK. Sau review, cập nhật task status; tiếp tục các gate mở của workstream 001.

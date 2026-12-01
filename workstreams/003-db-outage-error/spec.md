@@ -1,8 +1,8 @@
 # Spec — 503 khi PostgreSQL tạm lỗi
 
-Nguồn: [system spec §12](../../docs/spec/system-spec.md) quy định 503 cho dependency tạm lỗi; [workstream 001](../001-n5-slice/spec.md) quy định JSON lỗi demo và retry cùng ID; [ADR 0003](../../docs/adr/0003-demo-db-outage-error.md) là đề xuất contract cụ thể.
+Nguồn: [system spec §12](../../docs/spec/system-spec.md) quy định 503 cho dependency tạm lỗi; [workstream 001](../001-n5-slice/spec.md) quy định JSON lỗi demo và retry cùng ID; [ADR 0003](../../docs/adr/0003-demo-db-outage-error.md) đã được chấp nhận cho local demo ngày 01/12/2026.
 
-## HTTP contract đề xuất để review
+## HTTP contract cho local demo
 
 - Khi lấy connection hoặc bắt đầu transaction thất bại do PostgreSQL không khả dụng, endpoint demo trả HTTP 503 với JSON `{code:"DEPENDENCY_UNAVAILABLE", message:"The connected demo is temporarily unavailable. Retry the same request.", requestId:"<uuid>"}`.
 - Chỉ ánh xạ nhóm lỗi tài nguyên/khởi tạo transaction liên quan dependency. Lỗi SQL/schema hoặc bug không được biến thành 503 một cách tổng quát.
