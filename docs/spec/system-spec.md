@@ -2,20 +2,20 @@
 
 > Baseline nhập từ [bản đặc tả đã soạn](https://chatgpt.com/space/page_ab9af5233fd881919aa9f1d42457bdc9), ngày 17/11/2026. Chỉ đổi tên sản phẩm; các quyết định kỹ thuật cần được kiểm chứng bằng ADR và bài kiểm thử khi triển khai.
 
-Ứng dụng dành cho người Việt đã biết cơ bản tiếng Nhật và tiếng Anh, học trực tiếp giữa hai ngôn ngữ qua nghĩa trong ngữ cảnh, ví dụ và ôn tập hai chiều. Tài liệu này là baseline triển khai: khi phát hiện một quyết định chưa đủ thông tin, đội phát triển tạo ADR và cập nhật contract trước khi viết code phụ thuộc vào quyết định đó. Phiên bản đặc tả: 1.0, ngày 17/11/2026.
+Ứng dụng dành cho người Việt đã có nền tảng ít nhất một trong hai ngôn ngữ Nhật hoặc Anh, học ngôn ngữ còn lại trực tiếp qua ngôn ngữ đã biết, nghĩa trong ngữ cảnh, bài học theo kỹ năng và ôn tập hai chiều. Tài liệu này là baseline triển khai: khi phát hiện một quyết định chưa đủ thông tin, đội phát triển tạo ADR và cập nhật contract trước khi viết code phụ thuộc vào quyết định đó. Phiên bản đặc tả: 1.1, ngày 18/11/2026. [Đặc tả sản phẩm và chương trình học](product-learning-spec.md) bổ sung phạm vi curriculum, dữ liệu, kiểm tra, voice và AI. Các contract lesson/MCQ ở đây là baseline kỹ thuật cho lát cắt đầu tiên; mở rộng schema/API theo đặc tả chương trình trước khi code hoạt động mới.
 
 # 1. Phạm vi và quyết định sản phẩm
 
 **Nguyên tắc bất biến:** không có bản dịch tiếng Việt, gợi ý tiếng Việt hay đáp án tiếng Việt trong thẻ, câu ví dụ, bài tập, giải thích học thuật và phản hồi AI. Tiếng Việt được phép trong đăng nhập, trợ giúp tài khoản, cài đặt và thông báo vận hành. Nội dung học xuất bản phải có tiếng Anh và tiếng Nhật đã được người biên tập kiểm tra.
 
-**Người dùng mục tiêu:** từ CEFR A2 trở lên ở tiếng Anh và JLPT N5 trở lên ở tiếng Nhật theo tự khai báo. Ứng dụng không khẳng định tự khai báo tương đương chứng chỉ. Mức của hai ngôn ngữ độc lập.
+**Người dùng mục tiêu:** người Việt có nền tảng ít nhất một trong tiếng Anh hoặc tiếng Nhật, chọn ngôn ngữ nền và ngôn ngữ đích. CEFR A2→C1 và N5→N1 là trục trình độ tương ứng, tự khai báo, độc lập; không đòi người mới phải đạt cả A2 và N5, không coi tự khai báo là chứng chỉ. Onboarding/validation ở §5 và §12 cần sửa theo quyết định này trước khi triển khai Auth/Client.
 
 | Giai đoạn | Bắt buộc | Chưa thuộc giai đoạn |
 |---|---|---|
-| MVP công khai | Email/password và xác minh email; onboarding tự chọn trình độ; 500 cặp nghĩa có ngữ cảnh đã duyệt; tìm kiếm; bài học; trắc nghiệm; thẻ hai chiều; FSRS; lịch sử; tiến độ; CMS; audio phát lại khi có; backup và giám sát | Google login, ghi âm/chấm phát âm, AI, trả phí, cộng đồng |
-| Sau MVP | Google login; offline đọc và đồng bộ lượt ôn; AI quiz cá nhân có kiểm tra; luyện nghe sâu; công cụ biên tập hàng loạt | Thanh toán và mạng xã hội, trừ khi có yêu cầu sản phẩm mới |
+| MVP công khai | Email/password và xác minh email; chọn hướng học; Japanese through English với 500 cặp nghĩa đã duyệt và các unit N5 đã công bố; từ/ngữ pháp/đọc/nghe, audio + transcript cho bài nghe; kiểm tra unit; tìm kiếm; thẻ hai chiều/FSRS; tiến độ theo kỹ năng; CMS; backup và giám sát | Google login, ghi âm/chấm phát âm, phòng nói AI, trả phí, cộng đồng, đề thi thử full level |
+| Sau MVP | Phủ đủ N5 rồi N4→N1 theo gate nội dung; English through Japanese theo CEFR; thi thử; ghi âm/phát lại; AI tutor và phòng mô phỏng nói khi đạt gate; Google login; đồng bộ lượt ôn offline; công cụ biên tập hàng loạt | Thanh toán và mạng xã hội, trừ khi có yêu cầu sản phẩm mới |
 
-MVP chạy Android/iOS cho Learner. CMS chạy Flutter Web dưới quyền Editor/Publisher/Admin; Learner Web chỉ triển khai sau khi kiểm thử bố cục và lưu phiên an toàn. Bản dùng thử nội bộ có thể bắt đầu với 100 cặp đã duyệt, nhưng không gọi là MVP công khai cho tới khi đạt 500 cặp và toàn bộ acceptance gate. Một “cặp” là hai nghĩa cụ thể trong một ngữ cảnh, không phải hai chuỗi từ đơn.
+P1/P2 chạy web responsive/PWA cho Learner; CMS là nhóm route React được bảo vệ cho Editor/Publisher/Admin. Native Android/iOS là quyết định sau P2; PWA có thể cài trên một số trình duyệt nhưng không được quảng bá là app native. Bản dùng thử nội bộ có thể bắt đầu với 100 cặp đã duyệt, nhưng không gọi là MVP công khai cho tới khi đạt 500 cặp và toàn bộ acceptance gate. Một “cặp” là hai nghĩa cụ thể trong một ngữ cảnh, không phải hai chuỗi từ đơn.
 
 **Chỉ số sản phẩm để đo sau phát hành:** tỷ lệ hoàn thành bài đầu tiên, tỷ lệ quay lại ngày 7, số lượt ôn đúng hạn, tỷ lệ báo lỗi nội dung. Đây là chỉ số quan sát, không phải lời hứa hiệu quả học tập.
 
@@ -30,21 +30,23 @@ MVP chạy Android/iOS cho Learner. CMS chạy Flutter Web dưới quyền Edito
 | Worker | Gửi email, tạo projection tiến độ, xử lý tác vụ nền; không có quyền HTTP của người dùng |
 | Email/Object Storage | Dịch vụ ngoài qua adapter, có timeout và retry hữu hạn |
 
-**Kiến trúc:** modular monolith. Flutter gọi REST API qua HTTPS; API .NET thực thi Auth, Content, Learning, Review, Progress và CMS trên một PostgreSQL. Một worker cùng codebase xử lý outbox. Không có microservice, Redis, vector database hoặc message broker trong MVP. Static audio nằm trong object storage private hoặc CDN public chỉ đối với tài nguyên đã xuất bản. Cache HTTP có ETag cho học liệu công khai; lịch ôn và dữ liệu cá nhân đọc từ database. Sơ đồ phụ thuộc: API → Application → Domain; Infrastructure → Application/Domain; Domain không phụ thuộc ASP.NET, EF hay provider.
+**Stack đã chốt:** Java Spring Boot backend, ReactJS frontend web responsive/PWA, PostgreSQL và Docker theo [ADR 0001](../adr/0001-stack-and-platform.md). TypeScript là lựa chọn triển khai trong React; version runtime/library và công cụ build được khóa ở E0.
+
+**Kiến trúc:** modular monolith. React gọi REST API Spring Boot qua HTTPS; API thực thi Auth, Content, Learning, Review, Progress và CMS trên PostgreSQL. Worker cùng codebase xử lý outbox. Không có microservice, Redis, vector database hoặc message broker trong MVP. Audio nằm trong object storage private hoặc CDN public chỉ đối với tài nguyên đã xuất bản. Cache HTTP có ETag cho học liệu công khai; lịch ôn và dữ liệu cá nhân đọc từ database. Sơ đồ phụ thuộc: API → Application → Domain; Infrastructure → Application/Domain; Domain không phụ thuộc Spring Web, JPA hoặc provider.
 
 | Lớp | Quyết định |
 |---|---|
-| Learner/CMS | Flutter stable được khóa bằng `pubspec.lock`; Riverpod, go_router, Dio; SQLite/Drift cho cache đọc MVP và hàng đợi ghi sau MVP |
-| API | .NET 10 LTS, ASP.NET Core Web API, EF Core 10/Npgsql, OpenAPI, FluentValidation |
-| Auth | ASP.NET Core Identity với khóa người dùng UUID, JWT access và refresh session tự quản lý có rotation |
-| DB | PostgreSQL 17, migration EF Core; tất cả thời điểm UTC dạng `timestamptz` |
-| Local | Docker Compose gồm API, worker, PostgreSQL và Mailpit; object storage giả lập qua thư mục local hoặc MinIO nếu cần kiểm thử upload |
-| Production | Một EC2 chạy API, worker và reverse proxy bằng Docker Compose; managed PostgreSQL, S3, TLS, secret manager; ECS chỉ xem xét sau khi đo tải |
+| Learner/CMS | Một ReactJS web app (TypeScript), responsive, route learner/admin, component và state theo feature; lockfile npm. PWA manifest + service worker cho app shell và cache học liệu được phép; IndexedDB chỉ xem xét cho event queue sau MVP |
+| API | Java Spring Boot, Spring Web, Bean Validation, Spring Data JPA/Hibernate, PostgreSQL driver, OpenAPI; khóa phiên bản tương thích tại E0 |
+| Auth | Spring Security với password encoder chuẩn, user UUID, JWT access và refresh session tự quản lý có rotation; cookie/CSRF cho browser |
+| DB | PostgreSQL, migration Flyway; khóa image version ở E0; tất cả thời điểm UTC dạng `timestamptz` |
+| Local | Docker Compose gồm React web, Spring API, worker, PostgreSQL và Mailpit; object storage giả lập qua thư mục local hoặc MinIO nếu cần kiểm thử upload |
+| Production | React static assets qua reverse proxy/CDN; một EC2 chạy Spring API/worker bằng Docker Compose giai đoạn đầu; managed PostgreSQL, S3, TLS, secret manager; ECS chỉ xem xét sau khi đo tải |
 | Telemetry | OpenTelemetry trace/metric, log JSON có correlation ID; cảnh báo qua dịch vụ vận hành hiện có |
 
-**Cấu trúc mã nguồn:** `backend/src/JaLish.Api`, `Application`, `Domain`, `Infrastructure`, `Worker` và `backend/tests`; `frontend/lib/features/{auth,onboarding,content,lessons,review,progress,admin}` với `data/domain/presentation`. Module chỉ giao tiếp qua application contract; không truy vấn bảng sở hữu module khác bằng repository tùy tiện.
+**Cấu trúc mã nguồn:** `backend/` chứa Java modules/packages `api`, `application`, `domain`, `infrastructure`, `worker` và tests; `apps/web/src/features/{auth,onboarding,content,lessons,review,progress,admin}` chứa React component, hooks, API client và types theo feature. E0 chốt Maven multi-module hay package boundaries qua dependency test. Module chỉ giao tiếp qua application contract; không truy vấn bảng sở hữu module khác bằng repository tùy tiện.
 
-Các repo tham khảo xác nhận lựa chọn pattern: [Nihongo Sekai](https://github.com/LuongFu/SWRT_D11-RT01_Nihongo_Sekai) cho .NET/EF/Identity; [AppHocTiengNhat](https://github.com/nguyenkyanh2003/AppHocTIengNhat) cho vòng học bài → luyện tập → ôn thẻ và Flutter theo feature; [Oboe](https://github.com/OboeProjectTeam/OboeProject) cho CMS. Không sao chép MongoDB, diễn đàn, thanh toán hay WebSocket từ các repo này. Đặc biệt, cache đọc offline trong AppHocTiengNhat không được coi là bằng chứng cho cơ chế ghi lượt ôn offline.
+Chi tiết tính năng và provenance được ghi trong [báo cáo đối chiếu repo](../research/reference-repos-audit.md); không nhập học liệu từ repo tham khảo khi chưa rõ quyền. Các repo tham khảo xác nhận lựa chọn pattern: [Nihongo Sekai](https://github.com/LuongFu/SWRT_D11-RT01_Nihongo_Sekai) cho cấu trúc khóa học/tiến độ và phân quyền; [AppHocTiengNhat](https://github.com/nguyenkyanh2003/AppHocTIengNhat) cho vòng học bài → luyện tập → ôn thẻ; [Oboe](https://github.com/OboeProjectTeam/OboeProject) cho CMS và cách tách frontend/backend. Không sao chép MongoDB, diễn đàn, thanh toán hay WebSocket từ các repo này. Đặc biệt, cache đọc offline trong AppHocTiengNhat không được coi là bằng chứng cho cơ chế ghi lượt ôn offline.
 
 # 3. Từ điển dữ liệu và ranh giới nghĩa
 
@@ -54,8 +56,8 @@ Ví dụ: `improve` có sense “improve a condition” ghép với `改善す�
 
 | Bảng | Cột bắt buộc và quan hệ | Ràng buộc/index trọng yếu |
 |---|---|---|
-| `app_users` | UUID Identity ID, normalized_email, email_confirmed, created_at, disabled_at | unique normalized_email; không xóa cứng khi còn lịch sử |
-| `user_profiles` | user_id PK/FK, english_level, japanese_level, timezone, daily_goal_minutes, onboarding_completed_at | level enum; goal 5–120 phút; timezone IANA |
+| `app_users` | UUID user ID, normalized_email, email_confirmed, created_at, disabled_at | unique normalized_email; không xóa cứng khi còn lịch sử |
+| `user_profiles` | user_id PK/FK, known_language, target_language, english_level nullable, japanese_level nullable, timezone, daily_goal_minutes, onboarding_completed_at | CHECK known/target khác nhau và thuộc en/ja; level có thể unknown; goal 5–120 phút; timezone IANA |
 | `refresh_sessions` | id, user_id, family_id, token_hash, issued_at, expires_at, consumed_at, revoked_at, device_label | unique token_hash; index user_id/family_id |
 | `account_tokens` | id, user_id, purpose, token_hash, expires_at, consumed_at | unique token_hash; purpose verification/reset; dùng một lần |
 | `concepts` | id, slug, definition_en | unique slug |
@@ -189,7 +191,7 @@ Dùng constraint trigger hoặc service + integration test để bảo đảm `e
 
 ## UC 01 Đăng ký và onboarding
 
-Precondition: email chưa tồn tại. Client gửi email/password; API chuẩn hóa email, validate password tối thiểu 12 ký tự, tạo user và profile trong một transaction, tạo token xác minh một lần có hạn 24 giờ và outbox email, trả `202 pending_verification`. Worker gửi email và retry tối đa 5 lần với backoff; lỗi email không rollback user. Link xác minh dùng token hash trong DB; dùng lại trả kết quả đã xác minh, token hết hạn trả `TOKEN_EXPIRED` và có resend giới hạn. Chỉ user đã xác minh được lấy access token học. Sau xác minh, user chọn English A2–C1, Japanese N5–N1, timezone IANA, mục tiêu 5–120 phút/ngày, chiều ưu tiên `balanced/en_to_ja/ja_to_en`; lưu profile và `onboarding_completed_at`. Không có placement test trong MVP; hệ thống không tự nâng cấp trình độ từ vài câu trả lời.
+Precondition: email chưa tồn tại. Client gửi email/password; API chuẩn hóa email, validate password tối thiểu 12 ký tự, tạo user và profile trong một transaction, tạo token xác minh một lần có hạn 24 giờ và outbox email, trả `202 pending_verification`. Worker gửi email và retry tối đa 5 lần với backoff; lỗi email không rollback user. Link xác minh dùng token hash trong DB; dùng lại trả kết quả đã xác minh, token hết hạn trả `TOKEN_EXPIRED` và có resend giới hạn. Chỉ user đã xác minh được lấy access token học. Sau xác minh, user chọn `known_language` và `target_language` khác nhau (`en`/`ja`), tự khai báo trình độ đã có của mỗi ngôn ngữ (có thể `unknown` ở ngôn ngữ đích), timezone IANA và mục tiêu 5–120 phút/ngày; lưu profile và `onboarding_completed_at`. API/profile migration phải được mở rộng trước khi triển khai onboarding. Không có placement test trong MVP; hệ thống không tự nâng cấp trình độ từ vài câu trả lời.
 
 ## UC 02 Tìm kiếm và học cặp nghĩa
 
@@ -205,7 +207,7 @@ Precondition: nội dung published. Search theo ngôn ngữ nguồn, thuật ng�
 
 Khi submit, server mở transaction, tìm `eventId` cũ. Cùng request hash trả response cũ; hash khác trả 409. Khóa schedule bằng `SELECT ... FOR UPDATE`, kiểm tra ownership, pair chưa archive, revision hiện tại hoặc revision cũ còn hợp lệ, và `baseVersion` bằng version hiện hành. Nếu mismatch, trả `409 STALE_REVIEW` cùng phiên bản mới, không ghi review đã áp dụng. Nếu hợp lệ, chạy scheduler bằng thời gian server, ghi review event, cập nhật schedule/version và activity trong cùng transaction; commit xong mới trả 200. Lỗi database rollback toàn bộ. Hai chiều có hàng riêng, vì vậy nộp EN→JA không thay JA→EN.
 
-**Scheduler:** dùng FSRS-6 với 21 tham số mặc định `[0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542]` được khóa trong cấu hình version `fsrs6-default-1`, desired retention 0.90, learning steps 1 và 10 phút, relearning step 10 phút, maximum interval 36500 ngày; tắt fuzzing để kết quả lặp lại được. Port phần scheduler sang C# theo [py-fsrs v6.3.3](https://github.com/open-spaced-repetition/py-fsrs/releases/tag/v6.3.3), cấu hình chính xác bộ tham số và policy vừa nêu; lưu fixtures đầu ra của bản tham chiếu trong repository và thêm golden tests cho 4 rating, thẻ mới, same-day, quá hạn và đổi ngày UTC. Không huấn luyện tham số cá nhân trong MVP. Mọi event lưu scheduler version; nâng version không được tự sửa lịch cũ mà phải có migration/replay được kiểm thử.
+**Scheduler:** dùng FSRS-6 với 21 tham số mặc định `[0.212, 1.2931, 2.3065, 8.2956, 6.4133, 0.8334, 3.0194, 0.001, 1.8722, 0.1666, 0.796, 1.4835, 0.0614, 0.2629, 1.6483, 0.6014, 1.8729, 0.5425, 0.0912, 0.0658, 0.1542]` được khóa trong cấu hình version `fsrs6-default-1`, desired retention 0.90, learning steps 1 và 10 phút, relearning step 10 phút, maximum interval 36500 ngày; tắt fuzzing để kết quả lặp lại được. Port phần scheduler sang Java theo [py-fsrs v6.3.3](https://github.com/open-spaced-repetition/py-fsrs/releases/tag/v6.3.3), cấu hình chính xác bộ tham số và policy vừa nêu; lưu fixtures đầu ra của bản tham chiếu trong repository và thêm golden tests cho 4 rating, thẻ mới, same-day, quá hạn và đổi ngày UTC. Không huấn luyện tham số cá nhân trong MVP. Mọi event lưu scheduler version; nâng version không được tự sửa lịch cũ mà phải có migration/replay được kiểm thử.
 
 ## UC 05 Duyệt và xuất bản
 
@@ -219,7 +221,7 @@ Dashboard đọc schedule, attempt, activity và learning session đã commit. N
 
 **MVP:** chỉ cache nội dung học đã xuất bản và audio được phép lưu, có manifest `contentRevisionId`, checksum, hạn sử dụng và nút xóa cache. Mất mạng khi submit hiển thị “chưa lưu trên máy chủ” và không tăng tiến độ server; không hứa offline review trong MVP. Đây là ranh giới rõ ràng để tránh mất kết quả học.
 
-**Giai đoạn sau MVP:** dùng SQLite/Drift chứa hàng đợi immutable `pending_review_events` với `eventId`, `pairId`, `direction`, `pairRevisionId`, `baseVersion`, `rating`, `occurredAtClient`, `createdOnDeviceSequence`, payload hash và trạng thái sync. Chỉ lưu access token trong secure storage; không lưu refresh token trong database SQLite thông thường. App xếp event cùng một card theo sequence thiết bị, gửi từng event tới API khi có mạng; `occurredAtClient` chỉ phục vụ lịch sử hiển thị, server dùng `receivedAt` để tính scheduler.
+**Giai đoạn sau MVP:** dùng IndexedDB có schema/version chứa hàng đợi immutable `pending_review_events` với `eventId`, `pairId`, `direction`, `pairRevisionId`, `baseVersion`, `rating`, `occurredAtClient`, `createdOnDeviceSequence`, payload hash và trạng thái sync. Access token chỉ ở bộ nhớ phiên; refresh token trong HttpOnly Secure SameSite cookie, không lưu secret trong IndexedDB/localStorage. App xếp event cùng một card theo sequence thiết bị, gửi từng event tới API khi có mạng; `occurredAtClient` chỉ phục vụ lịch sử hiển thị, server dùng `receivedAt` để tính scheduler.
 
 Khi hai thiết bị cùng ôn một version, request được server commit đầu tiên thắng; request sau nhận `409 STALE_REVIEW` và không được tính streak/schedule. Client đánh dấu event là `conflicted`, thông báo “Thẻ đã được ôn trên thiết bị khác; hãy ôn lại để ghi kết quả mới”, tải schedule mới và cho người dùng review lại. Không tự replay rating cũ trên version mới. Retry sau timeout giữ nguyên `eventId`. Mất mạng sau khi server đã commit được giải quyết bằng idempotency. Người dùng có thể xem event pending/conflicted; xóa pending cần xác nhận trong UI vì đó là dữ liệu học chưa đồng bộ.
 
@@ -283,9 +285,9 @@ Base URL `/api/v1`. JSON UTF-8, tên trường camelCase, UUID chuẩn, UTC ISO 
 
 # 8. Bảo mật, quyền và quyền riêng tư
 
-**Auth:** ASP.NET Core Identity quản lý password hash và lockout. Password tối thiểu 12 ký tự, kiểm tra mật khẩu phổ biến; không tự viết thuật toán hash. Access JWT sống 15 phút, issuer/audience/signature/expiry được validate, khóa ký trong secret manager và có `kid` để xoay. Refresh token ngẫu nhiên ≥ 256 bit, DB chỉ lưu hash; TTL 30 ngày, rotation mỗi lần dùng. Transaction consume token cũ và tạo token mới; dùng lại token đã consume thu hồi toàn bộ family và ghi security event. Logout thu hồi session; đổi mật khẩu/disable user thu hồi mọi family. Có clock skew tối đa 60 giây.
+**Auth:** Spring Security quản lý xác thực, phân quyền và lockout; dùng PasswordEncoder được hỗ trợ để băm password, không tự viết thuật toán. Password tối thiểu 12 ký tự, kiểm tra mật khẩu phổ biến. Access JWT sống 15 phút, issuer/audience/signature/expiry được validate, khóa ký trong secret manager và có `kid` để xoay. Refresh token ngẫu nhiên ≥ 256 bit, DB chỉ lưu hash; TTL 30 ngày, rotation mỗi lần dùng. Transaction consume token cũ và tạo token mới; dùng lại token đã consume thu hồi toàn bộ family và ghi security event. Logout thu hồi session; đổi mật khẩu/disable user thu hồi mọi family. Có clock skew tối đa 60 giây.
 
-**Browser CMS:** refresh token trong HttpOnly Secure SameSite=Lax cookie, CSRF token cho mọi method thay đổi trạng thái; access token ở bộ nhớ. Mobile lưu refresh token trong secure storage của hệ điều hành. CORS chỉ cho origin CMS chính thức; không dùng wildcard với credential. Không log token, password, reset link hay nội dung ghi âm.
+**Browser learner/CMS:** refresh token trong HttpOnly Secure SameSite=Lax cookie, CSRF token cho mọi method có tác dụng ghi dùng cookie (bao gồm refresh/logout); access token ở bộ nhớ. CORS chỉ cho origin web chính thức; không dùng wildcard với credential. Không lưu token trong localStorage/IndexedDB. Không log token, password, reset link hay nội dung ghi âm.
 
 | Endpoint/đối tượng | Learner | Editor | Publisher | Admin |
 |---|---|---|---|---|
@@ -311,12 +313,13 @@ Ownership luôn lấy từ JWT `sub`, không từ body/query. Các route `/{id}`
 | Availability | 99,5% theo tháng cho API trong production | synthetic probe mỗi phút, loại maintenance đã thông báo |
 | Backup | RPO ≤ 24 giờ, RTO ≤ 4 giờ giai đoạn MVP | backup tự động hằng ngày, diễn tập restore hàng quý vào môi trường cách ly |
 | Dữ liệu | 0 event đã ACK bị mất; 0 review event áp dụng hai lần | integration/concurrency test + đối soát tuần |
-| Offline đọc | Nội dung đã cache mở được 24 giờ mất mạng | Android/iOS test ở airplane mode |
+| Offline đọc | Nội dung đã cache mở được 24 giờ mất mạng | Browser PWA test ở network offline trên desktop và mobile; kiểm service worker không cache dữ liệu riêng tư |
+| PWA | Manifest hợp lệ, app shell có offline fallback, cài đặt được trên browser hỗ trợ; không hứa native/ghi review offline | Browser E2E, Lighthouse/DevTools và kiểm thủ công trên thiết bị đại diện |
 | Unicode | Nhật/Anh và kana không hỏng qua DB/API/search | corpus có Kanji, kana, dấu câu, NFC/NFD |
 
 Tối thiểu hai metric cảnh báo: 5xx > 2% trong 5 phút; review submit failure > 1% trong 5 phút. Theo dõi DB connections, worker outbox lag, email failure, storage error, latency P50/P95/P99; trace ID xuyên API/worker. Log JSON có `requestId`, module, status, latency, user ID đã băm; không log payload chứa secret. Health endpoint tách liveness (process) và readiness (DB/migration tương thích). Redis chỉ thêm khi profile cho thấy query/cache là nút thắt; cache invalidation phải có event publish.
 
-**Triển khai:** CI chạy format/lint, unit, integration PostgreSQL thật, OpenAPI contract, Flutter analyze/test, build, dependency scan. Migration chạy một lần qua migrator trước rollout; migration phá vỡ tương thích dùng expand → deploy → backfill → contract, không tự chạy migration từ mọi API replica. Staging dùng dữ liệu giả, smoke test đăng ký → verify → học → review → publish; production canary/rollback image. Rollback code không rollback event đã commit; schema migration phải tương thích bản trước hoặc có kế hoạch phục hồi dữ liệu. Object storage có lifecycle và quyền đọc giới hạn theo trạng thái published.
+**Triển khai:** CI chạy Java format/build/unit, integration PostgreSQL thật, OpenAPI contract, React/TypeScript lint/typecheck/unit/build, browser E2E cho luồng chính và dependency scan. Migration chạy một lần qua migrator trước rollout; migration phá vỡ tương thích dùng expand → deploy → backfill → contract, không tự chạy migration từ mọi API replica. Staging dùng dữ liệu giả, smoke test đăng ký → verify → học → review → publish; production canary/rollback image. Rollback code không rollback event đã commit; schema migration phải tương thích bản trước hoặc có kế hoạch phục hồi dữ liệu. Object storage có lifecycle và quyền đọc giới hạn theo trạng thái published.
 
 # 10. Tính năng sau MVP có contract riêng
 
@@ -332,17 +335,17 @@ Tối thiểu hai metric cảnh báo: 5xx > 2% trong 5 phút; review submit fail
 
 | Sprint/epic | Công việc có thể giao | Gate hoàn thành |
 |---|---|---|
-| E0 Foundation | solution Flutter/.NET, Compose, migration, CI, OpenAPI, telemetry | `docker compose up`, health/readiness, CI xanh |
-| E1 Auth | Identity UUID, email outbox, verify/reset, refresh rotation, role/ownership | retry email, reuse refresh, IDOR test |
-| E2 Content | concept/lexeme/sense/pair revision, search, CMS publish, import 500 pair | 500 pair có 2 ngôn ngữ, reading, ví dụ, source/license, kiểm duyệt |
-| E3 Learning | lessons, checkpoint, questions, attempt, study event | retry/đồng thời không nhân điểm, chấm từ server |
+| E0 Foundation | Spring Boot/React PWA skeleton, Compose, migration, CI, OpenAPI, telemetry | `docker compose up`, health/readiness, CI xanh |
+| E1 Auth | Spring Security user UUID, email outbox, verify/reset, refresh rotation, role/ownership | retry email, reuse refresh, IDOR test |
+| E2 Content | concept/lexeme/sense/pair revision, source/license, curriculum program/level/unit/activity revision, CMS publish/import | 100 cặp + 3 unit pilot; 500 cặp cho P2, mọi activity/audio có provenance và người duyệt |
+| E3 Learning | lesson/activity từ/ngữ pháp/đọc/nghe, checkpoint, câu hỏi/attempt, transcript, skill progress | Luồng học đủ một unit; retry/đồng thời không nhân điểm, chấm từ server, không lộ đáp án |
 | E4 Review | FSRS-6 port, schedule hai chiều, event/idempotency/concurrency | golden vectors, 2 thiết bị, rollback, load test |
 | E5 Progress | dashboard, timezone/streak, favorite, lịch sử | đối soát với event và timezone test |
-| E6 Release | mobile UX/accessibility, audio, backup/restore, staging/prod | toàn bộ acceptance và security gate |
+| E6 Release | responsive web/PWA UX/accessibility, audio, backup/restore, staging/prod | toàn bộ acceptance và security gate |
 
 **Bộ kiểm thử bắt buộc:** (1) một lexeme hai sense cho hai cặp tiếng Nhật khác nhau; (2) một pair có hai reading và nhiều ví dụ; (3) Editor không tự duyệt; (4) draft không lọt search; (5) publish revision mới không đổi review event cũ; (6) hai chiều của một pair độc lập; (7) gửi cùng event 10 lần chỉ có một review; (8) cùng event ID khác payload bị 409; (9) hai thiết bị cùng baseVersion chỉ một commit; (10) DB lỗi giữa ghi event và schedule rollback cả hai; (11) user A không xem/sửa schedule user B; (12) refresh token reuse thu hồi family; (13) quiz GET không lộ đáp án; (14) timezone đổi không tính lại streak cũ; (15) nội dung bị archive không còn trong due/search; (16) offline cache không hiển thị là đã lưu khi submit thất bại; (17) restore backup và kiểm tra FK/event counts.
 
-**Definition of Done cho MVP công khai:** mọi endpoint trong §7 có OpenAPI, validation và test; không có tiếng Việt trong học liệu; 500 pair được người khác người tạo duyệt; bài học và bài tập dùng đúng pair revision; lịch ôn theo FSRS-6 có golden tests; idempotency và race test qua PostgreSQL thật; role và ownership test; mobile Android/iOS chạy các luồng chính; backup restore thành công; dashboard đối soát; load test đạt ngưỡng pilot; CI/CD và runbook sự cố đã chạy thử. Nếu một gate chưa đạt, không tự gọi sản phẩm là hoàn tất.
+**Definition of Done cho MVP công khai:** các endpoint MVP trong §7 và `product-learning-spec.md` §7 có OpenAPI, validation và test; không có tiếng Việt trong học liệu; 500 pair được người khác người tạo duyệt; các unit N5 công bố có bài từ/ngữ pháp/đọc/nghe, audio + transcript, unit check và provenance; bài học và bài tập dùng đúng pair revision; lịch ôn theo FSRS-6 có golden tests; idempotency và race test qua PostgreSQL thật; role và ownership test; web responsive/PWA chạy các luồng chính trên desktop và mobile browser; backup restore thành công; dashboard đối soát; load test đạt ngưỡng pilot; CI/CD và runbook sự cố đã chạy thử. Nếu một gate chưa đạt, không tự gọi sản phẩm là hoàn tất.
 
 **Quy tắc thay đổi:** mọi thay đổi API/schema phải cập nhật migration, OpenAPI, client DTO, test và tài liệu cùng PR. Mọi thay đổi semantic pair giữ audit trail và xác định rõ giữ hay reset schedule. Quyết định sản phẩm mới phải có ADR với lựa chọn, lý do, tác động dữ liệu, rollback và người duyệt.
 
@@ -353,7 +356,7 @@ Tối thiểu hai metric cảnh báo: 5xx > 2% trong 5 phút; review submit fail
 | Nhóm | Giới hạn request | Bất biến response |
 |---|---|---|
 | Register/login | Email ≤ 254 ký tự, chuẩn hóa để tìm; password 12–128 ký tự, không trim; deviceLabel ≤ 80; không nhận role từ client | 202 đăng ký không trả token; login trả access JWT và refresh secret đúng một lần |
-| Profile | `englishLevel` thuộc A2/B1/B2/C1, `japaneseLevel` thuộc N5/N4/N3/N2/N1, `dailyGoalMinutes` 5–120, `timezone` IANA, `preferredDirection` thuộc 3 enum | Trả `version` để PUT có điều kiện; thay timezone chỉ ảnh hưởng event mới |
+| Profile | `knownLanguage` và `targetLanguage` khác nhau, thuộc en/ja; `englishLevel` nullable hoặc A2/B1/B2/C1; `japaneseLevel` nullable hoặc N5/N4/N3/N2/N1; `dailyGoalMinutes` 5–120, `timezone` IANA | Trả `version` để PUT có điều kiện; thay timezone chỉ ảnh hưởng event mới; không dùng `preferredDirection` làm thay thế chương trình học |
 | Search | `query` 1–100 Unicode code point sau trim; sourceLanguage en/ja; limit 1–50; cursor opaque tối đa 2 KiB | Sắp theo exact match → prefix → ID; một lexeme chứa nhiều sense; `nextCursor` null khi hết |
 | Pair draft | 2 sense đúng ngôn ngữ, display 1–255 ký tự, readings JA không rỗng, context 1–1000, 1–10 ví dụ mỗi câu 1–500, source/license bắt buộc | Publish lỗi 422 kèm đường dẫn field, không biến draft thành published một phần |
 | Lesson draft | title 1–120, objective 1–500, 1–30 item, 1–20 câu hỏi; mỗi MCQ 2–6 option và đúng một đáp án | GET learner không lộ đáp án; revision immutable sau publish |
@@ -380,20 +383,20 @@ Tối thiểu hai metric cảnh báo: 5xx > 2% trong 5 phút; review submit fail
 | History/Profile | Hai chiều, timezone, goal, export/delete | Không có lịch sử trả số 0; action nguy cơ cao yêu cầu xác thực lại |
 | CMS | Draft, validation, review diff, approve/publish/archive, audit | Editor không tự approve; lỗi publish giữ nguyên draft |
 
-**Accessibility:** chữ Nhật và kana không bị cắt ở cỡ chữ hệ điều hành 200%; nút rating có nhãn đọc được, không dựa duy nhất vào màu; mọi thao tác học chính dùng được bằng screen reader và bàn phím trên CMS; audio có text tương ứng. Kiểm thử ít nhất Android TalkBack, iOS VoiceOver và trình duyệt CMS tại 320/768/1280 px.
+**Accessibility:** chữ Nhật và kana không bị cắt ở browser zoom/text scale 200%; nút rating có nhãn đọc được, không dựa duy nhất vào màu; mọi thao tác học chính dùng được bằng screen reader và bàn phím trên CMS; audio có text tương ứng. Kiểm thử ít nhất Chrome Android với TalkBack, Safari iOS với VoiceOver và trình duyệt desktop cho learner/CMS tại 320/768/1280 px; kiểm keyboard navigation, focus và text scale 200%.
 
 **Tính nhất quán API/client:** client sinh DTO từ OpenAPI hoặc kiểm tra schema trong CI; mỗi trạng thái loading/empty/error/partial-sync có UI riêng. Không coi timeout là thất bại chắc chắn của thao tác ghi; client giữ event ID cũ khi thử lại. Nút submit bị khóa trong lúc chờ nhưng server vẫn là nơi chống trùng.
 
 # 13. Nguồn và quyết định cần kiểm chứng khi triển khai
 
-- [Nihongo Sekai](https://github.com/LuongFu/SWRT_D11-RT01_Nihongo_Sekai): tham khảo .NET, EF Core, Identity và migration; không dùng nghiệp vụ khóa học, giỏ hàng.
+- [Nihongo Sekai](https://github.com/LuongFu/SWRT_D11-RT01_Nihongo_Sekai): tham khảo cấu trúc khóa học, tiến độ và phân quyền; không chọn .NET theo repo này và không dùng giỏ hàng.
 
-- [AppHocTiengNhat](https://github.com/nguyenkyanh2003/AppHocTIengNhat): tham khảo vòng học tập, Flutter theo feature, API phân tầng; phạm vi offline trong README là cache nội dung đọc.
+- [AppHocTiengNhat](https://github.com/nguyenkyanh2003/AppHocTIengNhat): tham khảo vòng học tập, feature boundaries và API phân tầng; phạm vi offline trong README là cache nội dung đọc, không quyết định stack JaLish.
 
 - [OboeProject](https://github.com/OboeProjectTeam/OboeProject): tham khảo CMS, không lấy forum, chat, thanh toán hoặc hạ tầng tự động mở rộng vào MVP.
 
-- [FSRS-6 algorithm](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm) và [py-fsrs v6.3.3](https://github.com/open-spaced-repetition/py-fsrs/releases/tag/v6.3.3): công thức và bản tham chiếu cố định cho port C#; fixtures golden vectors được commit trong E4.
+- [FSRS-6 algorithm](https://github.com/open-spaced-repetition/awesome-fsrs/wiki/The-Algorithm) và [py-fsrs v6.3.3](https://github.com/open-spaced-repetition/py-fsrs/releases/tag/v6.3.3): công thức và bản tham chiếu cố định cho port Java; fixtures golden vectors được commit trong E4.
 
-- [EF Core 10 của Microsoft](https://learn.microsoft.com/en-us/ef/core/what-is-new/ef-core-10.0/whatsnew): cơ sở chọn runtime .NET 10/EF Core 10.
+- [Spring Boot SQL reference](https://docs.spring.io/spring-boot/reference/data/sql.html): hướng dẫn chính thức về SQL/JPA. [ADR 0001](../adr/0001-stack-and-platform.md) ghi stack JaLish đã chốt.
 
 **ADR bắt buộc trước khi E4/E6 hoàn thành:** (1) sizing EC2/managed PostgreSQL và chi phí sau load test; (2) nguồn/giấy phép của bộ 500 cặp và audio; (3) chính sách retention/xóa dữ liệu theo thị trường phát hành; (4) kết quả load test thực tế để điều chỉnh capacity. Các ADR này là đầu ra triển khai có người chịu trách nhiệm, không phải khoảng trống để lập trình viên tùy đoán.

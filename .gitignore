@@ -9,6 +9,10 @@
 **/coverage/
 **/TestResults/
 **/node_modules/
+**/target/
+*.tsbuildinfo
+.npm-cache/
+.tools/
 **/.DS_Store
 **/Thumbs.db
 *.log
