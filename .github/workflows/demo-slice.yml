@@ -58,7 +58,17 @@ jobs:
         run: |
           $key = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
           "JALISH_OUTBOX_KEY=$key" | Set-Content infra/.env
-      - run: docker compose -f infra/compose.yaml up --build -d
+      - shell: bash
+        run: |
+          set +e
+          docker compose -f infra/compose.yaml up --build -d > compose-build.log 2>&1
+          result=$?
+          if [ "$result" -ne 0 ]; then
+            tail -n 35 compose-build.log
+            summary=$(grep -Ei 'error|failed|failure' compose-build.log | tail -n 3 | tr '\n' ' ')
+            echo "::error title=Compose build failed::${summary:-Compose exited with code $result}"
+          fi
+          exit "$result"
       - shell: pwsh
         run: ./evals/smoke-demo.ps1
       - shell: pwsh
