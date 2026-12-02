@@ -1,0 +1,13 @@
+# Evals — Agent harness
+
+Ngày 02/12/2026. Lệnh chạy tại gốc repo trên Node local, branch `codex/004-auth-005-content`, HEAD trước sửa `968126e`.
+
+| Lệnh | Exit code | Kết quả |
+|---|---:|---|
+| `node --test evals/check-repo-secrets.test.mjs` | 0 | 5/5 fixture pass: example không báo sai, private env/key bị chặn, token/PEM giả được nhận diện, CLI thật trên Git repo tạm trả exit 1 và không in giá trị token. |
+| `node evals/check-repo-secrets.mjs` | 0 | Không phát hiện trong các file Git đang theo dõi ở local. |
+| `git diff --check` | 0 | Không có lỗi whitespace ở tracked diff trước khi stage; file mới được kiểm tiếp ở staged diff bên dưới. |
+
+Sau khi tạo branch riêng `codex/006-agent-harness` và stage đúng 13 file của workstream này: `git diff --cached --check` exit 0; `node --test evals/check-repo-secrets.test.mjs` exit 0, 5/5; `node evals/check-repo-secrets.mjs` exit 0 khi cả script/test mới đã được Git theo dõi. `apps/web/dist/` và `artifacts/` vẫn chưa theo dõi, không được stage.
+
+Giới hạn: gate không quét file chưa theo dõi, lịch sử Git, secret không khớp mẫu, remote secret store hay quyền của người chạy. Đây không phải full secret scan. CI trên commit chứa thay đổi này chưa chạy; kết quả CI của `22ac5ae` thuộc code trước đó. Không chạy lại Maven/PostgreSQL, frontend build hay Compose vì lát cắt này chỉ đổi gate/CI/tài liệu; các gate đó phải chạy trên PR mới trước review. UI screenshot/screen reader và review bảo mật độc lập của 004/005 vẫn mở.
