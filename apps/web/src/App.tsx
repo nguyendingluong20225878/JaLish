@@ -148,7 +148,7 @@ export function App() {
       <button className="brand" onClick={() => { setStage('welcome'); setError(''); }} aria-label="JaLish start" disabled={navigationLocked}>
         <span className="brand-mark" aria-hidden="true">J<span>·</span></span><span>JaLish</span>
       </button>
-      <div className="topbar-right"><span className="sample-tag">Sample unit</span><span className="top-direction">English <span aria-hidden="true">→</span> 日本語</span></div>
+      <div className="topbar-right"><a href="/account">Account</a><a href="/vocabulary">Vocabulary</a><span className="sample-tag">Sample unit</span><span className="top-direction">English <span aria-hidden="true">→</span> 日本語</span></div>
     </header>
 
     <main className="page-wrap" ref={mainRef} tabIndex={-1}>

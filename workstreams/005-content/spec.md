@@ -12,3 +12,9 @@ Nguồn: [product learning spec §4, §7](../../docs/spec/product-learning-spec.
 ## Chưa quyết định
 
 Danh mục license được phép, quy trình phân công Editor/Publisher, dữ liệu EN/JA đầu tiên do người nào duyệt và contract unit/activity tiếp theo. Xem ADR 0005. Phần publish dữ liệu thật chờ các quyết định này.
+
+## Contract API local đã triển khai
+
+Prefix `/api/v1`. Editor tạo `POST /cms/pairs` với hai sense, context EN/JA, reading, ví dụ và source; response `{pairId,revisionId,status,version}`. `GET /cms/revisions/{id}` cho creator Editor hoặc Publisher xem snapshot và provenance. `POST /cms/revisions/{id}/submit` nhận `{version}`; Publisher khác creator gọi `/approve` với `{version,rightsConfirmed:true}`, sau đó `/publish` với `{version}`. Actor lấy từ JWT/DB role. Mọi write cần CSRF; version cũ trả 409. `GET /vocabulary?query=&cursor=&limit=` và `GET /pairs/{id}` chỉ đọc revision published của pair chưa archived; draft/approved trả 404 ở detail và vắng mặt trong search. DTO web ở `apps/web/src/features/content`.
+
+`JALISH_CONTENT_LOCAL_PUBLISH_ENABLED` mặc định false; Compose local và tests bật để dùng fixture tự soạn. Chưa có endpoint cấp role, sửa draft, tạo revision kế tiếp hoặc archive. Quyền publish thật cần chốt ADR 0005, review nội dung và cấu hình production riêng.

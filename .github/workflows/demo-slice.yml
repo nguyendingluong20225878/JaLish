@@ -54,9 +54,15 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - shell: pwsh
+        run: |
+          $key = [Convert]::ToBase64String([Security.Cryptography.RandomNumberGenerator]::GetBytes(32))
+          "JALISH_OUTBOX_KEY=$key" | Set-Content infra/.env
       - run: docker compose -f infra/compose.yaml up --build -d
       - shell: pwsh
         run: ./evals/smoke-demo.ps1
+      - shell: pwsh
+        run: ./evals/smoke-auth.ps1
       - shell: pwsh
         run: ./workstreams/002-harness-baseline/check-readiness-outage.ps1
       - shell: pwsh

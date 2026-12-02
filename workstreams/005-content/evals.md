@@ -2,11 +2,11 @@
 
 | Gate | Phép kiểm cần chạy | Kết quả hiện tại |
 |---|---|---|
-| Data contract | ADR 0005, snapshot revision, provenance/license và quyền | ADR Proposed; schema nền V3/V4, chưa có API |
-| PostgreSQL | FK/CHECK/unique, published immutability, version/race/rollback | Constraint/immutability tests pass; race/rollback chưa chạy |
-| Quyền | Editor/Publisher tách người; no role escalation/IDOR | Chờ 004 auth thật |
-| Public | Draft/in_review/approved/archived không lộ; Unicode/cursor | Chưa chạy |
-| UI | CMS/public mobile, keyboard, screenshot, screen reader | Chưa chạy |
+| Data contract | ADR 0005, snapshot revision, provenance/license và quyền | ADR Proposed; API/DTO và source rights confirmation local đã code, policy production còn mở |
+| PostgreSQL | FK/CHECK/unique, published immutability, version/race/rollback | V3/V4 constraints và publish race/rollback tests pass trên PostgreSQL 17.11 |
+| Quyền | Editor/Publisher tách người; no role escalation/IDOR | Role từ JWT + DB; self-approve bị chặn; cấp role production còn mở |
+| Public | Draft/in_review/approved/archived không lộ; Unicode/cursor | Search/detail chỉ current published; Unicode, cursor và archived filtering tests pass |
+| UI | CMS/public mobile, keyboard, screenshot, screen reader | React CMS/public build; screenshot/screen reader chưa kiểm vì browser host không khả dụng |
 | Học liệu | 20 cặp có nguồn/quyền và duyệt EN/JA độc lập | Chưa có cặp được duyệt; fixture `demo_*` không tính |
 | CI | JDK 21, PostgreSQL và contract/client tests | [PR #2](https://github.com/nguyendingluong20225878/JaLish/pull/2) CI JDK 21 pass 3/3 jobs; CMS/public contract tests chưa có |
 
@@ -23,3 +23,9 @@ Thêm `V3__content_revision_foundation.sql`: source/lexeme/sense/pair/revision/e
 V3 đã áp dụng trên volume demo nên không sửa checksum. V4 `V4__content_approval_guard.sql` bổ sung chốt nội dung, quyền nguồn và ví dụ tại thời điểm `in_review → approved`. Local Maven `test` exit 0, 15/15 trên PostgreSQL embedded 17.11; Flyway áp dụng V1–V4. `docker compose -f infra/compose.yaml up --build -d` exit 0 với image Maven/JDK 21 sau khi tách dependency test vào Maven profile `tests` và đóng image bằng `-Pimage`; volume cũ báo V1–V4 `success=true`, `learning_pairs=0`, 32 demo learner còn nguyên. `http://localhost:5173/health/ready` 200; `pwsh -NoProfile -File evals/smoke-demo.ps1` exit 0. Chưa có CMS/public endpoint nên OpenAPI/client DTO chưa đổi; 005 mới có schema nội bộ, workstream spec và DB test.
 
 Remote CI cho commit `48012f6` trên [PR nháp #2](https://github.com/nguyendingluong20225878/JaLish/pull/2), [run 46617588436](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46617588436): `backend` JDK 21, `frontend`, `compose-smoke` đều `success` (workflow exit 0). CI xác nhận migrations và demo regression, chưa xác nhận CMS ownership, public filter, Unicode search, race/rollback hay review nội dung. `git diff --cached --check` exit 0; kiểm mẫu secret trên diff staged 0 hit; không stage `apps/web/dist/` hoặc `artifacts/`.
+
+## Triển khai local — 02/12/2026
+
+Thêm CMS create draft → review snapshot/provenance → submit → Publisher khác creator xác nhận quyền → approve → publish. API public chỉ trả current published pair; `JALISH_CONTENT_LOCAL_PUBLISH_ENABLED` mặc định false ngoài Compose/tests. Không cấp role hay publish học liệu thật. PostgreSQL integration tests kiểm self-approve, no draft leak, race/version, rollback khi update current revision lỗi và Unicode search. Cùng bộ test backend 21/21 exit 0 và Compose/JDK 21 exit 0; demo smoke exit 0, web `npm test` 8/8, build exit 0. OpenAPI springdoc có CMS/public paths; DTO React đã cập nhật.
+
+Chưa có 20 cặp được biên tập hoặc người duyệt độc lập. ADR 0005 vẫn Proposed về license/role, API chưa có edit/revision kế tiếp/archive; archived filter được kiểm bằng fixture DB, chưa có archive workflow. Screenshot/keyboard/screen reader chưa chạy vì browser host không khả dụng. Không đánh dấu 005 Done hoặc mở publish production.

@@ -15,6 +15,12 @@ Nguồn: [system spec §3, §5, §7–8, §12](../../docs/spec/system-spec.md), 
 
 Refresh cookie `Secure` ở môi trường HTTPS; local localhost profile là ngoại lệ có tài liệu rõ. `GET /auth/csrf` cấp CSRF trước write; React giữ access trong memory. Access JWT phải kiểm issuer/audience/signature/expiry/kid, clock skew tối đa 60 giây. Verification/reset token mã hóa AES-256-GCM trong outbox, DB token table chỉ có hash; khóa ngoài repo/DB. `demo_*` có namespace riêng và chưa chuyển dữ liệu mẫu sang user thật.
 
+## Contract API đã triển khai trong lát cắt local
+
+Prefix `/api/v1`. `GET /auth/csrf` trả `{token}` và cookie `XSRF-TOKEN`; mọi write gửi cùng giá trị trong `X-XSRF-TOKEN`. `POST /auth/register` nhận `{email,password}`, trả 202 `{status:"accepted"}`; `POST /auth/resend-verification` nhận `{email}`, trả cùng 202. Worker gửi `/verify#token=...` qua Mailpit; React xóa fragment và `POST /auth/verify` nhận `{token}`, trả `{status:"verified"}`. `POST /auth/login` và `/auth/refresh` trả `{accessToken,expiresIn}` và đặt `jalish_refresh` HttpOnly; `/auth/logout` trả 204 và xóa cookie. `GET/PUT /users/me` cần Bearer JWT; PUT nhận `knownLanguage,targetLanguage,englishLevel,japaneseLevel,timezone,dailyGoalMinutes,version`, trả profile version mới hoặc 409. Springdoc `/v3/api-docs` là OpenAPI thực thi; web DTO ở `apps/web/src/features/auth`.
+
+Local Compose yêu cầu `JALISH_OUTBOX_KEY` 32 byte base64 nằm trong `infra/.env` không commit. JWT local sinh RSA trong tiến trình; production cần file private/public key ngoài repo và issuer/key-id ổn định. Không có endpoint reset password trong lát cắt này; ADR 0004 có quy tắc token reset nhưng chưa triển khai nên E1 vẫn mở.
+
 ## Quyết định cần chốt trước production
 
 Xem ADR 0004: provider email và secret manager production, quy trình cấp role. Không code phần cấp quyền/publish hoặc rollout phụ thuộc các quyết định này. Copy UI tài khoản dùng tiếng Việt theo intent; kiểm theo UI guide khi làm T006.

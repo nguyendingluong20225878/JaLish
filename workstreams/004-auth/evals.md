@@ -2,12 +2,12 @@
 
 | Gate | Phép kiểm cần chạy | Kết quả hiện tại |
 |---|---|---|
-| Contract | ADR 0004, OpenAPI và browser cookie/CSRF được chốt | ADR 0004 Accepted cho E1 browser; OpenAPI/API chưa code hoặc kiểm |
-| PostgreSQL | Migration sạch/chạy lại, unique email, token hash/expiry, outbox rollback | V2 chạy sạch và trên volume cũ; constraint tests pass. Outbox rollback chưa chạy |
-| Abuse | 401/403/IDOR, login/register rate limit, CSRF write, no role escalation | Chưa chạy |
-| Refresh | Rotation atomic, reuse thu hồi family, logout/revocation | Chưa chạy |
-| Frontend | Token chỉ ở memory/cookie, offline/error, keyboard/screen reader/mobile | Chưa chạy |
-| CI/Compose | JDK 21, Mailpit local, smoke, secret scan | [PR #2](https://github.com/nguyendingluong20225878/JaLish/pull/2) CI JDK 21 pass 3/3 jobs; Mailpit/Auth smoke chưa chạy |
+| Contract | ADR 0004, OpenAPI và browser cookie/CSRF được chốt | API/DTO và springdoc contract test pass; production key/provider còn mở |
+| PostgreSQL | Migration sạch/chạy lại, unique email, token hash/expiry, outbox rollback | V2/V5, rollback, expiry, resend, encrypted outbox và rate-limit tests pass trên PostgreSQL 17.11 |
+| Abuse | 401/403/IDOR, login/register rate limit, CSRF write, no role escalation | HTTP CSRF/Bearer ownership, DB role và login/register/resend rate tests pass; review bảo mật độc lập còn mở |
+| Refresh | Rotation atomic, reuse thu hồi family, logout/revocation | Test cạnh tranh hai refresh, reuse và Mailpit smoke pass |
+| Frontend | Token chỉ ở memory/cookie, offline/error, keyboard/screen reader/mobile | React account/verify client build; screenshot và screen reader chưa kiểm vì browser host không khả dụng |
+| CI/Compose | JDK 21, Mailpit local, smoke, secret scan | Compose JDK 21 + Mailpit smoke local pass; remote CI cho thay đổi này và secret scan độc lập còn chờ |
 
 Ngày 01/12/2026: kiểm kê repo chưa có workstream 004; backend hiện chỉ là local demo không có Spring Security/worker/Mailpit. Không coi CI của 002/003 là bằng chứng cho Auth. Các quyết định mở ở ADR 0004 cần được xử lý trước phần code phụ thuộc.
 
@@ -28,3 +28,11 @@ Sau sửa: `..\.tools\apache-maven-3.9.9\bin\mvn.cmd --% -B -Pimage -Dmaven.test
 Chưa có endpoint Auth nên OpenAPI/client DTO chưa đổi; chỉ schema nội bộ và workstream spec/test được cập nhật. Không coi Compose demo smoke là Auth smoke hay bằng chứng outbox/JWT/CSRF hoạt động.
 
 Remote CI cho commit `48012f6` trên [PR nháp #2](https://github.com/nguyendingluong20225878/JaLish/pull/2), [run 46617588436](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46617588436): `backend` JDK 21, `frontend`, `compose-smoke` đều `success` (workflow exit 0). Đây là CI cho migrations và demo regression, chưa có Auth contract/security test hoặc review con người. Quét diff staged trước commit: `git diff --cached --check` exit 0; 6 mẫu private key, GitHub/AWS token, Bearer và secret assignment đều 0 hit. Chỉ stage 20 file của 004/005; `apps/web/dist/` và `artifacts/` untracked được giữ nguyên.
+
+## Triển khai local — 02/12/2026
+
+Thêm register/resend → encrypted outbox AES-256-GCM → Mailpit → verify, Spring Security DelegatingPasswordEncoder/bcrypt, JWT RS256 `kid`/issuer/audience, refresh rotation/reuse revocation, logout, CSRF cho mọi write kể cả Bearer, `/users/me` với optimistic version. Outbox key chỉ ở `infra/.env` Git-ignored. Link verify dùng URL fragment; log DEBUG đã kiểm không chứa fixture password/JWT/token. Chưa có reset-password API.
+
+`..\.tools\apache-maven-3.9.9\bin\mvn.cmd -B test -q` tại `backend`: exit 0, 21/21 tests (16 PostgreSQL integration, 4 ArchUnit, 1 health) trên JDK 23.0.1 và PostgreSQL embedded 17.11. Test auth bao gồm rollback outbox, resend, expiry, rate limit login/register/resend, CSRF, no role escalation, refresh concurrent/reuse. `pwsh -NoProfile -File infra/start-demo.ps1`: exit 0, API image JDK 21, Flyway V1–V5; `/health/ready` 200. `pwsh -NoProfile -File evals/smoke-auth.ps1`: exit 0 qua Mailpit thật; `pwsh -NoProfile -File evals/smoke-demo.ps1`: exit 0. `npm test`: 8/8; `npm run build`: exit 0. Docker build lần đầu exit 1 do Maven Central ngắt tải JNA platform; retry exit 0.
+
+Browser screenshot/keyboard/screen reader chưa chạy: CUA báo browser access host unavailable. Local smoke không thay cho remote CI JDK 21 hoặc review bảo mật độc lập; 004 chưa Done. Production còn cần provider email, secret manager/rotation và quy trình cấp role theo ADR 0004.

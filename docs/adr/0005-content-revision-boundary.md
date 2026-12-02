@@ -16,6 +16,8 @@ System spec mô tả `lessons` đời đầu; product spec v1.1 bổ sung progra
 4. Chưa nhập dữ liệu ngoài. Test dùng fixture EN/JA tự soạn, gắn `source=original_test_fixture` và không gắn nhãn published học liệu chính thức. Pilot cần tối thiểu 20 cặp được biên tập để thử luồng dọc, 100 cho P1, 500 cho P2 theo đặc tả.
 5. Unit/activity/assessment contract được mở ở workstream sau; 005 không giả một khóa N5 hoàn chỉnh. Bảng `demo_*` vẫn là local sample riêng.
 
+Implementation local của 005 khóa publish bằng cấu hình `JALISH_CONTENT_LOCAL_PUBLISH_ENABLED` mặc định false; Compose/tests mới bật. Quy tắc danh mục license và cấp role production vẫn là câu hỏi mở, nên route này chưa được bật trong production.
+
 ## Câu hỏi trước khi publish học liệu thật
 
 - Danh mục license/provenance được chấp nhận và người chịu trách nhiệm xác minh quyền sử dụng/attribution là ai?

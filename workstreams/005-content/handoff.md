@@ -9,3 +9,7 @@ Còn mở: 004 auth/role, API CMS/public, OpenAPI/client DTO, quy trình biên t
 Nhánh `codex/004-auth-005-content`, [PR nháp #2](https://github.com/nguyendingluong20225878/JaLish/pull/2) trên nhánh nền của PR #1; [CI run 46617588436](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46617588436) success 3/3 jobs. Chưa có review con người.
 
 Bước tiếp theo: sau khi 004 cấp actor/role thật, làm T003 CMS draft → submit → approve → publish với optimistic version/transaction và test Editor không tự duyệt; sau đó T004 public chỉ đọc published.
+
+## Cập nhật 02/12/2026
+
+Đã code CMS draft → submit → Publisher khác creator confirm rights/approve → publish local; public search/detail chỉ current published, React CMS/public DTO và UI. PostgreSQL tests cho race/rollback/Unicode/cursor/archive filter pass, chi tiết ở `evals.md`. Publish mặc định tắt ngoài Compose/tests. Chưa Done vì ADR 0005 còn Proposed, chưa có 20 cặp được duyệt, edit/revision kế tiếp/archive workflow, remote CI của commit mới hoặc screenshot/accessibility/review con người.
