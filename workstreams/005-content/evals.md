@@ -8,7 +8,7 @@
 | Public | Draft/in_review/approved/archived không lộ; Unicode/cursor | Search/detail chỉ current published; Unicode, cursor và archived filtering tests pass |
 | UI | CMS/public mobile, keyboard, screenshot, screen reader | React CMS/public build; screenshot/screen reader chưa kiểm vì browser host không khả dụng |
 | Học liệu | 20 cặp có nguồn/quyền và duyệt EN/JA độc lập | Chưa có cặp được duyệt; fixture `demo_*` không tính |
-| CI | JDK 21, PostgreSQL và contract/client tests | [PR #2](https://github.com/nguyendingluong20225878/JaLish/pull/2) CI JDK 21 pass 3/3 jobs; CMS/public contract tests chưa có |
+| CI | JDK 21, PostgreSQL và contract/client tests | Remote CI 3/3 pass với CMS/public PostgreSQL integration và web build; CMS HTTP smoke riêng còn mở |
 
 Ngày 01/12/2026: repo chỉ có `demo_*` seed với hai cặp mẫu, không có CMS/auth/published revision; không dùng nó để tuyên bố E2 đạt. 005 phụ thuộc 004 cho actor/role. Câu hỏi về license/nguồn và người duyệt nằm trong ADR 0005.
 
@@ -31,3 +31,5 @@ Thêm CMS create draft → review snapshot/provenance → submit → Publisher k
 Chưa có 20 cặp được biên tập hoặc người duyệt độc lập. ADR 0005 vẫn Proposed về license/role, API chưa có edit/revision kế tiếp/archive; archived filter được kiểm bằng fixture DB, chưa có archive workflow. Screenshot/keyboard/screen reader chưa chạy vì browser host không khả dụng. Không đánh dấu 005 Done hoặc mở publish production.
 
 Remote [run 46836052749](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46836052749) cho commit `6e3d2bd`: backend JDK 21 và frontend success, Compose build failure trước smoke. CI chưa chứng minh CMS/public qua Compose. Bổ sung retry Maven image build và annotation lỗi cho lần chạy tiếp; vẫn cần remote CI xanh.
+
+Remote [run 46836768707](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46836768707) cho commit `22ac5ae`: `backend` JDK 21, `frontend` và `compose-smoke` đều `success` 3/3. Backend integration tests kiểm CMS/public trên PostgreSQL thật; CI Compose chạy regression demo và auth Mailpit smoke, chưa có CMS HTTP smoke riêng hoặc review học liệu con người.

@@ -12,4 +12,6 @@ Bước tiếp theo: làm T003 register/verify với PasswordEncoder và Mailpit
 
 ## Cập nhật 02/12/2026
 
-Đã code register/verify/Mailpit, login/JWT/refresh/logout/CSRF và `/users/me`, React account UI và DTO; bằng chứng chi tiết trong `evals.md`. Local backend 21/21, Compose/Mailpit smoke và web test/build pass. Chưa Done vì remote CI của commit mới, browser screenshot/accessibility và security review độc lập chưa có. Quy trình production key/provider/role vẫn chờ quyết định.
+Đã code register/verify/Mailpit, login/JWT/refresh/logout/CSRF và `/users/me`, React account UI và DTO; bằng chứng chi tiết trong `evals.md`. Local backend 21/21, Compose/Mailpit smoke và web test/build pass. Chưa Done vì browser screenshot/accessibility và security review độc lập chưa có. Quy trình production key/provider/role vẫn chờ quyết định.
+
+CI của code ở commit `22ac5ae` đã xanh 3/3 jobs ([run 46836768707](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46836768707)); các gate còn mở là screenshot/accessibility, security review độc lập và quyết định production.

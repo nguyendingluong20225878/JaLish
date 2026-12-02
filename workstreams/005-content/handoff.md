@@ -12,4 +12,6 @@ Bước tiếp theo: sau khi 004 cấp actor/role thật, làm T003 CMS draft �
 
 ## Cập nhật 02/12/2026
 
-Đã code CMS draft → submit → Publisher khác creator confirm rights/approve → publish local; public search/detail chỉ current published, React CMS/public DTO và UI. PostgreSQL tests cho race/rollback/Unicode/cursor/archive filter pass, chi tiết ở `evals.md`. Publish mặc định tắt ngoài Compose/tests. Chưa Done vì ADR 0005 còn Proposed, chưa có 20 cặp được duyệt, edit/revision kế tiếp/archive workflow, remote CI của commit mới hoặc screenshot/accessibility/review con người.
+Đã code CMS draft → submit → Publisher khác creator confirm rights/approve → publish local; public search/detail chỉ current published, React CMS/public DTO và UI. PostgreSQL tests cho race/rollback/Unicode/cursor/archive filter pass, chi tiết ở `evals.md`. Publish mặc định tắt ngoài Compose/tests. Chưa Done vì ADR 0005 còn Proposed, chưa có 20 cặp được duyệt, edit/revision kế tiếp/archive workflow hoặc screenshot/accessibility/review con người.
+
+CI của code ở commit `22ac5ae` đã xanh 3/3 jobs ([run 46836768707](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46836768707)); CMS HTTP smoke riêng, screenshot/accessibility, 20 cặp và review độc lập vẫn mở.

@@ -7,7 +7,7 @@
 | Abuse | 401/403/IDOR, login/register rate limit, CSRF write, no role escalation | HTTP CSRF/Bearer ownership, DB role và login/register/resend rate tests pass; review bảo mật độc lập còn mở |
 | Refresh | Rotation atomic, reuse thu hồi family, logout/revocation | Test cạnh tranh hai refresh, reuse và Mailpit smoke pass |
 | Frontend | Token chỉ ở memory/cookie, offline/error, keyboard/screen reader/mobile | React account/verify client build; screenshot và screen reader chưa kiểm vì browser host không khả dụng |
-| CI/Compose | JDK 21, Mailpit local, smoke, secret scan | Compose JDK 21 + Mailpit smoke local pass; remote CI cho thay đổi này và secret scan độc lập còn chờ |
+| CI/Compose | JDK 21, Mailpit local, smoke, secret scan | Compose local và remote CI 3/3 pass; secret scan độc lập còn chờ |
 
 Ngày 01/12/2026: kiểm kê repo chưa có workstream 004; backend hiện chỉ là local demo không có Spring Security/worker/Mailpit. Không coi CI của 002/003 là bằng chứng cho Auth. Các quyết định mở ở ADR 0004 cần được xử lý trước phần code phụ thuộc.
 
@@ -35,6 +35,8 @@ Thêm register/resend → encrypted outbox AES-256-GCM → Mailpit → verify, S
 
 `..\.tools\apache-maven-3.9.9\bin\mvn.cmd -B test -q` tại `backend`: exit 0, 21/21 tests (16 PostgreSQL integration, 4 ArchUnit, 1 health) trên JDK 23.0.1 và PostgreSQL embedded 17.11. Test auth bao gồm rollback outbox, resend, expiry, rate limit login/register/resend, CSRF, no role escalation, refresh concurrent/reuse. `pwsh -NoProfile -File infra/start-demo.ps1`: exit 0, API image JDK 21, Flyway V1–V5; `/health/ready` 200. `pwsh -NoProfile -File evals/smoke-auth.ps1`: exit 0 qua Mailpit thật; `pwsh -NoProfile -File evals/smoke-demo.ps1`: exit 0. `npm test`: 8/8; `npm run build`: exit 0. Docker build lần đầu exit 1 do Maven Central ngắt tải JNA platform; retry exit 0.
 
-Browser screenshot/keyboard/screen reader chưa chạy: CUA báo browser access host unavailable. Local smoke không thay cho remote CI JDK 21 hoặc review bảo mật độc lập; 004 chưa Done. Production còn cần provider email, secret manager/rotation và quy trình cấp role theo ADR 0004.
+Browser screenshot/keyboard/screen reader chưa chạy: CUA báo browser access host unavailable. CI và local smoke không thay cho review bảo mật độc lập; 004 chưa Done. Production còn cần provider email, secret manager/rotation và quy trình cấp role theo ADR 0004.
 
 Remote [run 46836052749](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46836052749) cho commit `6e3d2bd`: backend JDK 21 và frontend success; compose-smoke failure ở bước `docker compose up --build` nên auth smoke CI bị skip. API công khai chỉ cho biết exit 1, không trả log chi tiết. Local Docker lần đầu từng bị Maven Central ngắt tải JNA; thêm retry Maven image build và CI annotation tóm tắt lỗi để lần chạy tiếp có chẩn đoán công khai. Không suy đoán rằng lỗi CI chắc chắn cùng nguyên nhân.
+
+Remote [run 46836768707](https://github.com/nguyendingluong20225878/JaLish/actions/runs/46836768707) cho commit `22ac5ae`: `backend` JDK 21, `frontend` (npm audit/test/build) và `compose-smoke` (demo, auth Mailpit, readiness outage, DB outage) đều `success` 3/3. Đây là CI cho code của lát cắt; không thay cho review bảo mật độc lập, screenshot/accessibility hoặc các quyết định production còn mở.
