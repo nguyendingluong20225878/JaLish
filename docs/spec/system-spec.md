@@ -191,7 +191,7 @@ Dùng constraint trigger hoặc service + integration test để bảo đảm `e
 
 ## UC 01 Đăng ký và onboarding
 
-Precondition: email chưa tồn tại. Client gửi email/password; API chuẩn hóa email, validate password tối thiểu 12 ký tự, tạo user và profile trong một transaction, tạo token xác minh một lần có hạn 24 giờ và outbox email, trả `202 pending_verification`. Worker gửi email và retry tối đa 5 lần với backoff; lỗi email không rollback user. Link xác minh dùng token hash trong DB; dùng lại trả kết quả đã xác minh, token hết hạn trả `TOKEN_EXPIRED` và có resend giới hạn. Chỉ user đã xác minh được lấy access token học. Sau xác minh, user chọn `known_language` và `target_language` khác nhau (`en`/`ja`), tự khai báo trình độ đã có của mỗi ngôn ngữ (có thể `unknown` ở ngôn ngữ đích), timezone IANA và mục tiêu 5–120 phút/ngày; lưu profile và `onboarding_completed_at`. API/profile migration phải được mở rộng trước khi triển khai onboarding. Không có placement test trong MVP; hệ thống không tự nâng cấp trình độ từ vài câu trả lời.
+Client gửi email/password; API chuẩn hóa email, validate password tối thiểu 12 ký tự. Nếu email chưa tồn tại, API tạo user và profile trong một transaction, tạo token xác minh một lần có hạn 24 giờ và outbox email. Response `202 pending_verification` có dạng chung cả khi email đã tồn tại theo ADR 0004, không trả userId. Worker gửi email và retry tối đa 5 lần với backoff; lỗi email không rollback user. Link xác minh mang token thô; DB chỉ giữ hash, outbox giữ ciphertext bằng khóa ngoài DB. Dùng lại token đã xác minh trả kết quả đã xác minh, token hết hạn trả `TOKEN_EXPIRED` và có resend giới hạn. Chỉ user đã xác minh được lấy access token học. Sau xác minh, user chọn `known_language` và `target_language` khác nhau (`en`/`ja`), tự khai báo trình độ đã có của mỗi ngôn ngữ (có thể `unknown` ở ngôn ngữ đích), timezone IANA và mục tiêu 5–120 phút/ngày; lưu profile và `onboarding_completed_at`. API/profile migration phải được mở rộng trước khi triển khai onboarding. Không có placement test trong MVP; hệ thống không tự nâng cấp trình độ từ vài câu trả lời.
 
 ## UC 02 Tìm kiếm và học cặp nghĩa
 
@@ -233,12 +233,13 @@ Base URL `/api/v1`. JSON UTF-8, tên trường camelCase, UUID chuẩn, UTC ISO 
 
 | Method và path | Quyền | Input chính | Thành công | Lỗi đặc thù |
 |---|---|---|---|---|
-| POST `/auth/register` | Public | email, password | 202 userId/status | 400, 409 EMAIL_EXISTS, 429 |
+| GET `/auth/csrf` | Public | — | 200 CSRF token; cookie CSRF mới | — |
+| POST `/auth/register` | Public | email, password, CSRF header | 202 trạng thái chung, không trả userId | 400, 403 CSRF, 429 |
 | POST `/auth/verify-email` | Public | token | 200 verified | 400 TOKEN_INVALID, 410 TOKEN_EXPIRED |
 | POST `/auth/resend-verification` | Public | email | 202 (không lộ email tồn tại) | 429 |
-| POST `/auth/login` | Public | email, password, deviceLabel | 200 accessToken, expiresIn, refreshToken | 401, 403 EMAIL_UNVERIFIED, 429 |
-| POST `/auth/refresh` | Public | refreshToken | 200 cặp token mới | 401 TOKEN_REUSED/REVOKED |
-| POST `/auth/logout` | Learner | refreshToken hoặc sessionId | 204 | 401 |
+| POST `/auth/login` | Public | email, password, deviceLabel, CSRF header | 200 accessToken/expiresIn + refresh cookie; không trả refreshToken trong JSON | 401, 403 EMAIL_UNVERIFIED/CSRF, 429 |
+| POST `/auth/refresh` | Browser có refresh cookie | refresh cookie + CSRF header | 200 accessToken/expiresIn + refresh cookie mới | 401 TOKEN_REUSED/REVOKED, 403 CSRF |
+| POST `/auth/logout` | Browser có refresh cookie | refresh cookie + CSRF header | 204, cookie bị xóa và session thu hồi | 401, 403 CSRF |
 | POST `/auth/forgot-password` | Public | email | 202 chung | 429 |
 | POST `/auth/reset-password` | Public | token, newPassword | 204 | 400, 410 |
 | GET/PUT `/users/me` | Learner | profile fields, version khi PUT | 200 profile | 400, 409 |
@@ -287,7 +288,7 @@ Base URL `/api/v1`. JSON UTF-8, tên trường camelCase, UUID chuẩn, UTC ISO 
 
 **Auth:** Spring Security quản lý xác thực, phân quyền và lockout; dùng PasswordEncoder được hỗ trợ để băm password, không tự viết thuật toán. Password tối thiểu 12 ký tự, kiểm tra mật khẩu phổ biến. Access JWT sống 15 phút, issuer/audience/signature/expiry được validate, khóa ký trong secret manager và có `kid` để xoay. Refresh token ngẫu nhiên ≥ 256 bit, DB chỉ lưu hash; TTL 30 ngày, rotation mỗi lần dùng. Transaction consume token cũ và tạo token mới; dùng lại token đã consume thu hồi toàn bộ family và ghi security event. Logout thu hồi session; đổi mật khẩu/disable user thu hồi mọi family. Có clock skew tối đa 60 giây.
 
-**Browser learner/CMS:** refresh token trong HttpOnly Secure SameSite=Lax cookie, CSRF token cho mọi method có tác dụng ghi dùng cookie (bao gồm refresh/logout); access token ở bộ nhớ. CORS chỉ cho origin web chính thức; không dùng wildcard với credential. Không lưu token trong localStorage/IndexedDB. Không log token, password, reset link hay nội dung ghi âm.
+**Browser learner/CMS:** [ADR 0004](../adr/0004-browser-auth-boundary.md) chốt web/API cùng origin, refresh token chỉ trong HttpOnly Secure SameSite=Lax cookie, access token ở bộ nhớ, CSRF header cho mọi method ghi (gồm register/login/refresh/logout). Bảng API §7 đã bỏ `refreshToken` JSON và `EMAIL_EXISTS`; đăng ký trả 202 chung để giảm dò tài khoản. CORS chỉ cho origin web chính thức; không dùng wildcard với credential. Không lưu token trong localStorage/IndexedDB. Không log token, password, reset link hay nội dung ghi âm.
 
 | Endpoint/đối tượng | Learner | Editor | Publisher | Admin |
 |---|---|---|---|---|

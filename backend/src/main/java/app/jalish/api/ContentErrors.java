@@ -1,0 +1,22 @@
+package app.jalish.api;
+
+import app.jalish.application.AuthProblem;
+import java.util.UUID;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.RestControllerAdvice;
+
+@RestControllerAdvice(assignableTypes=ContentController.class)
+public class ContentErrors {
+    @ExceptionHandler(AuthProblem.class)
+    public ResponseEntity<ApiErrorResponse> known(AuthProblem error) {
+        return ResponseEntity.status(error.status()).header(HttpHeaders.CACHE_CONTROL,"no-store")
+                .body(new ApiErrorResponse(error.code(),error.code(),UUID.randomUUID()));
+    }
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiErrorResponse> malformed() {
+        return ResponseEntity.badRequest().body(new ApiErrorResponse("INVALID_JSON","Check the request fields.",UUID.randomUUID()));
+    }
+}

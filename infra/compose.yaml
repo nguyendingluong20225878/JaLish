@@ -19,9 +19,21 @@ services:
       JALISH_DB_USER: jalish
       JALISH_DB_PASSWORD: ${JALISH_DB_PASSWORD:-local_demo_only}
       JALISH_DEMO_ENABLED: "true"
+      JALISH_AUTH_LOCAL_KEY: "true"
+      JALISH_OUTBOX_KEY: ${JALISH_OUTBOX_KEY:?Set JALISH_OUTBOX_KEY in infra/.env}
+      JALISH_AUTH_MAIL_WORKER: "true"
+      JALISH_MAIL_HOST: mailpit
+      JALISH_PUBLIC_ORIGIN: http://localhost:5173
+      JALISH_CONTENT_LOCAL_PUBLISH_ENABLED: "true"
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "127.0.0.1:8025:8025"
   web:
     build: ../apps/web
     ports:
