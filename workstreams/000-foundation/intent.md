@@ -15,6 +15,7 @@ Solution/project, dependency boundaries, Compose local, migration đầu tiên, 
 - Fresh checkout chạy được local bằng lệnh được ghi trong README.
 - API health và readiness phân biệt tiến trình sống với DB sẵn sàng.
 - Migration lên database mới và chạy lại không lỗi; có cách tạo DB sạch cho test.
+- Khi API khởi động lại trên cùng PostgreSQL, Flyway không áp dụng lại migration, dữ liệu mẫu vẫn còn và readiness trở lại 200. Phép kiểm CI chỉ dùng database của runner riêng.
 - CI build/test backend và frontend, kiểm tra format; báo đỏ khi một bước hỏng.
 - Secret local được đưa qua env; không có secret thật trong repo.
 - Compose local phải từ chối cấu hình thiếu `JALISH_OUTBOX_KEY` với thông báo nêu tên biến nhưng không in giá trị; phép kiểm có đối chứng cấu hình hợp lệ và không đụng `infra/.env` hiện có.

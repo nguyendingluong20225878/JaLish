@@ -12,6 +12,7 @@ Repo có baseline ADLC, một **prototype/local demo slice** cho unit N5 `Self-i
 - API có `/health/live`, `/health/ready`, `/v3/api-docs` và `/swagger-ui.html`. Demo endpoint chỉ đăng ký khi `JALISH_DEMO_ENABLED=true`; schema/contract nằm ở [workstream 001](workstreams/001-n5-slice/spec.md).
 - Smoke test khi Compose đã chạy: `./evals/smoke-demo.ps1`. Dừng service bằng `docker compose -f infra/compose.yaml stop` (giữ volume demo).
 - Kiểm chứng: `cd apps/web && npm ci && npm test && npm run build`; `cd backend && mvn test` (tự khởi PostgreSQL 17.11 thật nếu không có `JALISH_TEST_DB_URL`; CI dùng service PostgreSQL 17.12); ở gốc `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs`, `node evals/check-compose-required-env.mjs` (cần Docker Compose CLI, không khởi container), `git diff --check`. Với Compose đang chạy, dùng `./evals/smoke-demo.ps1` và `./evals/smoke-auth.ps1`. Kết quả, giới hạn thực tế nằm trong `workstreams/*/evals.md`.
+- Kiểm riêng migration trên PostgreSQL thử nghiệm mới: từ `backend/`, chạy `mvn -B '-Dtest=FoundationMigrationTest' test`. CI còn chạy `./evals/check-migration-restart.ps1` sau smoke trên Compose của runner riêng; script này restart API nên chỉ chạy thủ công trên môi trường thử nghiệm được phép gián đoạn.
 
 ## Tiếp tục một phiên agent
 

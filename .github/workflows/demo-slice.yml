@@ -117,6 +117,8 @@ jobs:
       - shell: pwsh
         run: ./evals/smoke-auth.ps1
       - shell: pwsh
+        run: ./evals/check-migration-restart.ps1
+      - shell: pwsh
         run: ./workstreams/002-harness-baseline/check-readiness-outage.ps1
       - shell: pwsh
         run: ./workstreams/003-db-outage-error/check-db-outage-contract.ps1
