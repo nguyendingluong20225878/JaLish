@@ -19,5 +19,15 @@ Chạy `node evals/check-compose-required-env.mjs` từ repo root trên máy có
 
 [PR #6 run 47169616165](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47169616165) trên commit code `38e4557` kết luận success: `credential-gate` (gồm phép kiểm Compose mới), `backend`, `frontend`, `compose-smoke` đều success (exit 0). CI xác nhận gate chạy trên runner Linux; không kiểm Spring startup thiếu key hay mail delivery trong phép kiểm mới. Review độc lập PR #6 vẫn mở, T009 chưa Done.
 
+## T010 — Eval trước khi triển khai
+
+`mvn -B -Dtest=FoundationMigrationTest test` phải tạo PostgreSQL embedded mới, áp dụng toàn bộ migration hiện tại, khởi Flyway instance thứ hai trên cùng database và xác nhận không có migration chạy lại, bảng lịch sử không đổi, dữ liệu mẫu còn. Trong CI Compose của runner riêng, sau smoke demo/Auth, đọc `flyway_schema_history` và số `demo_units`, restart đúng service `api`, chờ `/health/ready` 200 rồi so sánh hai số. Gate trả exit khác 0 với thông báo chỉ rõ sai ở migration, dữ liệu hay readiness. Không dùng hoặc xóa volume demo trên máy phát triển. Test này không chứng minh backup/restore hay migration lỗi có rollback.
+
+04/12/2026 local: `..\.tools\apache-maven-3.9.9\bin\mvn.cmd -B '-Dtest=FoundationMigrationTest' test` tại `backend/` lần đầu exit 1 ở testCompile vì API Flyway hiện tại trả `void` từ `validate()`; sửa thành `validateWithResult()`, chạy lại exit 0. PostgreSQL embedded 17.11 mới áp dụng V1–V5; Flyway instance thứ hai báo schema up to date, 0 migration mới; Surefire 1/1, failures/errors/skipped 0. Đây là hai Flyway instance trên cùng database, chưa phải restart API process; CI Compose kiểm phần đó.
+
+Sau sửa, `..\.tools\apache-maven-3.9.9\bin\mvn.cmd -B test -q` exit 0 trên JDK 23.0.1 và PostgreSQL embedded 17.11: ArchitectureTest 4/4, DemoSlicePostgresTest 16/16, FoundationMigrationTest 1/1, HealthControllerTest 1/1; tổng 22, failures/errors/skipped 0. PowerShell parser cho `evals/check-migration-restart.ps1` exit 0. Không chạy restart script trên máy local để không gián đoạn Compose/volume demo.
+
+[PR #7 run 47173467840](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47173467840) trên commit code `1b54c3e` kết luận success cho `credential-gate`, `backend`, `frontend`, `compose-smoke` (4/4, exit 0). Danh sách step của `compose-smoke` xác nhận `./evals/check-migration-restart.ps1` success sau smoke demo/Auth và trước outage harness. Backend CI chạy JDK 21; test Foundation tự tạo PostgreSQL embedded 17.11, còn Compose restart dùng PostgreSQL image 17.12 của runner. Gate này không kiểm backup/restore, migration lỗi nửa chừng hoặc volume demo local. Review độc lập PR #7 còn mở; T010 chưa Done.
+
 Các gate local gốc, lệnh, kết quả và giới hạn nằm trong evals của workstream 001–007. Khi một gate còn thiếu được triển khai, ghi lệnh, exit code, SHA/CI và phạm vi vào đây trước khi cân nhắc Done; CI xanh của commit cũ không xác nhận working tree mới.
 
