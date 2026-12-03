@@ -8,6 +8,6 @@ Kiểm tại working tree `codex/008-foundation-evidence` ngày 04/12/2026: `nod
 
 [PR #5 draft](https://github.com/nguyendingluong20225878/JaLish/pull/5) chứa lát cắt tài liệu trên `bb64f38`; [run 47168868328](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47168868328) success 4/4 trên đúng SHA này. Review độc lập vẫn mở, nên T008 chưa đánh dấu Done.
 
-Nhánh kế tiếp `codex/009-compose-env-gate`: thêm phép kiểm Compose thiếu/có outbox key bằng env file tạm và nối vào `credential-gate`. Local chạy `node evals/check-compose-required-env.mjs` lần đầu exit 1 do sandbox không thấy Docker CLI ngoài workspace; chạy lại với quyền truy cập CLI exit 0. Chờ CI trên commit mới để xác nhận gate runner Linux. T009 vẫn mở đến khi có CI và review.
+Nhánh kế tiếp `codex/009-compose-env-gate`: thêm phép kiểm Compose thiếu/có outbox key bằng env file tạm và nối vào `credential-gate`. Local chạy `node evals/check-compose-required-env.mjs` lần đầu exit 1 do sandbox không thấy Docker CLI ngoài workspace; chạy lại với quyền truy cập CLI exit 0. [PR #6 run 47169616165](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47169616165) trên `38e4557` success 4/4 job, gồm gate mới. T009 vẫn mở đến khi có review độc lập; phép kiểm mới không chứng minh Spring startup hoặc worker delivery.
 
 Bước tiếp theo: chọn đúng một gate E0 còn mở, bổ sung acceptance/eval trước khi code, kiểm với lệnh tái lập được và review. Không sửa dữ liệu production hoặc gọi local demo là pilot/MVP. `apps/web/dist/` và `artifacts/` là file chưa theo dõi ở workspace hiện tại, giữ nguyên.
