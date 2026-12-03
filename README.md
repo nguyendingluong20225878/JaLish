@@ -2,7 +2,7 @@
 
 JaLish giúp người Việt đã có nền tảng tiếng Nhật và tiếng Anh học trực tiếp giữa hai ngôn ngữ qua **nghĩa trong ngữ cảnh**, ví dụ và ôn tập hai chiều. Nội dung học không dùng bản dịch tiếng Việt.
 
-Repo có baseline ADLC và một **prototype/local demo slice** cho unit N5 `Self-introduction`. Đây là học liệu mẫu chưa duyệt, không phải pilot hay MVP công khai. Phạm vi học và phát hành nằm trong [đặc tả chương trình học](docs/spec/product-learning-spec.md); [đối chiếu ba repo tham khảo](docs/research/reference-repos-audit.md) ghi tính năng và nguồn dữ liệu có thể áp dụng; quyết định kỹ thuật hiện có nằm trong [đặc tả hệ thống](docs/spec/system-spec.md); khi có bất đồng, tạo ADR và cập nhật contract trước khi code.
+Repo có baseline ADLC, một **prototype/local demo slice** cho unit N5 `Self-introduction`, cùng các lát cắt Auth/Content đang phát triển. Học liệu mẫu chưa duyệt, không phải pilot hay MVP công khai. Phạm vi học và phát hành nằm trong [đặc tả chương trình học](docs/spec/product-learning-spec.md); [đối chiếu ba repo tham khảo](docs/research/reference-repos-audit.md) ghi tính năng và nguồn dữ liệu có thể áp dụng; quyết định kỹ thuật hiện có nằm trong [đặc tả hệ thống](docs/spec/system-spec.md); khi có bất đồng, tạo ADR và cập nhật contract trước khi code.
 
 ## Chạy prototype và local slice
 
@@ -11,15 +11,22 @@ Repo có baseline ADLC và một **prototype/local demo slice** cho unit N5 `Sel
 - Không có Docker: `cd apps/web`, `npm ci`, `npm run dev`; preview bấm được ở `http://localhost:5173/`. Connected demo cần PostgreSQL và backend riêng với `JALISH_DEMO_ENABLED=true` rồi chạy `mvn spring-boot:run` trong `backend/`.
 - API có `/health/live`, `/health/ready`, `/v3/api-docs` và `/swagger-ui.html`. Demo endpoint chỉ đăng ký khi `JALISH_DEMO_ENABLED=true`; schema/contract nằm ở [workstream 001](workstreams/001-n5-slice/spec.md).
 - Smoke test khi Compose đã chạy: `./evals/smoke-demo.ps1`. Dừng service bằng `docker compose -f infra/compose.yaml stop` (giữ volume demo).
-- Kiểm chứng: `cd apps/web && npm ci && npm test && npm run build`; `cd backend && mvn test` (tự khởi PostgreSQL 17.11 thật nếu không có `JALISH_TEST_DB_URL`; CI dùng service PostgreSQL 17.12); ở gốc `git diff --check`. Xem kết quả thực tế và giới hạn trong [evals](workstreams/001-n5-slice/evals.md).
+- Kiểm chứng: `cd apps/web && npm ci && npm test && npm run build`; `cd backend && mvn test` (tự khởi PostgreSQL 17.11 thật nếu không có `JALISH_TEST_DB_URL`; CI dùng service PostgreSQL 17.12); ở gốc `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs`, `git diff --check`. Với Compose đang chạy, dùng `./evals/smoke-demo.ps1` và `./evals/smoke-auth.ps1`. Kết quả, giới hạn thực tế nằm trong `workstreams/*/evals.md`.
+
+## Tiếp tục một phiên agent
+
+1. Chạy `git status --short`, `git branch --show-current`, `git worktree list` và xem `git log -5 --oneline`. Không stage, ghi đè hoặc xóa thay đổi/file chưa theo dõi của phiên khác. `apps/web/dist/` và `artifacts/` có thể là kết quả build/ảnh tại local.
+2. Chọn workstream theo task: [prototype N5](workstreams/001-n5-slice/intent.md), [Auth](workstreams/004-auth/intent.md), [Content](workstreams/005-content/intent.md) hoặc [agent harness](workstreams/006-agent-harness/intent.md). Đọc các nguồn bắt buộc trong `AGENTS.md`, rồi `intent.md`, `spec.md`, `plan.md`, `tasks.md`, `evals.md`, `handoff.md` của workstream nếu có và ADR liên quan. Chỉ mở thêm tài liệu chuyên sâu khi task cần.
+3. Làm một lát cắt, chạy gate liên quan và ghi lệnh, exit code, kết quả, giới hạn vào `evals.md`; cập nhật `handoff.md` với việc đã làm, việc tiếp theo và điều đang vướng. CI của commit cũ không xác nhận working tree hiện tại. Task chỉ Done sau eval và review theo [operating model](docs/adlc/operating-model.md).
+4. Khi có người/agent khác sửa cùng khu vực hoặc cần thử thay đổi có rủi ro, dùng branch/worktree riêng từ commit đã kiểm; không đưa file chưa commit sang worktree mới. Với thay đổi nhỏ trên branch sạch, worktree bổ sung không bắt buộc.
 
 ## Bắt đầu
 
 1. Đọc [intent.md](intent.md), [đặc tả chương trình](docs/spec/product-learning-spec.md), [đặc tả hệ thống](docs/spec/system-spec.md), rồi [sổ tay ADLC chi tiết](docs/adlc/jalish-adlc-handbook.md) và [quy trình ngắn](docs/adlc/operating-model.md).
    Với task giao diện, đọc thêm [hướng dẫn UI/UX cho Codex](docs/uiux/ai-uiux-guide.md).
-2. Đọc [ADR stack/platform](docs/adr/0001-stack-and-platform.md), [ADR local demo](docs/adr/0002-local-demo-slice.md), [workstream 001](workstreams/001-n5-slice/intent.md) và [workstream 000 Foundation](workstreams/000-foundation/intent.md). Copy UI đang là đề xuất thử nghiệm, chưa chốt cho sản phẩm chính thức.
+2. Đọc ADR và workstream tương ứng với task hiện tại. Với demo N5, dùng [ADR local demo](docs/adr/0002-local-demo-slice.md) và [workstream 001](workstreams/001-n5-slice/intent.md); với Auth/Content, dùng ADR 0004/0005 và workstream 004/005. Copy UI đang là đề xuất thử nghiệm, chưa chốt cho sản phẩm chính thức.
 3. Mỗi task tạo một branch/PR riêng; cập nhật tài liệu, code và test trong cùng thay đổi. Chỉ đánh dấu xong khi có bằng chứng đạt eval.
-4. Sau Foundation, mở workstream tiếp theo cho Auth, Content, Learning, Review, Progress và Release theo backlog E1–E6 của đặc tả.
+4. Auth/Content đã có workstream; Learning, Review, Progress và Release theo backlog E3–E6 của đặc tả vẫn cần lát cắt riêng.
 
 ## Cấu trúc
 
@@ -34,12 +41,13 @@ JaLish/
 │   ├── adr/                       Quyết định kiến trúc có phiên bản
 │   └── uiux/ai-uiux-guide.md      Hướng dẫn thiết kế, Figma, kiểm tra UI
 ├── workstreams/
-│   └── 000-foundation/             Intent → spec → plan → tasks → evals
+│   ├── 000-foundation/             Intent → spec → plan → tasks → evals
+│   └── 001–006/                   Các lát cắt và handoff liên quan
 ├── apps/web/                        React prototype/local connected demo
 ├── backend/                         Spring Boot demo API, migration và tests
-├── content/                         Học liệu được biên tập, import (sẽ tạo)
-├── infra/                           Compose, IaC, CI (sẽ tạo)
-├── evals/                           Bộ kiểm chứng xuyên tính năng (sẽ tạo)
+├── content/                         Hướng dẫn học liệu; chưa có corpus được duyệt
+├── infra/                           Compose và script chạy local
+├── evals/                           Smoke và credential gate xuyên workstream
 └── ops/                             Runbook, sự cố, tín hiệu production
 ```
 
