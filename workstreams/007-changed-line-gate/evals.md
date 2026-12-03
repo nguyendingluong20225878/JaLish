@@ -14,4 +14,4 @@ Sau khi stage đúng 9 file của 007: `git diff --cached --check` exit 0; crede
 
 Giới hạn: chưa có PR/remote CI cho branch 007; GitHub browser host đang không khả dụng và GitHub connector chưa kết nối. Cần kiểm workflow thực tế trên PR và push `main` trước khi gọi gate hoàn tất. Không chạy lại Maven/PostgreSQL/frontend/Compose vì không đổi app; CI trên commit mới vẫn phải chạy chúng. Các gate review độc lập của 006 và 004/005 còn mở.
 
-Commit `18f4bdd` đã push lên `origin/codex/007-whitespace-gate` (exit 0), nhưng workflow chỉ trigger trên PR hoặc push `main`, nên chưa có CI của 007. Rà soát sau push: giữ tên job `credential-gate` thay vì đổi sang `source-gate` để không làm đổi status check khi branch protection chưa được xác nhận; sửa này nằm ở commit kế tiếp.
+Commit `18f4bdd` đã push lên `origin/codex/007-whitespace-gate` (exit 0), nhưng workflow chỉ trigger trên PR hoặc push `main`, nên chưa có CI của 007. Rà soát sau push: giữ tên job `credential-gate` thay vì đổi sang `source-gate` để không làm đổi status check khi branch protection chưa được xác nhận; commit sửa `361b502` đã push thành công (exit 0). Chưa kiểm được branch protection bên ngoài repo.
