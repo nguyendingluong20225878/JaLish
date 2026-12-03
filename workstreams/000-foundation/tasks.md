@@ -10,4 +10,5 @@ Chỉ đánh dấu Done sau khi có bằng chứng trong [evals.md](evals.md) v�
 - [ ] T006 — Tạo ReactJS web skeleton với learner/admin routes, PWA manifest, TypeScript, smoke build và test app shell. Phụ thuộc: T001.
 - [ ] T007 — CI backend/frontend build, format, tests và kiểm tra secret; README local được kiểm chứng trên checkout sạch. Phụ thuộc: T004–T006.
 - [ ] T008 — Đối chiếu trạng thái E0 với code/CI hiện tại, sửa evals và backend README đã cũ; ghi evidence và giới hạn, không chuyển các task cũ sang Done nếu thiếu review/gate. Phụ thuộc: bằng chứng từ 001–007.
+- [ ] T009 — Kiểm Compose từ chối thiếu outbox key và chấp nhận key hợp lệ qua env tạm, không in giá trị hoặc đụng `infra/.env`; nối CI sau khi xác nhận gate. Phụ thuộc: T008.
 

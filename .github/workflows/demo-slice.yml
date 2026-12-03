@@ -15,6 +15,7 @@ jobs:
           node-version: '22.14.0'
       - run: node --test evals/check-repo-secrets.test.mjs
       - run: node evals/check-repo-secrets.mjs
+      - run: node evals/check-compose-required-env.mjs
       - name: Check changed-line whitespace
         shell: bash
         env:
