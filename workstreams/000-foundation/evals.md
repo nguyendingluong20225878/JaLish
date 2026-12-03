@@ -1,16 +1,15 @@
 # Evals — Foundation
 
-**Trạng thái:** Chưa chạy. Điền lệnh, môi trường, exit code, link CI/PR và ngày sau khi có code.
+**Trạng thái 04/12/2026:** E0 chưa hoàn tất. Bảng này đối chiếu contract Foundation với các lát cắt local đã triển khai. [PR #4 run 47161354585](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47161354585) kết luận success cho 4/4 job trên `090cea5`; đó là CI của commit này, không phải bằng chứng cho working tree hay các phần contract chưa được kiểm. Review độc lập các PR liên quan vẫn mở.
 
-| Kiểm chứng | Kỳ vọng | Bằng chứng |
+| Kiểm chứng | Đã quan sát được | Giới hạn còn mở |
 |---|---|---|
-| Fresh checkout + Compose | API, worker, DB, Mailpit khởi động theo README | TODO |
-| `GET /health/live` với DB hoạt động | 200 | TODO |
-| `GET /health/ready` với DB hoạt động | 200 | TODO |
-| Tắt DB rồi gọi hai health endpoint | live 200, ready 503; response/log không lộ secret | TODO |
-| Migration trên DB mới và chạy lại | Thành công, schema khớp model E0 | TODO |
-| CI format/build/test Spring Boot và ReactJS | Các job xanh; lỗi giả định làm job đỏ | TODO |
-| Secret scan + kiểm tra env example | Không có secret thật; startup fail rõ khi thiếu env | TODO |
+| Fresh checkout + Compose | Workflow [PR #4](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47161354585) checkout, build và chạy `docker compose -f infra/compose.yaml up --build -d`, tiếp đó gọi smoke demo/Auth và hai outage harness; job `compose-smoke` success (exit 0). | Chưa kiểm fresh checkout thủ công trên máy khác. Compose hiện có `db`, `api`, `mailpit`, `web`; mail worker chạy trong API qua `JALISH_AUTH_MAIL_WORKER=true`, chưa có worker service khởi động độc lập như [spec](spec.md). |
+| `GET /health/live` và `/health/ready` với DB hoạt động | [Workstream 002](../002-harness-baseline/evals.md) ghi HTTP 200 cho cả hai endpoint qua Compose và PostgreSQL thật; CI chạy lại smoke/outage trên `090cea5`, exit 0. | Chưa có kiểm SLO/quan sát production. |
+| DB dừng rồi phục hồi | [Workstream 002](../002-harness-baseline/evals.md) ghi live 200, ready 503 `not_ready`, phục hồi về 200; [workstream 003](../003-db-outage-error/evals.md) ghi request học/review trả 503 và retry cùng eventId. Hai harness chạy trong CI PR #4, exit 0. | Chưa thử mạng chập chờn, migration lỗi hoặc audit toàn bộ log để xác nhận không lộ secret. |
+| Migration trên DB mới và chạy lại | `mvn -B test` trong job `backend` của PR #4 chạy trên PostgreSQL 17.12 thật, exit 0; test của [Auth](../004-auth/evals.md) và [Content](../005-content/evals.md) dùng Flyway và database test. | CI này chưa tách một eval E0 cho migration trên fresh database rồi chạy lại trên cùng volume/schema. Không suy ra toàn bộ model E0 đã hoàn tất. |
+| CI format/build/test Spring Boot và React | PR #4: `credential-gate`, `backend`, `frontend`, `compose-smoke` đều success (exit 0). Workflow chạy Maven tests; npm audit/test/build; `git diff --check` trên phạm vi commit thay đổi. | Chưa có formatter/linter Java và React đầy đủ hoặc kiểm một lỗi cố ý làm mọi job tương ứng đỏ. `git diff --check` chỉ kiểm whitespace/conflict marker ở dòng thay đổi. |
+| Secret scan và env example | `credential-gate` chạy `node --test evals/check-repo-secrets.test.mjs` và `node evals/check-repo-secrets.mjs`, exit 0 trên PR #4. `infra/.env.example` có hướng dẫn key local; Compose yêu cầu `JALISH_OUTBOX_KEY` khi cấu hình. | Scanner chỉ quét mẫu trên file Git đang theo dõi, không quét lịch sử/untracked hoặc thay review bảo mật. Chưa chạy eval startup thiếu từng env bắt buộc và kiểm thông báo lỗi không in giá trị. |
 
-Khi thất bại, tạo issue hoặc task sửa và chạy lại eval liên quan. Không chấm pass khi chưa có bằng chứng.
+Các gate local gốc, lệnh, kết quả và giới hạn nằm trong evals của workstream 001–007. Khi một gate còn thiếu được triển khai, ghi lệnh, exit code, SHA/CI và phạm vi vào đây trước khi cân nhắc Done; CI xanh của commit cũ không xác nhận working tree mới.
 

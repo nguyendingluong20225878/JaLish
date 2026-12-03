@@ -8,6 +8,7 @@
 4. Dựng Compose local và env example; health/readiness; migration đầu tiên.
 5. Thêm OpenAPI, log JSON, trace/correlation nền; CI build/format/test.
 6. Chạy [evals.md](evals.md), sửa lỗi và ghi lệnh khởi chạy thực tế vào README.
+7. Khi các lát cắt sau cung cấp bằng chứng E0, đối chiếu lại evals/handoff với code và CI hiện tại; ghi rõ phần chỉ đạt ở local demo và gate chưa chạy. Không suy ra E0 hoàn tất từ CI xanh.
 
 **Rủi ro:** cấu hình PWA cache nhầm response riêng tư hoặc khiến client dùng học liệu cũ; E0 đặt ranh giới app shell/public content và test cache invalidation. Migration đầu tiên phải khớp model thực tế của E0, không tự giả định toàn bộ schema đã hoàn thành. Không deploy production trong workstream này.
 
