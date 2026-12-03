@@ -16,7 +16,7 @@ Repo có baseline ADLC, một **prototype/local demo slice** cho unit N5 `Self-i
 ## Tiếp tục một phiên agent
 
 1. Chạy `git status --short`, `git branch --show-current`, `git worktree list` và xem `git log -5 --oneline`. Không stage, ghi đè hoặc xóa thay đổi/file chưa theo dõi của phiên khác. `apps/web/dist/` và `artifacts/` có thể là kết quả build/ảnh tại local.
-2. Chọn workstream theo task: [prototype N5](workstreams/001-n5-slice/intent.md), [Auth](workstreams/004-auth/intent.md), [Content](workstreams/005-content/intent.md) hoặc [agent harness](workstreams/006-agent-harness/intent.md). Đọc các nguồn bắt buộc trong `AGENTS.md`, rồi `intent.md`, `spec.md`, `plan.md`, `tasks.md`, `evals.md`, `handoff.md` của workstream nếu có và ADR liên quan. Chỉ mở thêm tài liệu chuyên sâu khi task cần.
+2. Chọn workstream theo task: [prototype N5](workstreams/001-n5-slice/intent.md), [Auth](workstreams/004-auth/intent.md), [Content](workstreams/005-content/intent.md), [agent harness](workstreams/006-agent-harness/intent.md) hoặc [changed-line gate](workstreams/007-changed-line-gate/intent.md). Đọc các nguồn bắt buộc trong `AGENTS.md`, rồi `intent.md`, `spec.md`, `plan.md`, `tasks.md`, `evals.md`, `handoff.md` của workstream nếu có và ADR liên quan. Chỉ mở thêm tài liệu chuyên sâu khi task cần.
 3. Làm một lát cắt, chạy gate liên quan và ghi lệnh, exit code, kết quả, giới hạn vào `evals.md`; cập nhật `handoff.md` với việc đã làm, việc tiếp theo và điều đang vướng. CI của commit cũ không xác nhận working tree hiện tại. Task chỉ Done sau eval và review theo [operating model](docs/adlc/operating-model.md).
 4. Khi có người/agent khác sửa cùng khu vực hoặc cần thử thay đổi có rủi ro, dùng branch/worktree riêng từ commit đã kiểm; không đưa file chưa commit sang worktree mới. Với thay đổi nhỏ trên branch sạch, worktree bổ sung không bắt buộc.
 
@@ -42,7 +42,7 @@ JaLish/
 │   └── uiux/ai-uiux-guide.md      Hướng dẫn thiết kế, Figma, kiểm tra UI
 ├── workstreams/
 │   ├── 000-foundation/             Intent → spec → plan → tasks → evals
-│   └── 001–006/                   Các lát cắt và handoff liên quan
+│   └── 001–007/                   Các lát cắt và handoff liên quan
 ├── apps/web/                        React prototype/local connected demo
 ├── backend/                         Spring Boot demo API, migration và tests
 ├── content/                         Hướng dẫn học liệu; chưa có corpus được duyệt

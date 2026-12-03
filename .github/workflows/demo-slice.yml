@@ -8,11 +8,42 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v4
         with:
           node-version: '22.14.0'
       - run: node --test evals/check-repo-secrets.test.mjs
       - run: node evals/check-repo-secrets.mjs
+      - name: Check changed-line whitespace
+        shell: bash
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_REF: ${{ github.base_ref }}
+          BEFORE_SHA: ${{ github.event.before }}
+        run: |
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            if [ -z "$BASE_REF" ]; then
+              echo "::error title=Missing PR base::Cannot determine the branch to compare."
+              exit 1
+            fi
+            range="origin/${BASE_REF}...HEAD"
+          else
+            if [ -z "$BEFORE_SHA" ]; then
+              echo "::error title=Missing push base::Cannot determine the commit before this push."
+              exit 1
+            fi
+            if [[ "$BEFORE_SHA" =~ ^0+$ ]]; then
+              BEFORE_SHA=$(git hash-object -t tree /dev/null)
+            fi
+            range="${BEFORE_SHA}..HEAD"
+          fi
+          if git diff --check "$range"; then
+            echo "Changed-line whitespace passed for $range"
+          else
+            echo "::error title=Changed-line check failed::Remove the reported trailing whitespace or conflict markers, then rerun git diff --check for this commit range."
+            exit 1
+          fi
   backend:
     needs: credential-gate
     runs-on: ubuntu-latest
@@ -60,7 +91,6 @@ jobs:
         working-directory: apps/web
       - run: npm run build
         working-directory: apps/web
-      - run: git diff --check
   compose-smoke:
     needs: credential-gate
     runs-on: ubuntu-latest
