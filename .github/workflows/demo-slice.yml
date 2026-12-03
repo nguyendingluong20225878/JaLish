@@ -4,7 +4,7 @@ on:
     branches: [main]
   pull_request:
 jobs:
-  source-gate:
+  credential-gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -45,7 +45,7 @@ jobs:
             exit 1
           fi
   backend:
-    needs: source-gate
+    needs: credential-gate
     runs-on: ubuntu-latest
     services:
       postgres:
@@ -72,7 +72,7 @@ jobs:
       - run: mvn -B test
         working-directory: backend
   frontend:
-    needs: source-gate
+    needs: credential-gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -92,7 +92,7 @@ jobs:
       - run: npm run build
         working-directory: apps/web
   compose-smoke:
-    needs: source-gate
+    needs: credential-gate
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

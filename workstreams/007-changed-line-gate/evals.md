@@ -13,3 +13,5 @@ Ngày 03/12/2026. Branch local `codex/007-whitespace-gate` từ `2ef74aa` của 
 Sau khi stage đúng 9 file của 007: `git diff --cached --check` exit 0; credential scan exit 0 và 5/5 fixture pass khi tài liệu 007 đã nằm trong Git index. Hai thư mục `apps/web/dist/`, `artifacts/` vẫn untracked, không stage.
 
 Giới hạn: chưa có PR/remote CI cho branch 007; GitHub browser host đang không khả dụng và GitHub connector chưa kết nối. Cần kiểm workflow thực tế trên PR và push `main` trước khi gọi gate hoàn tất. Không chạy lại Maven/PostgreSQL/frontend/Compose vì không đổi app; CI trên commit mới vẫn phải chạy chúng. Các gate review độc lập của 006 và 004/005 còn mở.
+
+Commit `18f4bdd` đã push lên `origin/codex/007-whitespace-gate` (exit 0), nhưng workflow chỉ trigger trên PR hoặc push `main`, nên chưa có CI của 007. Rà soát sau push: giữ tên job `credential-gate` thay vì đổi sang `source-gate` để không làm đổi status check khi branch protection chưa được xác nhận; sửa này nằm ở commit kế tiếp.
