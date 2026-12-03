@@ -17,5 +17,6 @@ Solution/project, dependency boundaries, Compose local, migration đầu tiên, 
 - Migration lên database mới và chạy lại không lỗi; có cách tạo DB sạch cho test.
 - CI build/test backend và frontend, kiểm tra format; báo đỏ khi một bước hỏng.
 - Secret local được đưa qua env; không có secret thật trong repo.
+- Compose local phải từ chối cấu hình thiếu `JALISH_OUTBOX_KEY` với thông báo nêu tên biến nhưng không in giá trị; phép kiểm có đối chứng cấu hình hợp lệ và không đụng `infra/.env` hiện có.
 - Bảng eval/handoff phân biệt phần đã kiểm bằng CI hoặc PostgreSQL thật với contract E0 còn mở; không đánh dấu E0 Done dựa trên smoke của lát cắt demo.
 
