@@ -7,6 +7,7 @@ Người dùng: Learner trên web responsive sau verify/login. Mục tiêu: lưu
 Flow: sign in → `GET /users/me` → profile form → chọn direction, level EN, level JA, timezone, goal → Save → 200 profile mới và version mới → xác nhận. Không có profile/auth: form không hiển thị. Không đoán rằng request mạng lỗi đã thất bại: khóa save và yêu cầu Reload profile. 409: giữ draft để người dùng nhìn, yêu cầu Reload trước khi thử lại; reload có chủ ý sẽ thay draft bằng giá trị server.
 
 Password trong input được xóa sau register/login thành công và khi bấm sign out, kể cả khi server không xác nhận logout; profile nhạy cảm cũng ẩn trong trường hợp đó. Thông báo logout thất bại không khẳng định server đã thu hồi refresh session.
+Sau khi đăng nhập, ẩn form password/Register/Sign in và chỉ hiện profile cùng Sign out. Khi logout lỗi, ẩn profile và hiện lại form đăng nhập trống.
 
 ## State inventory
 

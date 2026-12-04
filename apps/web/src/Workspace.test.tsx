@@ -21,8 +21,8 @@ test('sign-out hides profile and clears password even when server confirmation f
   fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'fixture-password' } });
   fireEvent.click(screen.getByRole('button', { name: 'Sign in' }));
   expect(await screen.findByRole('heading', { name: 'Learning profile' })).toBeTruthy();
-  expect(screen.getByLabelText('Password')).toHaveProperty('value', '');
-  fireEvent.change(screen.getByLabelText('Password'), { target: { value: 'fixture-password' } });
+  expect(screen.queryByLabelText('Password')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Register' })).toBeNull();
   fireEvent.click(screen.getByRole('button', { name: 'Sign out' }));
   expect(await screen.findByRole('status')).toHaveProperty('textContent', expect.stringContaining('not confirm'));
   expect(screen.queryByRole('heading', { name: 'Learning profile' })).toBeNull();

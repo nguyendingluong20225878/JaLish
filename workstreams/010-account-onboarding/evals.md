@@ -23,3 +23,21 @@ CI SHA mới, secret scanner, diff check và review độc lập chờ cập nh�
 ## CI của code sau PR
 
 [PR #10](https://github.com/nguyendingluong20225878/JaLish/pull/10), head code `c2eb672`: [run 47295422038](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47295422038) `completed/success`, 4 job `credential-gate`, `frontend`, `backend`, `compose-smoke`. Run trước `f489e59` cũng success nhưng không dùng thay head mới. CI trên GitHub runner có Compose; local browser authenticated screenshot và review độc lập vẫn mở.
+
+## Kế hoạch bổ sung 04/12/2026 — browser fixture khi Docker không khả dụng
+
+Thử `./infra/start-demo.ps1` trước. Nếu daemon vẫn không chạy, trang Vite dev-only dùng fake profile `.invalid`, không gọi API/backend; kiểm DOM, screenshot, keyboard/focus và state 200/409/mất ACK/reload/logout lỗi. Phân biệt bằng chứng UI fixture với E2E Auth thật và giữ nguyên review độc lập. Không đưa fixture vào production build.
+
+## Bổ sung thực chạy trên working tree 04/12/2026
+
+| Lệnh/kiểm | Exit | Bằng chứng và giới hạn |
+|---|---:|---|
+| `./infra/start-demo.ps1`; `docker info` | 1; 1 | Docker Desktop Linux Engine pipe không có. Không có Auth/PostgreSQL local E2E. |
+| `npm test` tại `apps/web` | 0 | 4 files, 13/13 tests sau sửa UI signed-in. |
+| `npm run build` tại `apps/web` | 0 | TypeScript và Vite thành công. `account-fixture.html` không nằm trong `dist`. |
+| Browser thật trên Vite dev `account-fixture.html` | đã xem | Fixture `.invalid` chặn backend fetch; profile mới `version=0`, hai level `null`, direction EN→JA, timezone/goal mặc định. Profile đã lưu cho phép direction khác, level EN/JA độc lập, timezone, goal. Chỉ báo saved sau ACK giả lập; 409 khóa Save đến Reload; mạng mất ACK khóa Save, Reload lấy giá trị server; logout lỗi ẩn profile và xóa password. Đây là kiểm UI state, không xác nhận Auth API/DB. |
+| Browser viewport 320/768/1280 CSS px | đã xem | `scrollWidth` tương ứng 305/753/1265, nhỏ hơn viewport. Ảnh ở `artifacts/pr10-ui/new-320.jpg`, `stale-320.jpg`, `saved-{320,768,1280}-after-fix.jpg`. Bản sửa quan sát được: khi đã login ẩn email/password/Register/Sign in, hiện session và Sign out. |
+| Keyboard/AX | đã xem | Tab từ Save sang Reload và focus outline hiển thị; AX tree có label, radio/select, `status` và `alert`. Chưa kiểm screen reader thực. |
+| Browser zoom/text scale 200% | chưa đạt | Browser không cung cấp điều khiển zoom tin cậy; thử phím zoom nhưng viewport/devicePixelRatio không đổi. Cần reviewer kiểm 200% trên browser hỗ trợ. |
+
+Không coi fixture là end-to-end Auth. Reviewer Auth/UI độc lập còn mở; checklist ở `review-checklist.md`. CI phải kiểm lại trên SHA sau khi push, không lấy run của `2c9f33d` hay PR #9 thay thế.

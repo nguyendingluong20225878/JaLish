@@ -84,17 +84,18 @@ export function Workspace() {
     <main className="workspace-main">
       {screen === 'verify' && <section className="workspace-panel"><h1>Verify email</h1><p role="status">{busy ? 'Verifying…' : notice}</p><a href="/account">Go to sign in</a></section>}
       {screen === 'account' && <section className="workspace-panel">
-        <h1>Your account</h1><p>Register, verify your email, then sign in.</p>
-        <div className="workspace-form"><label>Email <input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} /></label>
+        <h1>Your account</h1><p>{profile ? 'Manage your learning profile.' : 'Register, verify your email, then sign in.'}</p>
+        {!profile && <div className="workspace-form"><label>Email <input type="email" autoComplete="email" value={email} onChange={event => setEmail(event.target.value)} /></label>
           <label>Password <input type="password" autoComplete="current-password" minLength={12} value={password} onChange={event => setPassword(event.target.value)} /></label>
           <div className="workspace-actions">
             <button disabled={busy} onClick={() => run(async () => { await authApi.register(email, password); setPassword(''); }, 'If the address is eligible, a verification email will arrive shortly.')}>Register</button>
             <button disabled={busy} onClick={() => run(() => authApi.resend(email), 'If verification is pending, a new email will arrive shortly.')}>Resend verification</button>
             <button disabled={busy} onClick={() => run(async () => { await authApi.login(email, password); setPassword(''); setProfile(await authApi.me()); }, 'Signed in.')}>Sign in</button>
             <button disabled={busy} onClick={() => run(async () => { setProfile(await authApi.me()); }, 'Profile loaded.')}>Load profile</button>
-            <button disabled={busy} onClick={() => run(async () => { try { await authApi.logout(); } finally { setProfile(null); setPassword(''); } }, 'Signed out.')}>Sign out</button>
           </div>
-        </div>
+        </div>}
+        {profile && <div className="workspace-session"><p>Signed in as {profile.email}</p>
+          <button disabled={busy} onClick={() => run(async () => { try { await authApi.logout(); } finally { setProfile(null); setPassword(''); } }, 'Signed out.')}>Sign out</button></div>}
         <p role="status" aria-live="polite">{busy ? 'Sending…' : notice}</p>
         {profile && <ProfileEditor profile={profile} onProfileChange={setProfile} />}
       </section>}
