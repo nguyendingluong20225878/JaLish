@@ -18,3 +18,7 @@
 | `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs`, `git diff --check` | 0, 0, 0 | Scanner scoped tracked files và whitespace đạt. |
 
 CI của PR profile và review độc lập còn chờ. V6 dùng `NOT VALID`: dữ liệu cũ sai vẫn còn, không tự sửa/xóa. Trước production đếm bằng query chỉ trả số lượng: `SELECT count(*) FROM user_profiles WHERE (english_level IS NOT NULL AND english_level NOT IN ('A2','B1','B2','C1')) OR (japanese_level IS NOT NULL AND japanese_level NOT IN ('N5','N4','N3','N2','N1'));`. Chỉ `VALIDATE CONSTRAINT` sau khi xử lý dữ liệu cũ có phê duyệt.
+
+## CI sau khi mở PR
+
+[PR #9](https://github.com/nguyendingluong20225878/JaLish/pull/9) head code `116c5b1`: [run 47292781436](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47292781436) `completed/success`, 4 job `credential-gate`, `frontend`, `backend`, `compose-smoke`. Đây là bằng chứng CI cho code profile trên SHA đó; review độc lập và legacy audit vẫn mở.
