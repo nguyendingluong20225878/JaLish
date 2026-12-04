@@ -33,3 +33,7 @@ Tất cả PR đang Draft theo chuỗi base #1→#7; GitHub Actions mới nhất
 | `git diff --check` | 0 | Không có whitespace error. |
 
 CI của commit/PR mới, Compose structured-log gate và review độc lập vẫn chờ. CI success của PR #1–#7 chỉ xác nhận từng head cũ, không xác nhận working tree này.
+
+## Kết quả sau khi mở PR
+
+[PR #8](https://github.com/nguyendingluong20225878/JaLish/pull/8), head `939e7b9`: [GitHub Actions run 47291453778](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47291453778) `completed/success`, gồm Compose structured-log gate trên SHA này. Đây là CI của commit PR #8; review độc lập và kiểm tra log/alert production vẫn mở.

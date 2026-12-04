@@ -57,7 +57,7 @@ Ví dụ: `improve` có sense “improve a condition” ghép với `改善す�
 | Bảng | Cột bắt buộc và quan hệ | Ràng buộc/index trọng yếu |
 |---|---|---|
 | `app_users` | UUID user ID, normalized_email, email_confirmed, created_at, disabled_at | unique normalized_email; không xóa cứng khi còn lịch sử |
-| `user_profiles` | user_id PK/FK, known_language, target_language, english_level nullable, japanese_level nullable, timezone, daily_goal_minutes, onboarding_completed_at | CHECK known/target khác nhau và thuộc en/ja; level có thể unknown; goal 5–120 phút; timezone IANA |
+| `user_profiles` | user_id PK/FK, known_language, target_language, english_level nullable, japanese_level nullable, timezone, daily_goal_minutes, onboarding_completed_at | CHECK known/target khác nhau và thuộc en/ja; trình độ chưa biết lưu SQL NULL; goal 5–120 phút; timezone IANA |
 | `refresh_sessions` | id, user_id, family_id, token_hash, issued_at, expires_at, consumed_at, revoked_at, device_label | unique token_hash; index user_id/family_id |
 | `account_tokens` | id, user_id, purpose, token_hash, expires_at, consumed_at | unique token_hash; purpose verification/reset; dùng một lần |
 | `concepts` | id, slug, definition_en | unique slug |
@@ -191,7 +191,7 @@ Dùng constraint trigger hoặc service + integration test để bảo đảm `e
 
 ## UC 01 Đăng ký và onboarding
 
-Client gửi email/password; API chuẩn hóa email, validate password tối thiểu 12 ký tự. Nếu email chưa tồn tại, API tạo user và profile trong một transaction, tạo token xác minh một lần có hạn 24 giờ và outbox email. Response `202 pending_verification` có dạng chung cả khi email đã tồn tại theo ADR 0004, không trả userId. Worker gửi email và retry tối đa 5 lần với backoff; lỗi email không rollback user. Link xác minh mang token thô; DB chỉ giữ hash, outbox giữ ciphertext bằng khóa ngoài DB. Dùng lại token đã xác minh trả kết quả đã xác minh, token hết hạn trả `TOKEN_EXPIRED` và có resend giới hạn. Chỉ user đã xác minh được lấy access token học. Sau xác minh, user chọn `known_language` và `target_language` khác nhau (`en`/`ja`), tự khai báo trình độ đã có của mỗi ngôn ngữ (có thể `unknown` ở ngôn ngữ đích), timezone IANA và mục tiêu 5–120 phút/ngày; lưu profile và `onboarding_completed_at`. API/profile migration phải được mở rộng trước khi triển khai onboarding. Không có placement test trong MVP; hệ thống không tự nâng cấp trình độ từ vài câu trả lời.
+Client gửi email/password; API chuẩn hóa email, validate password tối thiểu 12 ký tự. Nếu email chưa tồn tại, API tạo user và profile trong một transaction, tạo token xác minh một lần có hạn 24 giờ và outbox email. Response `202 pending_verification` có dạng chung cả khi email đã tồn tại theo ADR 0004, không trả userId. Worker gửi email và retry tối đa 5 lần với backoff; lỗi email không rollback user. Link xác minh mang token thô; DB chỉ giữ hash, outbox giữ ciphertext bằng khóa ngoài DB. Dùng lại token đã xác minh trả kết quả đã xác minh, token hết hạn trả `TOKEN_EXPIRED` và có resend giới hạn. Chỉ user đã xác minh được lấy access token học. Sau xác minh, user chọn `known_language` và `target_language` khác nhau (`en`/`ja`), tự khai báo trình độ đã có của mỗi ngôn ngữ (trình độ chưa biết gửi JSON `null` và lưu SQL NULL), timezone IANA và mục tiêu 5–120 phút/ngày; lưu profile và `onboarding_completed_at`. API/profile migration phải được mở rộng trước khi triển khai onboarding. Không có placement test trong MVP; hệ thống không tự nâng cấp trình độ từ vài câu trả lời.
 
 ## UC 02 Tìm kiếm và học cặp nghĩa
 
@@ -357,7 +357,7 @@ Tối thiểu hai metric cảnh báo: 5xx > 2% trong 5 phút; review submit fail
 | Nhóm | Giới hạn request | Bất biến response |
 |---|---|---|
 | Register/login | Email ≤ 254 ký tự, chuẩn hóa để tìm; password 12–128 ký tự, không trim; deviceLabel ≤ 80; không nhận role từ client | 202 đăng ký không trả token; login trả access JWT và refresh secret đúng một lần |
-| Profile | `knownLanguage` và `targetLanguage` khác nhau, thuộc en/ja; `englishLevel` nullable hoặc A2/B1/B2/C1; `japaneseLevel` nullable hoặc N5/N4/N3/N2/N1; `dailyGoalMinutes` 5–120, `timezone` IANA | Trả `version` để PUT có điều kiện; thay timezone chỉ ảnh hưởng event mới; không dùng `preferredDirection` làm thay thế chương trình học |
+| Profile | `knownLanguage` và `targetLanguage` khác nhau, thuộc en/ja; `englishLevel` JSON null hoặc A2/B1/B2/C1; `japaneseLevel` JSON null hoặc N5/N4/N3/N2/N1; `dailyGoalMinutes` 5–120, `timezone` IANA | Trả `version` để PUT có điều kiện; thay timezone chỉ ảnh hưởng event mới; không dùng `preferredDirection` làm thay thế chương trình học |
 | Search | `query` 1–100 Unicode code point sau trim; sourceLanguage en/ja; limit 1–50; cursor opaque tối đa 2 KiB | Sắp theo exact match → prefix → ID; một lexeme chứa nhiều sense; `nextCursor` null khi hết |
 | Pair draft | 2 sense đúng ngôn ngữ, display 1–255 ký tự, readings JA không rỗng, context 1–1000, 1–10 ví dụ mỗi câu 1–500, source/license bắt buộc | Publish lỗi 422 kèm đường dẫn field, không biến draft thành published một phần |
 | Lesson draft | title 1–120, objective 1–500, 1–30 item, 1–20 câu hỏi; mỗi MCQ 2–6 option và đúng một đáp án | GET learner không lộ đáp án; revision immutable sau publish |
