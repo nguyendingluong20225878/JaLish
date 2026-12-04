@@ -19,3 +19,7 @@
 | `docker compose ps` | 1 | Docker Desktop daemon không chạy trong môi trường này; không mở được backend/Mailpit để đăng nhập và kiểm form thật. Không coi browser visual QA 320/768/1280, zoom 200%, keyboard/screen reader đã đạt. |
 
 CI SHA mới, secret scanner, diff check và review độc lập chờ cập nhật. Không đánh dấu T003/T004 Done.
+
+## CI của code sau PR
+
+[PR #10](https://github.com/nguyendingluong20225878/JaLish/pull/10), head code `c2eb672`: [run 47295422038](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47295422038) `completed/success`, 4 job `credential-gate`, `frontend`, `backend`, `compose-smoke`. Run trước `f489e59` cũng success nhưng không dùng thay head mới. CI trên GitHub runner có Compose; local browser authenticated screenshot và review độc lập vẫn mở.
