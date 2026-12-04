@@ -40,8 +40,8 @@ export const authApi = {
     return refreshPending;
   },
   logout: async () => { try { await send<void>('/auth/logout', 'POST'); } finally { accessToken = null; } },
-  me: async () => { if (!accessToken) await authApi.refresh(); return send<Profile>('/users/me', 'GET', undefined, true); },
-  updateMe: async (profile: ProfileUpdate) => { if (!accessToken) await authApi.refresh(); return send<Profile>('/users/me', 'PUT', profile, true); },
+  me: () => authApi.authenticated<Profile>('/users/me'),
+  updateMe: (profile: ProfileUpdate) => authApi.authenticated<Profile>('/users/me', 'PUT', profile),
   authenticated: async <T>(path: string, method = 'GET', body?: object): Promise<T> => {
     if (!accessToken) await authApi.refresh();
     try { return await send<T>(path, method, body, true); }
