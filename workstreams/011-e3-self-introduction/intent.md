@@ -1,0 +1,15 @@
+# E3 — Self-introduction, lát cắt học tập đầu tiên
+
+## Intent
+
+Learner đã xác minh và lưu profile `en → ja` cần đi từ Account đến một unit Self-introduction, làm một câu chọn đáp án theo sense/revision đã duyệt, nhận kết quả sau submit và biết trạng thái ôn. Prototype kiểm hành trình trước; bản thật chỉ đọc nội dung published và gắn attempt với user từ Auth. Không dùng `demo_*` hay session demo làm dữ liệu học chính thức.
+
+## Acceptance criteria của PR chuẩn bị này
+
+- Có prototype bấm được, độc lập API, ghi rõ học liệu minh họa chưa duyệt và không lưu; đi Account → unit → activity → submit → result → review; có loading, empty, offline, stale, submit chưa xác nhận.
+- Có state inventory, brief, contract đề xuất, ranh giới hệ thống, kế hoạch migration/OpenAPI/client/PostgreSQL và câu hỏi ADR trước code phụ thuộc.
+- Có ảnh/AX ở kích thước liên quan và giới hạn kiểm chứng ghi thật. Không gọi sản phẩm là pilot.
+
+## Ngoài phạm vi
+
+Endpoint/migration E3, xuất bản unit/học liệu, toàn N5, audio/FSRS, deploy và merge.
