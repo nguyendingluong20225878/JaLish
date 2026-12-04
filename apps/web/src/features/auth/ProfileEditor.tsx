@@ -75,6 +75,7 @@ export function ProfileEditor({ profile, onProfileChange }: { profile: Profile; 
       <p>Choose your starting point. Levels are self-reported, not a certificate.</p></div>
       <span>Version {profile.version}</span></div>
     <form className="workspace-form" onSubmit={event => void save(event)}>
+      <fieldset className="workspace-profile-fields" disabled={busy}>
       <fieldset className="workspace-direction"><legend>Learning direction</legend>
         <label><input type="radio" name="known-language" checked={draft.knownLanguage === 'en'}
           onChange={() => setDraft({ ...draft, knownLanguage: 'en' })} /> Japanese through English <small>English → 日本語 · sample available</small></label>
@@ -98,6 +99,7 @@ export function ProfileEditor({ profile, onProfileChange }: { profile: Profile; 
             onChange={event => setDraft({ ...draft, dailyGoalMinutes: event.target.value })} />
         </label>
       </div>
+      </fieldset>
       <div className="workspace-actions"><button type="submit" disabled={busy || needsReload}>{busy ? 'Working…' : 'Save profile'}</button>
         <button type="button" className="workspace-secondary" disabled={busy} onClick={() => void reload()}>Reload profile</button></div>
       {feedback && <p role={feedback.error ? 'alert' : 'status'}>{feedback.text}</p>}

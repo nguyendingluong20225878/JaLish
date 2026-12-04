@@ -27,6 +27,7 @@ test('new profile sends independent nullable levels and confirms only after serv
     timezone: 'Asia/Ho_Chi_Minh', dailyGoalMinutes: 15, version: 0,
   }));
   expect(screen.queryByText('Profile saved by the server.')).toBeNull();
+  expect(screen.getByRole('textbox', { name: /Timezone/i }).closest('.workspace-profile-fields')).toHaveProperty('disabled', true);
   confirm({ ...profile, knownLanguage: 'en', targetLanguage: 'ja', timezone: 'Asia/Ho_Chi_Minh', dailyGoalMinutes: 15, version: 1 });
   expect(await screen.findByText('Profile saved by the server.')).toBeTruthy();
   expect(changed).toHaveBeenCalledWith(expect.objectContaining({ version: 1 }));

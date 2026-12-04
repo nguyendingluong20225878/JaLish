@@ -12,7 +12,7 @@
 
 | Lệnh/kiểm | Exit | Kết quả |
 |---|---:|---|
-| `npm test` tại `apps/web` | 0 | 4 test files, 13/13 test đạt. Lần đầu 1 test stale fail vì harness test không cập nhật prop sau reload; sửa harness phản ánh Workspace thực rồi chạy lại đạt. Test thêm: sign out lỗi vẫn ẩn profile/xóa password. |
+| `npm test` tại `apps/web` | 0 | 4 test files, 13/13 test đạt. Lần đầu 1 test stale fail vì harness test không cập nhật prop sau reload; sửa harness phản ánh Workspace thực rồi chạy lại đạt. Test thêm: sign out lỗi vẫn ẩn profile/xóa password. Sau khi khóa fieldset lúc saving, assertion đầu kiểm nhầm property `disabled` của input thay vì fieldset; sửa assertion và chạy lại đạt. |
 | `npm run build` tại `apps/web` | 0 | TypeScript + Vite build đạt. |
 | `Invoke-WebRequest http://127.0.0.1:5173/account` | 0 sau sửa lệnh dev | HTTP 200. Lệnh Vite đầu truyền thừa `127.0.0.1` như root path gây 404; đã khởi động lại đúng bằng `npm run dev`. |
 | In-app browser `/account` | đã xem | AX tree có label email/password và action; screenshot signed-out desktop đã xem. Form profile chỉ hiện sau login nên chưa có screenshot form. |

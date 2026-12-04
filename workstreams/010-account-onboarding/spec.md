@@ -14,7 +14,7 @@ Password trong input được xóa sau register/login thành công và khi bấm
 |---|---|
 | Onboarding chưa hoàn tất | Default EN→JA; hai level `null`; timezone từ trình duyệt hoặc `UTC`; goal 15; nhãn chưa lưu. |
 | Đã lưu | Prefill từ response, version hiện rõ; save có thông báo xác nhận sau ACK. |
-| Saving | Nút save/reload disabled, trạng thái có thể đọc. |
+| Saving | Trường nhập và nút save/reload disabled, trạng thái có thể đọc; draft không bị sửa trong lúc chờ ACK. |
 | Validation | Goal 5–120 số nguyên, timezone IANA được server kiểm; field có label, lỗi giải thích. |
 | 409 stale | Giữ draft, chặn save; nút Reload profile, không tự ghi đè. |
 | Network/uncertain | Không khẳng định đã lưu; chặn save đến khi reload xác nhận version. |
