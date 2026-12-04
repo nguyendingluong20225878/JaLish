@@ -12,6 +12,7 @@ import app.jalish.application.DemoService.Profile;
 import app.jalish.application.DemoService.Review;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.Callable;
@@ -244,6 +245,27 @@ class DemoSlicePostgresTest {
                 .andExpect(jsonPath("$.status").value("live"));
         mvc.perform(get("/health/ready")).andExpect(status().isOk())
                 .andExpect(jsonPath("$.status").value("ready"));
+    }
+
+    @Test void requestIdCorrelatesErrorBodiesAndSecurityRejections() throws Exception {
+        var demo=mvc.perform(get("/api/v1/demo/unit")).andExpect(status().isUnauthorized()).andReturn().getResponse();
+        var content=mvc.perform(get("/api/v1/pairs/"+UUID.randomUUID())).andExpect(status().isNotFound()).andReturn().getResponse();
+        var security=mvc.perform(get("/api/v1/users/me")).andExpect(status().isUnauthorized()).andReturn().getResponse();
+        String csrf=new ObjectMapper().readTree(mvc.perform(get("/api/v1/auth/csrf"))
+                .andExpect(status().isOk()).andReturn().getResponse().getContentAsString()).path("token").asText();
+        var auth=mvc.perform(post("/api/v1/auth/register")
+                .cookie(new jakarta.servlet.http.Cookie("XSRF-TOKEN",csrf)).header("X-XSRF-TOKEN",csrf)
+                .contentType("application/json").content("{\"email\":\"invalid\",\"password\":\"correct-password-fixture\"}"))
+                .andExpect(status().isBadRequest()).andReturn().getResponse();
+        for (var response:List.of(demo,content,auth)) {
+            String header=response.getHeader("X-Request-Id");
+            assertNotNull(header);
+            assertEquals(header,new ObjectMapper().readTree(response.getContentAsString()).path("requestId").asText());
+            UUID.fromString(header);
+        }
+        assertNotNull(security.getHeader("X-Request-Id"));
+        UUID.fromString(security.getHeader("X-Request-Id"));
+        assertNotEquals(demo.getHeader("X-Request-Id"),content.getHeader("X-Request-Id"));
     }
 
     @Test void openApiContainsImplementedDemoRoutes() throws Exception {

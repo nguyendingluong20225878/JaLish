@@ -3,6 +3,8 @@ package app.jalish.infrastructure;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.util.UUID;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.jdbc.core.JdbcTemplate;
@@ -15,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 @Component
 @ConditionalOnProperty(name="jalish.auth.mail-worker",havingValue="true")
 public class VerificationMailWorker {
+    private static final Logger log = LoggerFactory.getLogger(VerificationMailWorker.class);
     private final JdbcTemplate db;
     private final ObjectMapper json;
     private final AuthCryptography crypto;
@@ -39,6 +42,7 @@ public class VerificationMailWorker {
                 Boolean live=db.queryForObject("SELECT EXISTS(SELECT 1 FROM account_tokens WHERE id=? AND consumed_at IS NULL AND expires_at>now())",Boolean.class,tokenId);
                 if (!Boolean.TRUE.equals(live)) {
                     db.update("UPDATE outbox_messages SET payload=jsonb_build_object('tokenId',payload->>'tokenId','userId',payload->>'userId','keyId',payload->>'keyId'),processed_at=now() WHERE id=?",row.id());
+                    log.info("verification_mail_skipped messageId={}", row.id());
                     continue;
                 }
                 String email=db.queryForObject("SELECT normalized_email FROM app_users WHERE id=?",String.class,user);
@@ -49,11 +53,19 @@ public class VerificationMailWorker {
                 message.setText("Open this link to verify your email: "+origin+"/verify#token="+token);
                 mail.send(message);
                 db.update("UPDATE outbox_messages SET payload=jsonb_build_object('tokenId',payload->>'tokenId','userId',payload->>'userId','keyId',payload->>'keyId'),processed_at=now(),attempts=attempts+1 WHERE id=?",row.id());
+                log.info("verification_mail_sent messageId={}", row.id());
             } catch (Exception ex) {
+                int attempt = row.attempts() + 1;
                 db.update("UPDATE outbox_messages SET attempts=attempts+1,available_at=now()+make_interval(secs => ?) WHERE id=?",
-                        Math.min(300,5*(row.attempts()+1)),row.id());
+                        Math.min(300,5*attempt),row.id());
+                logFailure(row.id(), attempt, ex);
             }
         }
+    }
+    static void logFailure(UUID messageId, int attempt, Exception failure) {
+        String cause = failure.getClass().getSimpleName();
+        if (attempt >= 5) log.error("verification_mail_exhausted messageId={} attempt={} cause={}", messageId, attempt, cause);
+        else log.warn("verification_mail_retry messageId={} attempt={} cause={}", messageId, attempt, cause);
     }
     private record Pending(UUID id,String payload,int attempts) {}
 }
