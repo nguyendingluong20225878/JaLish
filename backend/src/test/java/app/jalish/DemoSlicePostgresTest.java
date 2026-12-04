@@ -238,6 +238,28 @@ class DemoSlicePostgresTest {
         mvc.perform(put("/api/v1/users/me").cookie(csrfCookie).header("X-XSRF-TOKEN",csrf).header("Authorization",bearer)
                 .contentType("application/json").content("{\"knownLanguage\":\"en\",\"targetLanguage\":\"ja\",\"englishLevel\":\"A2\",\"japaneseLevel\":\"N5\",\"timezone\":\"Asia/Ho_Chi_Minh\",\"dailyGoalMinutes\":15,\"version\":0}"))
                 .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(1));
+        for (String invalid:List.of("\"englishLevel\":\"unknown\"", "\"japaneseLevel\":\"N6\"",
+                "\"englishLevel\":\"\"", "\"timezone\":\"+02:00\"")) {
+            String profile="{\"knownLanguage\":\"en\",\"targetLanguage\":\"ja\",\"englishLevel\":\"A2\",\"japaneseLevel\":\"N5\",\"timezone\":\"Asia/Ho_Chi_Minh\",\"dailyGoalMinutes\":15,\"version\":1}";
+            profile=profile.replace(invalid.startsWith("\"japaneseLevel") ? "\"japaneseLevel\":\"N5\"" :
+                    invalid.startsWith("\"timezone") ? "\"timezone\":\"Asia/Ho_Chi_Minh\"" : "\"englishLevel\":\"A2\"", invalid);
+            mvc.perform(put("/api/v1/users/me").cookie(csrfCookie).header("X-XSRF-TOKEN",csrf).header("Authorization",bearer)
+                    .contentType("application/json").content(profile)).andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.code").value("INVALID_PROFILE"));
+            assertEquals(1,db.queryForObject("SELECT version FROM user_profiles WHERE user_id=?",Integer.class,owner));
+        }
+        assertThrows(DataIntegrityViolationException.class,()->db.update("UPDATE user_profiles SET english_level='unknown' WHERE user_id=?",owner));
+        assertThrows(DataIntegrityViolationException.class,()->db.update("UPDATE user_profiles SET japanese_level='N6' WHERE user_id=?",owner));
+        mvc.perform(put("/api/v1/users/me").cookie(csrfCookie).header("X-XSRF-TOKEN",csrf).header("Authorization",bearer)
+                .contentType("application/json").content("{\"knownLanguage\":\"en\",\"targetLanguage\":\"ja\",\"englishLevel\":null,\"japaneseLevel\":null,\"timezone\":\"Asia/Ho_Chi_Minh\",\"dailyGoalMinutes\":15,\"version\":1}"))
+                .andExpect(status().isOk()).andExpect(jsonPath("$.version").value(2))
+                .andExpect(jsonPath("$.englishLevel").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.japaneseLevel").value(org.hamcrest.Matchers.nullValue()));
+        assertEquals(2,db.queryForObject("SELECT version FROM user_profiles WHERE user_id=?",Integer.class,owner));
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM user_profiles WHERE user_id=? AND (english_level IS NOT NULL OR japanese_level IS NOT NULL)",Integer.class,owner));
+        mvc.perform(put("/api/v1/users/me").cookie(csrfCookie).header("X-XSRF-TOKEN",csrf).header("Authorization",bearer)
+                .contentType("application/json").content("{\"knownLanguage\":\"en\",\"targetLanguage\":\"ja\",\"englishLevel\":null,\"japaneseLevel\":null,\"timezone\":\"Asia/Ho_Chi_Minh\",\"dailyGoalMinutes\":15,\"version\":1}"))
+                .andExpect(status().isConflict()).andExpect(jsonPath("$.code").value("STALE_PROFILE"));
     }
 
     @Test void healthReportsLiveAndReadyWithPostgres() throws Exception {
@@ -285,6 +307,11 @@ class DemoSlicePostgresTest {
         assertEquals("Temporary database dependency failure", unavailable.path("description").asText());
         assertEquals("#/components/schemas/ApiErrorResponse",
                 unavailable.path("content").path("application/json").path("schema").path("$ref").asText());
+        JsonNode profile = docs.path("components").path("schemas").path("ProfileUpdateRequest").path("properties");
+        assertEquals("A2", profile.path("englishLevel").path("enum").get(0).asText());
+        assertTrue(profile.path("englishLevel").path("type").toString().contains("\"null\""));
+        assertEquals("N5", profile.path("japaneseLevel").path("enum").get(0).asText());
+        assertTrue(profile.path("japaneseLevel").path("type").toString().contains("\"null\""));
     }
 
     @Test void httpUnitOmitsAnswersUntilAttempt() throws Exception {

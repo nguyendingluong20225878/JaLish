@@ -4,6 +4,7 @@ import app.jalish.application.AuthProblem;
 import app.jalish.application.AuthService;
 import app.jalish.application.AuthService.Profile;
 import app.jalish.application.AuthService.ProfileUpdate;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import java.time.Duration;
@@ -80,8 +81,10 @@ public class AuthController {
     }
     @PutMapping("/users/me")
     @SecurityRequirement(name="bearerAuth")
-    public Profile updateMe(@AuthenticationPrincipal Jwt jwt,@RequestBody ProfileUpdate input,HttpServletResponse response) {
-        noStore(response);return auth.updateMe(subject(jwt),input);
+    public Profile updateMe(@AuthenticationPrincipal Jwt jwt,@RequestBody ProfileUpdateRequest input,HttpServletResponse response) {
+        noStore(response);return auth.updateMe(subject(jwt),input==null ? null : new ProfileUpdate(
+                input.knownLanguage(),input.targetLanguage(),input.englishLevel(),input.japaneseLevel(),
+                input.timezone(),input.dailyGoalMinutes(),input.version()));
     }
     private UUID subject(Jwt jwt) { if (jwt==null) throw new AuthProblem(401,"UNAUTHORIZED");return UUID.fromString(jwt.getSubject()); }
     public record Register(String email,String password) { @Override public String toString() { return "Register[redacted]"; } }
@@ -89,4 +92,11 @@ public class AuthController {
     public record Verify(String token) { @Override public String toString() { return "Verify[redacted]"; } }
     public record Login(String email,String password) { @Override public String toString() { return "Login[redacted]"; } }
     public record Access(String accessToken,int expiresIn) { @Override public String toString() { return "Access[redacted]"; } }
+    public record ProfileUpdateRequest(
+            @Schema(allowableValues={"en","ja"}) String knownLanguage,
+            @Schema(allowableValues={"en","ja"}) String targetLanguage,
+            @Schema(allowableValues={"A2","B1","B2","C1"},nullable=true) String englishLevel,
+            @Schema(allowableValues={"N5","N4","N3","N2","N1"},nullable=true) String japaneseLevel,
+            @Schema(description="IANA timezone name, for example Asia/Ho_Chi_Minh") String timezone,
+            int dailyGoalMinutes,long version) {}
 }

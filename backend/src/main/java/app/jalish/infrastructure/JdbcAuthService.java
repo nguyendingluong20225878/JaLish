@@ -7,6 +7,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.ZoneId;
 import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
@@ -168,7 +169,10 @@ public class JdbcAuthService implements AuthService {
         if (input==null || input.version()<0 || input.knownLanguage()==null || input.targetLanguage()==null ||
                 !List.of("en","ja").contains(input.knownLanguage()) || !List.of("en","ja").contains(input.targetLanguage()) ||
                 input.knownLanguage().equals(input.targetLanguage()) ||
-                input.timezone()==null || input.timezone().isBlank() || input.dailyGoalMinutes()<5 || input.dailyGoalMinutes()>120)
+                (input.englishLevel()!=null && !List.of("A2","B1","B2","C1").contains(input.englishLevel())) ||
+                (input.japaneseLevel()!=null && !List.of("N5","N4","N3","N2","N1").contains(input.japaneseLevel())) ||
+                input.timezone()==null || !ZoneId.getAvailableZoneIds().contains(input.timezone()) ||
+                input.dailyGoalMinutes()<5 || input.dailyGoalMinutes()>120)
             throw new AuthProblem(400,"INVALID_PROFILE");
         int changed=db.update("UPDATE user_profiles SET known_language=?,target_language=?,english_level=?,japanese_level=?,timezone=?,daily_goal_minutes=?,onboarding_completed_at=now(),version=version+1 WHERE user_id=? AND version=?",
                 input.knownLanguage(),input.targetLanguage(),input.englishLevel(),input.japaneseLevel(),input.timezone(),input.dailyGoalMinutes(),user,input.version());

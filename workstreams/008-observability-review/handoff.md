@@ -11,8 +11,9 @@ Ngày 04/12/2026. Branch `codex/011-observability-review` trên `codex/010-migra
 
 ## Tiếp theo
 
-1. Kiểm CI trên đúng head của PR observability, nhất là Compose log gate; sửa nếu có lỗi.
-2. Review độc lập về bảo mật, transaction và UI trước khi đánh dấu Done hoặc merge.
-3. Lát cắt Auth riêng: profile level chưa biết là `null` theo quyết định chủ sản phẩm; siết validation level/timezone và cập nhật contract/test phù hợp.
+1. Review độc lập về bảo mật, transaction và UI trước khi đánh dấu Done hoặc merge.
+2. Lát cắt Auth riêng: profile level chưa biết là `null` theo quyết định chủ sản phẩm; siết validation level/timezone và cập nhật contract/test phù hợp.
 
 Không lấy CI xanh của PR #1–#7 làm bằng chứng cho code đang sửa. Không đưa `apps/web/dist/` hay `artifacts/` vào commit.
+
+CI sau khi mở PR: [run 47291453778](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47291453778) cho head `939e7b9` success. Review độc lập và profile contract vẫn mở ở thời điểm PR #8.
