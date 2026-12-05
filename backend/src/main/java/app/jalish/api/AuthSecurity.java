@@ -3,6 +3,7 @@ package app.jalish.api;
 import com.nimbusds.jose.jwk.JWKSet;
 import com.nimbusds.jose.jwk.RSAKey;
 import com.nimbusds.jose.jwk.source.ImmutableJWKSet;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.security.KeyFactory;
@@ -48,17 +49,25 @@ import org.springframework.web.filter.OncePerRequestFilter;
 public class AuthSecurity {
     @Bean PasswordEncoder passwordEncoder() { return PasswordEncoderFactories.createDelegatingPasswordEncoder(); }
 
-    @Bean SecurityFilterChain apiSecurity(HttpSecurity http, JwtDecoder decoder) throws Exception {
+    @Bean SecurityFilterChain apiSecurity(HttpSecurity http, JwtDecoder decoder,ObjectMapper json) throws Exception {
         var csrf=CookieCsrfTokenRepository.withHttpOnlyFalse();
         csrf.setCookiePath("/");
         http.csrf(c -> c.csrfTokenRepository(csrf)
                 .csrfTokenRequestHandler(new CsrfTokenRequestAttributeHandler())
                 .ignoringRequestMatchers("/api/v1/demo/**"));
         http.authorizeHttpRequests(a -> a
-                .requestMatchers("/api/v1/users/**","/api/v1/cms/**").authenticated()
+                .requestMatchers("/api/v1/users/**","/api/v1/cms/**","/api/v1/learning/**").authenticated()
                 .anyRequest().permitAll());
         http.oauth2ResourceServer(o -> o.jwt(j -> j.decoder(decoder))
-                .authenticationEntryPoint((request,response,error) -> response.sendError(HttpStatus.UNAUTHORIZED.value())));
+                .authenticationEntryPoint((request,response,error) -> {
+                    if (request.getRequestURI().startsWith("/api/v1/learning/")) {
+                        response.setStatus(HttpStatus.UNAUTHORIZED.value());
+                        response.setHeader("Cache-Control","no-store");
+                        response.setContentType("application/json");
+                        json.writeValue(response.getWriter(),new ApiErrorResponse(
+                                "UNAUTHORIZED","Authentication required.",RequestCorrelationFilter.id(request)));
+                    } else response.sendError(HttpStatus.UNAUTHORIZED.value());
+                }));
         // Resource server support exempts bearer requests from Spring's default CSRF matcher.
         // Browser writes still require the cookie plus the JavaScript header.
         http.addFilterBefore(new OncePerRequestFilter() {

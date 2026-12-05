@@ -9,8 +9,11 @@ import app.jalish.application.LearningContentService.Create;
 import app.jalish.application.LearningContentService.OptionInput;
 import app.jalish.infrastructure.JdbcLearningContentService;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.JsonNode;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CountDownLatch;
@@ -23,6 +26,7 @@ import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMock
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.test.context.DynamicPropertyRegistry;
 import org.springframework.test.context.DynamicPropertySource;
 import org.springframework.test.web.servlet.MockMvc;
@@ -64,11 +68,12 @@ class LearningContentPostgresTest {
     @Autowired LearningContentService learning;
     @Autowired AuthService auth;
     @Autowired MockMvc mvc;
+    @Autowired PasswordEncoder passwords;
 
     private UUID actor(String... roles) {
         UUID user=UUID.randomUUID();
         db.update("INSERT INTO app_users(id,normalized_email,password_hash,email_confirmed) VALUES (?,?,?,true)",
-            user,"fixture-"+user+"@example.invalid","fixture-not-a-password");
+            user,"fixture-"+user+"@example.invalid",passwords.encode("fixture-password-only"));
         for(String role:roles) db.update("INSERT INTO user_roles(user_id,role) VALUES (?,?)",user,role);
         return user;
     }
@@ -91,8 +96,47 @@ class LearningContentPostgresTest {
             "original",null,"JaLish test fixture",null,"fixture-only"));
     }
 
+    private String token(UUID user) {
+        return auth.login("fixture-"+user+"@example.invalid","fixture-password-only",
+                "fixture-"+user).accessToken();
+    }
+    private JsonNode learnerGet(String bearer,int expectedStatus) throws Exception {
+        var request=get("/api/v1/learning/units/self-introduction");
+        if (bearer!=null) request.header("Authorization","Bearer "+bearer);
+        var result=mvc.perform(request).andExpect(status().is(expectedStatus)).andReturn().getResponse();
+        if (bearer!=null) assertEquals("no-store",result.getHeader("Cache-Control"));
+        return result.getContentAsString().isBlank()?new ObjectMapper().createObjectNode():
+                new ObjectMapper().readTree(result.getContentAsString());
+    }
+    private static void assertSafeSchema(JsonNode schema,JsonNode components,Set<String> visited) {
+        if (schema.has("$ref")) {
+            String ref=schema.path("$ref").asText();
+            if (visited.add(ref)) assertSafeSchema(components.path(ref.substring(ref.lastIndexOf('/')+1)),components,visited);
+            return;
+        }
+        schema.path("properties").fields().forEachRemaining(property -> {
+            assertFalse(Set.of("isCorrect","correctOptionId","rubric","explanationEn","rightsBasis",
+                    "referenceNote","sourceKind","authorName","licenseCode").contains(property.getKey()),
+                    "Pre-submit schema leaked: "+property.getKey());
+            assertSafeSchema(property.getValue(),components,visited);
+        });
+        if (schema.has("items")) assertSafeSchema(schema.path("items"),components,visited);
+        schema.path("allOf").forEach(child->assertSafeSchema(child,components,visited));
+        schema.path("oneOf").forEach(child->assertSafeSchema(child,components,visited));
+    }
+
     @Test void cmsUsesRealPostgresAndNeverPromotesUnreviewedFixture() throws Exception {
         UUID editor=actor("editor","publisher"),publisher=actor("publisher"),stranger=actor("learner");
+        String learnerToken=token(stranger);
+        assertEquals("UNAUTHORIZED",learnerGet(null,401).path("code").asText());
+        assertEquals("UNAUTHORIZED",learnerGet("not-a-jwt",401).path("code").asText());
+        assertEquals("PROFILE_INCOMPLETE",learnerGet(learnerToken,403).path("code").asText());
+        db.update("INSERT INTO user_profiles(user_id) VALUES (?)",stranger);
+        auth.updateMe(stranger,new AuthService.ProfileUpdate("ja","en",null,null,"Asia/Tokyo",15,0));
+        assertEquals("DIRECTION_UNAVAILABLE",learnerGet(learnerToken,403).path("code").asText());
+        auth.updateMe(stranger,new AuthService.ProfileUpdate("en","ja",null,null,"Asia/Tokyo",15,1));
+        assertEquals("UNIT_UNAVAILABLE",learnerGet(learnerToken,404).path("code").asText());
+        assertEquals("FORBIDDEN",learnerGet(token(editor),403).path("code").asText());
         var pair=draftPair(editor);
         var invalid=unit(pair.revisionId());
         assertEquals("FORBIDDEN",assertThrows(AuthProblem.class,()->learning.create(stranger,invalid)).code());
@@ -106,6 +150,7 @@ class LearningContentPostgresTest {
             ()->learning.create(editor,new Create(missingRights,invalid.objectiveEn(),invalid.promptEn(),
                 invalid.explanationEn(),invalid.pairRevisionId(),invalid.options()))).code());
         var draft=learning.create(editor,invalid);
+        assertEquals("UNIT_UNAVAILABLE",learnerGet(learnerToken,404).path("code").asText());
         assertEquals(6,learning.review(editor,draft.unitRevisionId()).provenance().size());
         assertEquals("FORBIDDEN",assertThrows(AuthProblem.class,
             ()->learning.review(stranger,draft.unitRevisionId())).code());
@@ -175,12 +220,48 @@ class LearningContentPostgresTest {
             assertTrue(outcomes.contains("STALE_PUBLICATION"));
         }
         var visible=learning.published();
+        assertNotEquals(visible.activityId(),visible.activityRevisionId());
+        assertEquals(visible.activityId(),db.queryForObject(
+                "SELECT activity_id FROM learning_activity_revisions WHERE id=?",UUID.class,visible.activityRevisionId()));
         assertEquals(pair.revisionId(),visible.pairRevisionId());
         assertEquals(2,visible.options().size());
         String json=new ObjectMapper().writeValueAsString(visible);
         assertFalse(json.contains("correct"));
         assertFalse(json.contains("explanationEn"));
         assertFalse(json.contains("rightsBasis"));
+        assertEquals("UNIT_UNAVAILABLE",assertThrows(AuthProblem.class,
+                ()->new app.jalish.infrastructure.JdbcLearningUnitService(auth,learning,false)
+                    .get(stranger)).code());
+        long profileVersion=auth.me(stranger).version();
+        int refreshCount=db.queryForObject("SELECT count(*) FROM refresh_sessions",Integer.class);
+        JsonNode learner=learnerGet(learnerToken,200);
+        assertEquals(visible.unitId().toString(),learner.path("unitId").asText());
+        assertEquals(visible.unitRevisionId().toString(),learner.path("unitRevisionId").asText());
+        assertEquals(visible.activityId().toString(),learner.path("activity").path("activityId").asText());
+        assertEquals(visible.activityRevisionId().toString(),learner.path("activity").path("activityRevisionId").asText());
+        assertEquals(pair.revisionId().toString(),learner.path("activity").path("pairRevisionId").asText());
+        assertEquals(2,learner.path("activity").path("options").size());
+        assertEquals("not_started",learner.path("progress").path("state").asText());
+        assertEquals(0,learner.path("progress").path("version").asInt());
+        assertFalse(learner.path("progress").path("persisted").asBoolean());
+        assertFalse(learner.toString().matches("(?s).*(isCorrect|correctOptionId|explanationEn|rightsBasis|referenceNote|authorName|licenseCode|rubric).*"));
+        assertEquals(5,learner.path("activity").path("attribution").size());
+        assertEquals(profileVersion,auth.me(stranger).version());
+        assertEquals(refreshCount,db.queryForObject("SELECT count(*) FROM refresh_sessions",Integer.class));
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM demo_attempts",Integer.class));
+        assertEquals(0,db.queryForObject("SELECT count(*) FROM demo_review_events",Integer.class));
+        db.update("UPDATE learning_units SET archived_at=now() WHERE id=?",visible.unitId());
+        assertEquals("UNIT_UNAVAILABLE",learnerGet(learnerToken,404).path("code").asText());
+        db.update("UPDATE learning_units SET archived_at=NULL WHERE id=?",visible.unitId());
+        db.update("UPDATE learning_pairs SET archived_at=now() WHERE id=?",pair.pairId());
+        assertEquals("UNIT_UNAVAILABLE",learnerGet(learnerToken,404).path("code").asText());
+        db.update("UPDATE learning_pairs SET archived_at=NULL WHERE id=?",pair.pairId());
+        db.update("UPDATE app_users SET email_confirmed=false WHERE id=?",stranger);
+        assertEquals("UNAUTHORIZED",learnerGet(learnerToken,401).path("code").asText());
+        db.update("UPDATE app_users SET email_confirmed=true WHERE id=?",stranger);
+        db.execute("ALTER TABLE learning_units RENAME TO learning_units_temporarily_unavailable");
+        try { assertEquals("DEPENDENCY_UNAVAILABLE",learnerGet(learnerToken,503).path("code").asText()); }
+        finally { db.execute("ALTER TABLE learning_units_temporarily_unavailable RENAME TO learning_units"); }
         assertThrows(DataIntegrityViolationException.class,()->db.update(
             "UPDATE learning_unit_revisions SET title_en='changed' WHERE id=?",draft.unitRevisionId()));
         assertThrows(DataIntegrityViolationException.class,()->db.update(
@@ -191,7 +272,11 @@ class LearningContentPostgresTest {
             .andExpect(status().isOk()).andReturn().getResponse().getContentAsString());
         assertTrue(openapi.path("paths").has("/api/v1/cms/units"));
         assertTrue(openapi.path("paths").has("/api/v1/cms/units/revisions/{id}/approve"));
-        assertFalse(openapi.path("paths").has("/api/v1/learning/units/self-introduction"));
+        JsonNode getSchema=openapi.path("paths").path("/api/v1/learning/units/self-introduction")
+                .path("get").path("responses").path("200").path("content")
+                .path("application/json").path("schema");
+        assertTrue(getSchema.has("$ref"));
+        assertSafeSchema(getSchema,openapi.path("components").path("schemas"),new HashSet<>());
         assertTrue(openapi.path("paths").path("/api/v1/cms/units").path("post")
             .path("requestBody").path("content").path("application/json").path("schema").has("$ref"));
     }

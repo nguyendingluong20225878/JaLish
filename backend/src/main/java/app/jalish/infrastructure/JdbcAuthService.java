@@ -157,6 +157,21 @@ public class JdbcAuthService implements AuthService {
         if (!Boolean.TRUE.equals(db.queryForObject("SELECT EXISTS(SELECT 1 FROM user_roles WHERE user_id=? AND role=?)",Boolean.class,user,role)))
             throw new AuthProblem(403,"FORBIDDEN");
     }
+    public void requireLearningProfile(UUID user,String knownLanguage,String targetLanguage) {
+        requireRole(user,"learner");
+        var rows=db.query("""
+            SELECT known_language,target_language,onboarding_completed_at IS NOT NULL,
+                   timezone IS NOT NULL,daily_goal_minutes IS NOT NULL
+            FROM user_profiles WHERE user_id=?
+            """,(rs,n)->new Object[]{rs.getString(1),rs.getString(2),rs.getBoolean(3),
+                    rs.getBoolean(4),rs.getBoolean(5)},user);
+        if (rows.isEmpty() || !Boolean.TRUE.equals(rows.getFirst()[2])
+                || !Boolean.TRUE.equals(rows.getFirst()[3]) || !Boolean.TRUE.equals(rows.getFirst()[4]))
+            throw new AuthProblem(403,"PROFILE_INCOMPLETE");
+        Object[] profile=rows.getFirst();
+        if (!knownLanguage.equals(profile[0]) || !targetLanguage.equals(profile[1]))
+            throw new AuthProblem(403,"DIRECTION_UNAVAILABLE");
+    }
     public Profile me(UUID user) {
         requireActive(user);
         return db.queryForObject("SELECT u.id,u.normalized_email,p.known_language,p.target_language,p.english_level,p.japanese_level,p.timezone,p.daily_goal_minutes,p.version FROM app_users u JOIN user_profiles p ON p.user_id=u.id WHERE u.id=?",
