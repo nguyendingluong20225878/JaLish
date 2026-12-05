@@ -3,10 +3,12 @@ import { authApi, AuthApiError } from './features/auth/api';
 import { contentApi } from './features/content/api';
 import type { Profile } from './features/auth/types';
 import { ProfileEditor } from './features/auth/ProfileEditor';
+import { SelfIntroductionPractice } from './features/learning/SelfIntroductionPractice';
+import { clearPendingAttempt } from './features/learning/pendingAttempt';
 import type { CreatePair, Pair, RevisionReview } from './features/content/types';
 import './workspace.css';
 
-type Screen = 'account' | 'verify' | 'vocabulary' | 'cms';
+type Screen = 'account' | 'verify' | 'learn' | 'vocabulary' | 'cms';
 const fields: { key: keyof CreatePair; label: string; long?: boolean }[] = [
   { key: 'englishLemma', label: 'English lemma' }, { key: 'japaneseLemma', label: 'Japanese lemma' },
   { key: 'partOfSpeech', label: 'Part of speech' }, { key: 'englishDefinition', label: 'English sense definition', long: true },
@@ -79,7 +81,7 @@ export function Workspace() {
   }
   return <div className="workspace-shell">
     <header className="workspace-header"><a className="workspace-brand" href="/">JaLish</a>
-      <nav aria-label="Workspace"><a href="/account">Account</a><a href="/vocabulary">Vocabulary</a><a href="/cms">CMS</a><a href="/">Sample lesson</a></nav>
+      <nav aria-label="Workspace"><a href="/account">Account</a><a href="/learn">Learn</a><a href="/vocabulary">Vocabulary</a><a href="/cms">CMS</a><a href="/">Sample lesson</a></nav>
     </header>
     <main className="workspace-main">
       {screen === 'verify' && <section className="workspace-panel"><h1>Verify email</h1><p role="status">{busy ? 'Verifying…' : notice}</p><a href="/account">Go to sign in</a></section>}
@@ -95,10 +97,13 @@ export function Workspace() {
           </div>
         </div>}
         {profile && <div className="workspace-session"><p>Signed in as {profile.email}</p>
-          <button disabled={busy} onClick={() => run(async () => { try { await authApi.logout(); } finally { setProfile(null); setPassword(''); } }, 'Signed out.')}>Sign out</button></div>}
+          <button disabled={busy} onClick={() => run(async () => { try { await authApi.logout(); } finally { clearPendingAttempt(); setProfile(null); setPassword(''); } }, 'Signed out.')}>Sign out</button></div>}
         <p role="status" aria-live="polite">{busy ? 'Sending…' : notice}</p>
+        {profile && profile.knownLanguage === 'en' && profile.targetLanguage === 'ja' && <p className="workspace-next">
+          <a href="/learn">Start the Self-introduction practice</a> · English → 日本語</p>}
         {profile && <ProfileEditor profile={profile} onProfileChange={setProfile} />}
       </section>}
+      {screen === 'learn' && <SelfIntroductionPractice />}
       {screen === 'vocabulary' && <section className="workspace-panel">
         <h1>Published vocabulary</h1><p>Search English or Japanese senses in context.</p>
         <form onSubmit={event => { event.preventDefault(); void run(async () => { setPairs(await contentApi.search(query)); }, 'Search complete.'); }}>

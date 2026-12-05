@@ -1,0 +1,26 @@
+/* E3 learner practice. Uses theme-paper.css tokens only; no new colour values. */
+.learn{max-width:720px}
+.learn-direction{font-size:14px;font-weight:700;color:var(--accent);margin:0 0 8px}
+.learn-heading{outline:none;overflow-wrap:anywhere}
+.learn-heading:focus-visible{outline:3px solid var(--focus);outline-offset:4px}
+.learn-objective,.learn-prompt{font-size:18px;line-height:1.6;max-width:65ch;overflow-wrap:anywhere}
+.learn-progress{border-left:3px solid var(--line);padding:8px 14px;background:var(--surface);color:var(--muted)}
+.learn-options{border:0;padding:0;margin:20px 0;min-width:0}
+.learn-options legend{font-weight:700;margin-bottom:12px}
+.learn-option{display:flex;gap:14px;align-items:center;min-height:48px;border:1px solid var(--line);border-radius:9px;padding:12px 14px;margin:8px 0;background:var(--surface);cursor:pointer}
+.learn-option:has(input:checked){border-color:var(--accent);background:var(--accent-soft)}
+.learn-option:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.learn-option input{width:20px;height:20px;flex:none;accent-color:var(--accent)}
+.learn-option span,.learn-ja{font-size:22px;line-height:1.5;overflow-wrap:anywhere}
+.learn-options:disabled .learn-option{cursor:not-allowed;color:var(--muted)}
+.learn-notice{background:var(--warning-soft);border-left:3px solid var(--warning);padding:12px 14px}
+.learn-verdict{font-size:18px;font-weight:700;padding:12px 14px;border-left:3px solid}
+.learn-verdict.is-correct{background:var(--success-soft);border-color:var(--success);color:var(--success)}
+.learn-verdict.is-incorrect{background:var(--danger-soft);border-color:var(--danger);color:var(--danger)}
+.learn-review{list-style:none;padding:0;display:grid;gap:8px}
+.learn-review li{border:1px solid var(--line);border-radius:9px;padding:10px 14px;background:var(--surface);display:flex;flex-wrap:wrap;gap:8px;align-items:baseline}
+.learn-small{font-size:14px;color:var(--muted)}
+.learn-credits{font-size:14px;color:var(--muted)}
+.learn a{color:var(--accent);font-weight:700}
+.workspace-panel form .learn-option{display:flex;gap:14px;font-weight:400;font-size:inherit}
+.workspace-panel form .learn-option input{width:20px;height:20px;padding:0;border:0;background:none}

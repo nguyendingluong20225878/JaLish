@@ -197,3 +197,29 @@ Kết quả rà:
 - **Lưu giữ:** V9 chưa có đường xóa (FK không cascade + trigger bất biến). Đã viết [ADR 0007 Proposed](../../docs/adr/0007-learning-history-retention.md); chưa chọn thời hạn, chưa xóa dữ liệu.
 
 Giới hạn: vẫn chưa có CI cho head mới; chưa có Compose smoke/migration restart local (stack demo của người dùng đang chạy); không có Auth/browser E2E hay UI. Revision 2 dựng bằng SQL, chưa qua API CMS vì API đó chưa có.
+
+
+## PR draft UI học `/learn` — bằng chứng working tree 06/12/2026
+
+Đầu lượt: `codex/017-e3-attempt-progress` ở `80182969a10e38da3b7c52ef8f2e354c40438979`, trùng `origin`; một worktree; chỉ `apps/web/dist/` và `artifacts/` untracked. GitHub API công khai: **0 PR và 0 check run** cho SHA này. **Gate mở:** nhánh POST chưa có PR draft hay CI, nên PR UI này không kết luận tích hợp đã đạt. Branch UI `codex/018-e3-learning-ui` tạo từ đúng SHA đó. Diff không đụng `backend/`.
+
+**Hai loại bằng chứng, không gộp:**
+- (1) *Fixture*: test component vitest/jsdom với response giả, và kiểm Chrome headless qua CDP trên trang dev `learn-fixture.html` (response giả, banner "UI fixture"). Không phải Auth end-to-end.
+- (2) *API/PostgreSQL thật*: test contract backend có sẵn của GET/POST.
+
+| Lệnh/kiểm | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `npm test` tại `apps/web` (lần đầu sau khi thêm test) | 1 | 25/27: hai assertion `radio.disabled` sai vì input trong `<fieldset disabled>` không tự có thuộc tính `disabled`. Đã thêm `disabled` cho từng radio. |
+| `npm test` / `npx vitest run` (nhiều lần ngay sau đó) | 1 | Mọi suite, kể cả suite không đụng tới, báo "Vitest failed to find the current suite/runner" lúc load. Không có tiến trình vitest nào sót lại; package không đổi từ 19/11. Đã chuyển `node_modules/.vitest-cache` sang scratchpad nhưng lần chạy ngay sau vẫn lỗi; các lần sau tự hết. **Chưa xác định nguyên nhân**; nghi do môi trường, không do code. |
+| `npm test` (ba lần liên tiếp, gồm lần sau thay đổi cuối) | 0 | 5 files, **27/27**: 14 test mới cho `SelfIntroductionPractice` (404 không có nội dung; 401/403/503; chưa ACK thì chưa hiện đáp án/explanation/"saved"; mất ACK → khóa và retry cùng ID/payload ba lần; reload khôi phục đúng user và bỏ bản ghi user khác; 409 stale/reused và 410 → GET lại, không gửi lại, ID mới, baseVersion mới; offline trước submit không gửi; bỏ lượt xóa bản ghi; storage không có token/email) và Workspace sign-out xóa bản ghi retry. Dùng fixture. |
+| `npx tsc --noEmit -p tsconfig.json` | 0 | Typecheck gồm trang fixture. |
+| `npx vite build --outDir <scratchpad>/web-dist-ui --emptyOutDir` | 0 | Build production ra thư mục tạm, không ghi đè `apps/web/dist/`. Trong output không có trang fixture hay chuỗi "UI fixture". |
+| `node <scratchpad>/learn-ui-check.mjs` (Chrome 64-bit headless, CDP, Vite dev `127.0.0.1:5199`) lần 1–2 | 1 | Lỗi ở script: lần 1, bản ghi `hang` còn lại khiến reload hiện đúng "Not confirmed yet" (hành vi đúng) nên script không tìm thấy nút; lần 2, reload chạy đua với bước chờ. Đã sửa script để xóa sessionStorage trước khi điều hướng, và thêm kiểm reload. |
+| Cùng script, lần 3 | 0 | Ảnh `activity-320` cho thấy **lỗi CSS thật**: trong `<form>`, rule `.workspace-panel form label/input` làm radio chiếm cả dòng, căn giữa và chữ đậm. Đã sửa bằng selector cụ thể hơn trong `learning.css`. |
+| Cùng script sau sửa CSS và copy (lần cuối) | 0 | 34 ảnh ở `artifacts/e3-learning-ui/` (untracked, không đưa vào PR): unit/activity/result/review ở 320/768/1280 và 1280@200% (640 CSS px, DPR 2); submitting/unconfirmed/409/410 ở 320 và 1280@200%; 404/401/403/503 ở 320 và 1280; reload-restored. **Không có tràn ngang** (`scrollWidth ≤ innerWidth` ở mọi ảnh). Trước submit/ACK không có đáp án/explanation/"saved"; submitting/unconfirmed khóa radio; `status`/`alert` đúng. Reload khi đang submitting: cùng `attemptId` và payload, radio đã chọn và bị khóa, storage không có token/email/`@`. |
+| Bàn phím trong Chrome thật (CDP `Input.dispatchKeyEvent`) | 0 | Focus nằm ở H1 khi load. Tab tới "Start practice", Enter → focus H1 activity. Tab tới radio, ArrowDown đổi lựa chọn, Space giữ. Tab tới Submit, Enter → focus H1 "Not quite". Outline focus `solid 3px` trên control và option. |
+| `mvn -B -q '-Dtest=LearningAttemptPostgresTest,LearningContentPostgresTest,FoundationMigrationTest,ArchitectureTest' test` | 0 | Contract backend trên PostgreSQL nhúng 17.11: Attempt 10/10, Content 1/1, Migration 3/3, Architecture 4/4. Backend không đổi so với nhánh POST. |
+
+Đã xem ảnh activity-320 (trước và sau sửa), unconfirmed-320, result-768, review-1280@200% và unavailable-320. Lần đầu chụp unavailable, font web chưa tải xong nên dùng font dự phòng; đó là thời điểm tải font, không phải lỗi layout.
+
+**Giới hạn:** chưa có Auth/browser E2E thật (đăng nhập, refresh cookie, CSRF, POST tới Spring/PostgreSQL), vì nhánh POST chưa có CI, catalog mặc định khóa publish và stack Compose của người dùng không được restart hoặc áp migration. Zoom 200% chỉ là mô phỏng bằng viewport/DPR, chưa phải zoom chữ của trình duyệt. Chưa thử screen reader thật hay 3–5 người học. Đóng tab sẽ mất bản ghi retry (sessionStorage). Không có ảnh chụp với API thật.

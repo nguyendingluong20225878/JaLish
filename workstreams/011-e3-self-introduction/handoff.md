@@ -74,3 +74,24 @@ Head trước lượt: `4333cb1`, chưa có PR, nên chưa có CI. Lượt này 
 - Browser E2E với Auth thật, ảnh 320/768/1280, a11y.
 
 Không đưa FSRS, học liệu thật hay mở publish vào PR UI. Tất cả PR giữ draft; không merge, deploy hay mời học thử.
+
+
+## UI học `/learn` — 06/12/2026
+
+Branch `codex/018-e3-learning-ui` từ nhánh POST `8018296`. Nhánh POST **vẫn chưa có PR draft hoặc CI**; đây là gate mở, nên PR UI không kết luận tích hợp đạt. Đã thêm:
+- `SelfIntroductionPractice` cho route `/learn`, link từ Account khi profile `en → ja`, nav "Learn";
+- bản ghi retry trong sessionStorage gắn user, bị xóa khi sign-out/ACK/bỏ lượt/409/410;
+- `learning.css` chỉ dùng token có sẵn;
+- trang dev-only `learn-fixture.html`;
+- 14 test component mới, và state inventory trong `spec.md`.
+
+Đã sửa lỗi CSS radio bị đẩy lên một dòng ở 320 px và copy "You chose …。." thừa dấu chấm. Kết quả: web 27/27, tsc, build ra thư mục tạm, kiểm Chrome 34 ảnh và bàn phím, contract backend 18/18 (xem `evals.md`).
+
+**Còn mở:**
+1. Mở PR draft cho nhánh POST và nhánh UI, rồi ghi CI đúng SHA.
+2. Auth/browser E2E thật trên môi trường thử riêng (không dùng volume Compose đang chạy), cần nội dung được Publisher duyệt hoặc fixture chỉ trong DB thử.
+3. Kiểm screen reader thật, zoom chữ 200% thật, 3–5 người học.
+4. Chủ dự án chốt ADR 0007 và cách xử lý trường lạ `userId`; chưa được duyệt.
+5. Reviewer Publisher và kỹ thuật độc lập vẫn là gate trước merge hoặc học thử.
+
+Không merge, deploy, mở publish hay mời học thử.
