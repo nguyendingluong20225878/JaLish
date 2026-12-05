@@ -1,0 +1,12 @@
+# Plan — E3
+
+1. **PR #11 draft hiện tại:** prototype không kết nối API, state inventory và contract; ghi quyết định 1A/2A/3A của chủ dự án trong ADR 0006 và checklist reviewer. Không publish nội dung hoặc code API/schema/activity E3.
+2. **PR draft code kế tiếp:** chủ dự án, Content owner kiêm lập trình viên, mở rộng Content CMS cho **một** unit Self-introduction và **một** activity `single_choice`: draft/review/publish revision, provenance từng thành phần, guard Publisher khác tác giả. Migration additive, OpenAPI, client DTO và PostgreSQL thật cho publish/draft isolation đi cùng PR. Fixture chỉ trong test, không seed prototype/demo vào learner; chưa làm attempt/progress.
+3. **Trước merge hoặc mời learner học thử:** Content owner ghi tác giả, nguồn tham khảo/quyền của từng thành phần tự biên soạn; nguồn ngoài được duyệt từng asset. Publisher khác tác giả xác nhận đúng nghĩa EN/JA. Reviewer kỹ thuật độc lập kiểm Auth/ownership, idempotency, `baseVersion`, race và rollback từ test PostgreSQL. Ghi người, ngày, SHA và bằng chứng vào [checklist](review-checklist.md); cho đến đó giữ các PR draft.
+4. **PR sau đó:** API learner GET và POST attempt/progress gắn Auth principal theo 2A/3A; migration attempt/progress, OpenAPI/client DTO, PostgreSQL tests ownership, idempotency, `baseVersion`, race, 410 và transaction rollback trong cùng PR. Chỉ nối Account → unit/activity web, retry ID bền qua reload và browser E2E sau khi contract/API đã có.
+
+Migration chỉ thêm bảng/constraint, không xóa dữ liệu; rollback code giữ schema mở rộng, không đảo migration đã có attempt. `demo_*` giữ riêng. PR #10 Auth/UI review vẫn là phụ thuộc cho E2E. Sau khi hoàn thiện N5 theo gate nội dung, tiếp tục N4 → N3 → N2 từng level; kế thừa nền tảng nhưng viết/duyệt học liệu riêng.
+
+## PR code đầu tiên, phạm vi nhỏ
+
+Content CMS cho một unit và một MCQ revision, chưa có learner attempt. Acceptance quan sát được trong môi trường thử: Editor chỉ tạo draft; Publisher khác tác giả chỉ có thể duyệt khi metadata quyền đủ; draft/thiếu quyền/không có người duyệt không lọt learner catalog; pair revision phải published; published revision bất biến. Evals: PostgreSQL thật cho constraint/publish guard/draft isolation, migration restart, OpenAPI ↔ client DTO và secret scan. Kiểm đúng nghĩa EN/JA và quyền là review Content độc lập **trước merge**, không được suy ra từ test. Không đánh dấu học liệu thật published chỉ vì test fixture đi qua luồng publish.

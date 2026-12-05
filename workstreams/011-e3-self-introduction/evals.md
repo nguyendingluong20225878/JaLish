@@ -1,0 +1,85 @@
+# Evals — E3 Self-introduction
+
+## Kế hoạch trước code
+
+- Prototype: bấm qua unit/activity/submit/result/review; states loading/empty/offline/stale/unconfirmed; không fetch backend hoặc lộ đáp án trước submit. Screenshot 320/768/1280 và 200% text/zoom khi công cụ cho phép; Tab/Enter/Space, focus, label/status.
+- API tương lai: PG thật kiểm migration/constraint, Auth owner A/B, profile direction, draft/retired, unit ↔ pair revision, GET không đáp án, attempt ID replay/mismatch, baseVersion race và rollback giữa attempt/progress; OpenAPI ↔ client DTO. Test outcome/exit/SHA ghi khi có code, không nhận CI cũ.
+- Content: provenance, license, người duyệt khác người tạo và quyền xuất bản trước khi dùng trong học chính thức.
+
+## Bổ sung kế hoạch 05/12/2026 trước sửa prototype
+
+- Kiểm rõ `activity → submitting → ACK` và `activity → submitting → no ACK → retry cùng attempt ID → submitting → ACK`; trước ACK không hiện đáp án/kết quả.
+- Vào lượt mới từ State lab/result phải xóa attempt ID, đáp án cũ và lựa chọn cũ; trạng thái giả lập không tuyên bố đã đọc Auth, Content hoặc server.
+- Rà lại ba câu hỏi trong ADR 0006 khớp spec và nêu hệ quả API/dữ liệu của mỗi lựa chọn. Tại thời điểm kế hoạch này ADR còn Proposed; quyết định 1A/2A/3A được ghi ở mục ngày 05/12/2026 bên dưới.
+
+## Kết quả local 04/12/2026
+
+| Lệnh/kiểm | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `npm test` tại `apps/web` | 0 | 4 test files, 13/13 tests; không phải test backend E3. |
+| `npm run build` tại `apps/web` | 0 | TypeScript + Vite production build đạt; `e3-prototype.html` không được đưa vào `dist`. |
+| `git diff --check` | 0 | Không có whitespace error. |
+| `node evals/check-repo-secrets.mjs` | 0 | Credential gate đạt trên file Git tracked; không thay thế review bảo mật. |
+| `node --test evals/check-repo-secrets.test.mjs` | 0 | 5/5 tests đạt. |
+| Browser thật trên Vite dev `/e3-prototype.html` | đã xem | Đi Account → unit → activity → submit chưa xác nhận → retry ID → result → review; state loading/empty/offline/stale qua state lab. AX có heading, fieldset/legend, radio, alert/status. Chọn radio bằng Space, Tab tới Submit focus outline ~2.4px, Enter nộp. Trước submit DOM không có nhãn Answer/result; ví dụ Unit đã đổi tên khác câu hỏi. |
+| Browser viewport 320/768/1280 CSS px | đã xem | Activity `scrollWidth` 305/753/1265 < viewport; ảnh `artifacts/e3-prototype/activity-{320,768,1280}.jpg`, `unconfirmed-320.jpg`, `result-768.jpg`. Ảnh trong `artifacts/` untracked, không đưa vào PR. |
+| Zoom/text scale 200%, screen reader thực, usability 3–5 người | chưa kiểm | Browser automation không điều khiển zoom đáng tin; AX snapshot không thay thế screen reader. Cần người review thực hiện. |
+
+Đây là prototype offline với ACK mô phỏng; không chứng minh API, Auth, PostgreSQL, quyền hay học liệu được duyệt. Không đánh dấu test của demo là bằng chứng learner/Auth thật. [PR #11 draft](https://github.com/nguyendingluong20225878/JaLish/pull/11) xếp trên PR #10. CI của head mới phải được kiểm sau commit tài liệu này; không lấy CI của base PR thay thế.
+
+## Rà lại working tree 05/12/2026
+
+Ban đầu branch `codex/014-e3-self-introduction-plan` ở `b0bac66`; `git status --short` chỉ có `?? apps/web/dist/` và `?? artifacts/`, một worktree, không có diff tracked. Giữ hai thư mục untracked ngoài commit. Phát hiện prototype bỏ qua `submitting`, State lab có thể tái dùng lựa chọn/attempt ID cũ, và copy giả lập dễ bị hiểu là Auth/content thật; spec liệt kê ba câu hỏi ADR không khớp ADR. Đã sửa prototype, state inventory và bảng quyết định trước khi kết luận eval.
+
+| Lệnh/kiểm trên working tree mới | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `npm test` tại `apps/web` | 0 | 4 files, 13/13 tests; không xác nhận E3 backend. |
+| `npm run build` tại `apps/web` | 0 | TypeScript + Vite build đạt. `Test-Path apps/web/dist/e3-prototype.html` trả `False`: prototype dev-only không nằm trong HTML production. |
+| `git diff --check` | 0 | Không có whitespace error. |
+| `npm run dev -- --host 127.0.0.1` | 1 sau dừng | npm chuyển tham số sai cho Vite; dừng tiến trình rồi chạy `npm run dev` đúng, Vite sẵn sàng tại 5173. |
+| Browser thật `/e3-prototype.html` | đã xem | Account preview → unit → activity. Chọn đáp án, vào offline rồi reconnect vẫn giữ radio đã chọn. Enter trên Submit vào `submitting`, DOM chưa có `Answer:`; State lab disabled, attempt ID tạo một lần. No ACK → unconfirmed → retry giữ nguyên ID, vẫn không có đáp án; ACK mới hiển thị kết quả. Mở lượt mới từ State lab: radio trống, Submit disabled, ID mới khác ID cũ. AX có heading, radio, `status`/`alert`; Space/Enter hoạt động. Không có request Auth/Content/demo. |
+| Browser viewport 320/768/1280 CSS px | đã xem | `scrollWidth` không vượt `innerWidth`: 305/320, 768/768, 1280/1280. Ảnh mới ở `artifacts/e3-prototype/{activity-320,activity-1280,submitting-320,result-768,error-320}-2026-12-05.jpg`; ảnh local untracked, không đưa vào PR. |
+| `docker info --format '{{.ServerVersion}}'` | 1 | Docker Desktop Linux Engine pipe không có. Không chạy Auth/PostgreSQL E2E local; CI của commit trước không chứng minh working tree mới. |
+
+Chưa kiểm zoom/text scale 200%, screen reader thật, 3–5 người học và review độc lập. Attempt ID prototype chỉ ở bộ nhớ; browser reload/close có thể mất ID, nên không dùng nó làm bằng chứng retry bền qua phiên. Header đã bỏ link sang Account thật để tránh lối thoát vô ý trong submitting/unconfirmed. Chưa có học liệu được duyệt; không coi câu ví dụ prototype là published.
+
+CI của code commit `23c400e7b0657fcabd104a1a344cc7f066dba3c1`: [run 47474591433](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47474591433) `completed/success` 4/4 (`frontend`, `backend`, `compose-smoke`, `credential-gate`), đọc GitHub Checks API ngày 05/12/2026. Run này kiểm commit có prototype/ADR đã sửa; commit tài liệu ghi bằng chứng đến sau phải kiểm riêng trên head mới. Compose smoke trên CI không chứng minh Auth/learning E3 thật vì PR này không có API/schema E3.
+
+## Kế hoạch rà quyết định 1A/2A/3A — 05/12/2026
+
+- Kiểm ADR 0006, spec, plan, tasks, checklist và README nhất quán: quyết định **đã chốt bởi chủ dự án**, nhưng quyền học liệu/người duyệt và Auth/kiến trúc review **chưa có bằng chứng**.
+- Thay đổi chỉ là tài liệu: `git diff --check`, kiểm link tài liệu nội bộ và credential gate; không dùng web build/backend test cũ để kết luận tài liệu mới.
+- Gate trước code: Content owner ghi hồ sơ học liệu tự soạn/asset ngoài, tính đúng EN/JA và Publisher khác tác giả; Auth/kiến trúc reviewer chấp thuận contract/test plan. Gate sau code: PostgreSQL thật cho ownership, idempotency, `baseVersion`, race, 410 và rollback. [Checklist](review-checklist.md) chưa được ký.
+
+## Kết quả rà tài liệu 05/12/2026
+
+Trước khi sửa, HEAD `26f9b30c23c352d42eb2ef303594667c1efb9bbb` trên branch `codex/014-e3-self-introduction-plan`, một worktree và không có tracked diff. `git status --short` chỉ có `?? apps/web/dist/` và `?? artifacts/`; giữ nguyên, không đưa vào commit. PR #11 vẫn là draft.
+
+| Lệnh/kiểm trên working tree tài liệu | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `git diff --check` | 0 | Không có whitespace error trong tracked diff. |
+| `git diff --cached --check` sau khi stage 9 file tài liệu cụ thể | 0 | Staged diff không có whitespace error; `apps/web/dist/` và `artifacts/` không được stage. |
+| Kiểm 35 liên kết Markdown tương đối trong 9 file README/ADR/workstream 011 đã sửa bằng PowerShell `Test-Path -LiteralPath` | 0 | 35/35 đường dẫn tồn tại; không kiểm anchor hay URL ngoài. |
+| `node evals/check-repo-secrets.mjs` sau khi stage | 0 | Credential gate đạt trên file Git tracked, gồm checklist mới; không thay thế security review. |
+| Đối chiếu ADR 0006, spec, plan, tasks, README, checklist | đã rà | 1A/2A/3A đã chốt bởi chủ dự án; reviewer Content/Auth và bằng chứng quyền chưa có. Không có migration/API/schema/activity E3 trong thay đổi này. |
+
+CI của SHA mới phải kiểm sau khi push; không lấy run `47474855634` của HEAD trước làm bằng chứng cho diff này. Không chạy web/backend test cho thay đổi chỉ có Markdown: kết quả 13/13 web test và CI trước đó không phải eval của tài liệu mới, cũng không xác nhận PostgreSQL E3.
+
+## Gate điều chỉnh — 05/12/2026, trước PR Content CMS
+
+Chủ dự án xác nhận làm Content owner và triển khai kỹ thuật cho N5 đầu; ADR 0006 cho code API/schema trong PR draft với fixture chỉ ở test và PostgreSQL thật. Đây **không** là review Publisher hay Auth/kiến trúc độc lập. Trước merge hoặc mời learner học thử, hai review trong [checklist](review-checklist.md) phải có người, ngày, SHA và bằng chứng; thiếu thì giữ draft, không publish học liệu thật.
+
+- PR Content CMS: kiểm migration additive/restart, Editor tạo draft, author không tự approve, Publisher độc lập, metadata quyền từng thành phần, pair revision published, revision bất biến, draft không hiện learner. Dùng PostgreSQL thật, OpenAPI ↔ client DTO, secret scan. Fixture tạo và dọn trong test; không seed demo hay catalog thật.
+- Ba repo trong [reference audit](../../docs/research/reference-repos-audit.md) chỉ gợi ý luồng/cấu trúc; không nhập học liệu/asset. Nội dung JA←EN tự biên soạn phải ghi tác giả, nguồn tham khảo và quyền từng thành phần, rồi chờ Publisher khác tác giả duyệt trước học thử.
+- Lộ trình: hoàn thiện N5 và gate nội dung, sau đó N4 → N3 → N2. Mỗi level có biên soạn/review riêng dù dùng chung code.
+- Baseline PR #11 trước lượt này: `24d20b80cd6b43d853eed2a49df604bfc21b5ea0`, [CI 47476503508](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47476503508) 4/4; không dùng CI này thay cho PR triển khai mới.
+
+### Kiểm tài liệu gate mới trên working tree
+
+| Lệnh/kiểm | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `git status --short`, `git branch --show-current`, `git worktree list`, `git log -5 --oneline` | 0 | Trước sửa: branch PR #11 ở `24d20b8`, một worktree; chỉ `apps/web/dist/`, `artifacts/` untracked. Giữ nguyên. |
+| `git diff --check` | 0 | Không có whitespace error trong diff tài liệu. |
+| PowerShell `Test-Path -LiteralPath` cho liên kết tương đối trong 10 file thay đổi | 0 | 41/41 đường dẫn tồn tại; chưa kiểm anchors/URL ngoài. |
+
+Các dòng lịch sử ở trên phản ánh gate cũ tại thời điểm ghi. Gate mới có hiệu lực theo ADR 0006; chưa có reviewer độc lập hoặc nội dung published.

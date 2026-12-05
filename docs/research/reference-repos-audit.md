@@ -10,7 +10,7 @@ Ngày rà soát: 18/11/2026. Phạm vi bằng chứng: README và cây thư mụ
 | [AppHocTiengNhat](https://github.com/nguyenkyanh2003/AppHocTIengNhat) | Vòng học bài theo tình huống → luyện → ôn thẻ đến hạn → xem tiến độ; từ/kanji/ngữ pháp gắn bài; bài tập có giải thích; quy trình import có dry-run, upsert, kiểm xung đột; cache đọc offline. | Viết lại nội dung EN↔JA theo đúng sense, không dùng nghĩa/giải thích tiếng Việt. SRS hai chiều có idempotency và chống tranh chấp. Phân biệt cache đọc với đồng bộ kết quả học. | CSV giáo trình, video/script MEXT, đề JLPT, bảng xếp hạng/nhóm học và offline ghi lượt ôn cho đến khi có bằng chứng quyền dùng, contract và nhu cầu. |
 | [Oboe](https://github.com/OboeProjectTeam/OboeProject) | Tra cứu từ/kanji, flashcard, CMS, quản lý người dùng và ý tưởng AI tạo quiz có người kiểm duyệt. README cho thấy frontend/backend tách rõ. | API, schema và AI phải bám cặp nghĩa hai ngôn ngữ và nội dung đã duyệt; AI không được sửa catalog hay quyết định mastery. | Forum/chat, premium/payment, hạ tầng WAF/autoscaling/WebSocket và dịch tự động không kiểm chứng. |
 
-**Quyết định:** dùng ba repo để học **pattern và tiêu chí sản phẩm**, không sao chép stack hoặc nhập học liệu của họ. Stack JaLish vẫn chờ chủ sản phẩm chốt. Các tính năng được chọn phù hợp với `product-learning-spec.md` P0–P3; không thêm module chỉ vì repo tham khảo có sẵn.
+**Quyết định:** dùng ba repo để học **pattern và tiêu chí sản phẩm**, không sao chép stack hoặc nhập học liệu của họ. Stack JaLish đã chốt trong [ADR 0001](../adr/0001-stack-and-platform.md). Các tính năng được chọn phù hợp với `product-learning-spec.md` P0–P3; không thêm module chỉ vì repo tham khảo có sẵn.
 
 ## 2. Kiểm tra nguồn dữ liệu và quyền sử dụng
 
