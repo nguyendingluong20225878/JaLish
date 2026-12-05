@@ -76,6 +76,15 @@ class FoundationMigrationTest {
             assertEquals(1,flyway(url).migrate().migrationsExecuted);
             assertEquals(1,count(url,"SELECT count(*) FROM learning_activity_revisions WHERE id='"+activityRevision+"' AND activity_id='"+activityRevision+"'"));
             assertEquals(1,count(url,"SELECT count(*) FROM learning_activities WHERE id='"+activityRevision+"' AND unit_id='"+unit+"'"));
+            String laterUnitRevision="00000000-0000-4000-8000-000000000812";
+            String oldShapeActivity="00000000-0000-4000-8000-000000000813";
+            try (var connection=DriverManager.getConnection(url,"postgres","postgres");
+                 var statement=connection.createStatement()) {
+                statement.executeUpdate("INSERT INTO learning_unit_revisions(id,unit_id,revision_no,title_en,objective_en,created_by) VALUES ('"+laterUnitRevision+"','"+unit+"',2,'Self-introduction revised','Introduce yourself','"+actor+"')");
+                statement.executeUpdate("INSERT INTO learning_activity_revisions(id,unit_revision_id,pair_revision_id,activity_type,prompt_en,explanation_en,created_by) VALUES ('"+oldShapeActivity+"','"+laterUnitRevision+"','"+pairRevision+"','single_choice','Choose one','Fixture explanation','"+actor+"')");
+            }
+            assertEquals(1,count(url,"SELECT count(*) FROM learning_activity_revisions WHERE id='"+oldShapeActivity+"' AND activity_id='"+oldShapeActivity+"'"));
+            assertEquals(1,count(url,"SELECT count(*) FROM learning_activities WHERE id='"+oldShapeActivity+"' AND unit_id='"+unit+"'"));
             assertEquals(0,flyway(url).migrate().migrationsExecuted);
         }
     }

@@ -17,7 +17,15 @@ ALTER TABLE learning_activity_revisions ADD CONSTRAINT fk_learning_activity_revi
   FOREIGN KEY (activity_id) REFERENCES learning_activities(id);
 
 CREATE FUNCTION guard_learning_activity_identity() RETURNS trigger LANGUAGE plpgsql AS $$
+DECLARE owner_unit uuid;
 BEGIN
+  -- A PR #12 process may still create drafts during a rolling deploy or rollback.
+  -- Give its old INSERT shape a stable identity without changing the revision ID.
+  IF TG_OP='INSERT' AND NEW.activity_id IS NULL THEN
+    SELECT unit_id INTO owner_unit FROM learning_unit_revisions WHERE id=NEW.unit_revision_id;
+    INSERT INTO learning_activities(id,unit_id) VALUES (NEW.id,owner_unit);
+    NEW.activity_id := NEW.id;
+  END IF;
   IF NOT EXISTS (
     SELECT 1 FROM learning_activities a JOIN learning_unit_revisions r ON r.unit_id=a.unit_id
     WHERE a.id=NEW.activity_id AND r.id=NEW.unit_revision_id
