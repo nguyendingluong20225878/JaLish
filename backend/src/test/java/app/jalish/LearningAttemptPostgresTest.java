@@ -303,6 +303,9 @@ class LearningAttemptPostgresTest {
         expect(submit(bearer,payload(second,f.correctOptionId(),0)),409,"STALE_PROGRESS");
         expect(submit(bearer,payload(second,f.correctOptionId(),7)),409,"STALE_PROGRESS");
         assertEquals(1,attempts(learner));assertEquals(1,version(learner));
+        // Recovery after 409: the client re-reads the unit for the committed version. The learner answers
+        // again; the client never resends the old answer under a new attemptId on its own.
+        assertEquals(1,unitGet(bearer).path("progress").path("version").asLong());
 
         JsonNode next=expect(submit(bearer,payload(second,f.correctOptionId(),1)),200,null);
         assertTrue(next.path("correct").asBoolean());
@@ -456,6 +459,116 @@ class LearningAttemptPostgresTest {
         try { expect(submit(token(fresh),payload(v4(),f.correctOptionId(),0)),410,"CONTENT_RETIRED"); }
         finally { db.update("UPDATE learning_units SET archived_at=NULL WHERE id=?",f.unitId()); }
         assertEquals(0,attempts(fresh));assertEquals(0,progressRows(fresh));
+    }
+
+    record RevisionTwo(UUID unitRevisionId,UUID activityRevisionId,UUID correctOptionId,UUID wrongOptionId) {}
+
+    /**
+     * Test-only revision 2 of the same unit and logical activity. The CMS cannot create a second revision
+     * yet, so the rows move draft → in_review → approved → published through the same V7/V8 DB guards.
+     */
+    private RevisionTwo publishRevisionTwo(Fixture f) {
+        UUID editor=actor("editor"),publisher=actor("publisher");
+        UUID unitRevision=v4(),activityRevision=v4(),correct=v4(),wrong=v4();
+        db.update("""
+            INSERT INTO learning_unit_revisions(id,unit_id,revision_no,title_en,objective_en,created_by)
+            VALUES (?,?,2,'Self-introduction','Introduce yourself in Japanese (revision 2)',?)""",
+            unitRevision,f.unitId(),editor);
+        db.update("""
+            INSERT INTO learning_activity_revisions(id,unit_revision_id,activity_id,pair_revision_id,activity_type,
+              prompt_en,explanation_en,created_by)
+            VALUES (?,?,?,?,'single_choice','Choose the polite Japanese sentence for: I am a student.',
+              'は marks the topic; です makes the statement polite.',?)""",
+            activityRevision,unitRevision,f.activityId(),f.pairRevisionId(),editor);
+        db.update("""
+            INSERT INTO learning_activity_options(id,activity_revision_id,display_order,option_text,is_correct)
+            VALUES (?,?,0,'私は学生です。',true),(?,?,1,'私は医者です。',false)""",
+            correct,activityRevision,wrong,activityRevision);
+        for (String key:List.of("title","objective","prompt","explanation","option:"+correct,"option:"+wrong))
+            db.update("""
+                INSERT INTO learning_component_provenance(id,unit_revision_id,component_key,author_name,source_kind,
+                  reference_note,rights_basis,license_code,attribution)
+                VALUES (?,?,?,'JaLish fixture author','original','self-authored fixture; no external source',
+                  'author-owned test fixture','fixture-only','JaLish test fixture')""",v4(),unitRevision,key);
+        db.update("UPDATE learning_unit_revisions SET status='in_review',version=version+1 WHERE id=?",unitRevision);
+        db.update("UPDATE learning_activity_revisions SET status='in_review',version=version+1 WHERE id=?",activityRevision);
+        db.update("UPDATE learning_activity_revisions SET status='approved',reviewed_by=?,version=version+1 WHERE id=?",
+            publisher,activityRevision);
+        db.update("""
+            UPDATE learning_unit_revisions SET status='approved',reviewed_by=?,rights_confirmed=true,version=version+1
+            WHERE id=?""",publisher,unitRevision);
+        db.update("UPDATE learning_activity_revisions SET status='published',published_at=now(),version=version+1 WHERE id=?",
+            activityRevision);
+        db.update("UPDATE learning_unit_revisions SET status='published',published_at=now(),version=version+1 WHERE id=?",
+            unitRevision);
+        db.update("UPDATE learning_units SET current_revision_id=? WHERE id=?",unitRevision,f.unitId());
+        return new RevisionTwo(unitRevision,activityRevision,correct,wrong);
+    }
+
+    @Test void supersededRevisionRejectsNewAttemptsButReplaysCommittedOnes() throws Exception {
+        Fixture f=fixture();
+        UUID learner=learner();
+        String bearer=token(learner);
+        UUID committedId=v4();
+        JsonNode committed=expect(submit(bearer,payload(committedId,f.wrongOptionId(),0)),200,null);
+        RevisionTwo next=publishRevisionTwo(f);
+        try {
+            // Superseded: revision 1 is still published and immutable, but no longer current → 410, no write.
+            expect(submit(bearer,payload(v4(),f.correctOptionId(),1)),410,"CONTENT_RETIRED");
+            assertEquals(1,attempts(learner));assertEquals(1,version(learner));
+            // The committed attempt keeps its revision-1 snapshot and replays unchanged.
+            assertEquals(committed,expect(submit(bearer,payload(committedId,f.wrongOptionId(),0)),200,null));
+            // Mismatched IDs (revision-1 unit with revision-2 activity) are not a retirement: 404.
+            var mixed=payload(v4(),next.correctOptionId(),1);mixed.put("activityRevisionId",next.activityRevisionId());
+            expect(submit(bearer,mixed),404,"ACTIVITY_UNAVAILABLE");
+
+            JsonNode reloaded=unitGet(bearer);
+            assertEquals(next.unitRevisionId().toString(),reloaded.path("unitRevisionId").asText());
+            assertEquals(f.activityId().toString(),reloaded.path("activity").path("activityId").asText());
+            assertEquals(next.activityRevisionId().toString(),reloaded.path("activity").path("activityRevisionId").asText());
+            assertEquals(1,reloaded.path("progress").path("version").asLong());
+
+            var current=payload(v4(),f.correctOptionId(),1);
+            current.put("unitRevisionId",next.unitRevisionId());current.put("activityRevisionId",next.activityRevisionId());
+            expect(submit(bearer,current),400,"INVALID_OPTION");
+            current.put("selectedOptionId",next.correctOptionId());
+            JsonNode graded=expect(submit(bearer,current),200,null);
+            assertTrue(graded.path("correct").asBoolean());
+            assertEquals(next.unitRevisionId().toString(),graded.path("unitRevisionId").asText());
+            assertEquals(2,graded.path("progress").path("version").asLong());
+            assertEquals(List.of(f.unitRevisionId(),next.unitRevisionId()),db.queryForList(
+                "SELECT unit_revision_id FROM learning_attempts WHERE user_id=? ORDER BY result_version",UUID.class,learner));
+        } finally {
+            db.update("UPDATE learning_units SET current_revision_id=? WHERE id=?",f.unitRevisionId(),f.unitId());
+        }
+    }
+
+    @Test void commitFailureReturns503AndLeavesNoAttempt() throws Exception {
+        Fixture f=fixture();
+        UUID learner=learner();
+        String bearer=token(learner);
+        // A deferred constraint trigger runs only at COMMIT, after every statement in the service succeeded.
+        db.execute("CREATE FUNCTION fail_attempt_at_commit() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN "
+            +"IF NEW.user_id='"+learner+"' THEN RAISE EXCEPTION 'injected commit failure'; END IF; RETURN NULL; END $$");
+        db.execute("CREATE CONSTRAINT TRIGGER fail_attempt_commit AFTER INSERT ON learning_attempts "
+            +"DEFERRABLE INITIALLY DEFERRED FOR EACH ROW EXECUTE FUNCTION fail_attempt_at_commit()");
+        UUID attemptId=v4();
+        try {
+            var service=new JdbcLearningAttemptService(db,auth,transactions,true);
+            var failure=assertThrows(app.jalish.application.LearningDependencyUnavailable.class,()->service.submit(
+                learner,f.activityId(),new LearningAttemptService.Submit(attemptId,f.unitRevisionId(),
+                    f.activityRevisionId(),f.pairRevisionId(),f.correctOptionId(),0L)));
+            assertInstanceOf(org.springframework.transaction.TransactionException.class,failure.getCause(),
+                "The failure must come from COMMIT, not from a statement");
+            expect(submit(bearer,payload(attemptId,f.correctOptionId(),0)),503,"DEPENDENCY_UNAVAILABLE");
+        } finally {
+            db.execute("DROP TRIGGER fail_attempt_commit ON learning_attempts");
+            db.execute("DROP FUNCTION fail_attempt_at_commit()");
+        }
+        assertEquals(0,attempts(learner));assertEquals(0,answers(learner));assertEquals(0,progressRows(learner));
+        JsonNode retried=expect(submit(bearer,payload(attemptId,f.correctOptionId(),0)),200,null);
+        assertEquals(1,retried.path("progress").path("version").asLong());
+        assertEquals(1,attempts(learner));assertEquals(1,version(learner));
     }
 
     @Test void failureBetweenWritesRollsBackAttemptAnswerAndProgress() throws Exception {

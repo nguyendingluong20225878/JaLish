@@ -46,7 +46,12 @@ export type LearningAttemptResult = {
   progress: { state: 'in_progress'; version: number };
 };
 
-/** Error codes of the attempt endpoint; the body shape is `{ code, message, requestId }`. */
+/**
+ * Error codes of the attempt endpoint; the body shape is `{ code, message, requestId }`.
+ * Recovery: 503 or no response → retry with the SAME attemptId and payload. 409 STALE_PROGRESS,
+ * 409 IDEMPOTENCY_KEY_REUSED and 410 CONTENT_RETIRED → reload the unit with GET, then let the learner
+ * answer again under a new attemptId; never resend the old answer automatically.
+ */
 export type LearningAttemptErrorCode =
   | 'INVALID_JSON' | 'INVALID_ATTEMPT' | 'INVALID_OPTION' | 'UNAUTHORIZED' | 'FORBIDDEN'
   | 'PROFILE_INCOMPLETE' | 'DIRECTION_UNAVAILABLE' | 'UNIT_UNAVAILABLE' | 'ACTIVITY_UNAVAILABLE'

@@ -16,4 +16,9 @@
 - [ ] Xác nhận attempt mới trên revision thu hồi trả 410 và không ghi; `baseVersion` kiểm dưới lock, mỗi commit tăng progress.version đúng một lần; practice không đồng nghĩa hoàn thành/mastery.
 - [ ] Trên PostgreSQL thật: hai attempt cạnh tranh cùng version, retry mất ACK, rollback giữa attempt/answer/progress, ownership A/B và 410; ghi lệnh, exit, kết quả, SHA. PR Content CMS trước đó kiểm quyền Editor/Publisher, publish guard, draft isolation và rollback của riêng nó.
 
+## Dữ liệu cá nhân — trước khi learner thật ghi attempt
+
+- [ ] [ADR 0007](../../docs/adr/0007-learning-history-retention.md) chuyển từ Proposed sang Accepted, có người chịu trách nhiệm, thị trường/luật áp dụng, thời hạn giữ và cách xóa hoặc ẩn danh learning history. Đường export/xóa có test PostgreSQL.
+- [ ] Chủ dự án chốt trường lạ (`userId`) ở POST attempt: bỏ qua hay `400`; xem mục "Trường lạ" trong `spec.md`.
+
 Quyết định và code của chủ dự án không thay thế hai review độc lập. Được code với fixture test/PostgreSQL trong PR draft; T002/T003 còn mở cho tới khi có bằng chứng tương ứng.

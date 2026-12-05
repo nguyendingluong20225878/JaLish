@@ -47,3 +47,24 @@ Branch `codex/017-e3-attempt-progress` xếp trên PR #13 head `8a83279`. Thêm 
 Kết quả local: `mvn -q test` exit 0, 35/35; mutation bỏ khóa làm hai test race fail như mong đợi; `npm test` 13/13, `tsc` và build ra thư mục tạm exit 0; secret gate, compose-env check và diff check exit 0. Không chạy Compose smoke/migration restart local vì stack demo của người dùng đang chạy trên volume riêng. Máy không có `gh` nên PR draft cần được mở trên GitHub; CI chỉ chạy khi có PR.
 
 Cần reviewer kỹ thuật độc lập quyết định/xác nhận: (1) cách hiểu "thu hồi" = không còn current published, unit/pair archive hoặc pair revision hết published → 410, còn draft/ID lệch → 404; (2) trường `userId` lạ trong body bị bỏ qua thay vì 400; (3) 409 không kèm version hiện tại, client đọc lại GET; (4) attempt giữ vô thời hạn, chưa có chính sách xóa. Bước kế tiếp sau review: PR web nối Account → unit → activity với `attemptId` bền qua reload và browser E2E. Không merge, deploy, mở publish thật hay mời học thử; Publisher và reviewer kỹ thuật độc lập vẫn là gate.
+
+
+## Rà contract POST — 06/12/2026 (lượt 2)
+
+Head trước lượt: `4333cb1`, chưa có PR, nên chưa có CI. Lượt này thêm test PostgreSQL cho superseded revision 2 và lỗi lúc COMMIT, kiểm GET sau 409, ghi bảng superseded/archived/ID không khớp, đường phục hồi client, lựa chọn trường `userId` và [ADR 0007 Proposed](../../docs/adr/0007-learning-history-retention.md) về lưu giữ/xóa learning history. Không có lỗi code nào được xác nhận nên không sửa code chính. Full backend 37/37, web 13/13 và tsc đạt (xem `evals.md`).
+
+**Chủ dự án cần chốt:**
+1. Trường lạ trong POST: bỏ qua (A) hay `400` (B, đề xuất).
+2. ADR 0007: thị trường/luật áp dụng, thời hạn giữ, ẩn danh hay xóa cứng.
+
+**Reviewer kỹ thuật độc lập cần xác nhận:** bảng thu hồi 410/404; thứ tự replay trước flag/410/version; khóa progress và unique `result_version`; lỗi COMMIT thành 503 rồi retry cùng ID; ownership A/B. Bằng chứng nằm trong `LearningAttemptPostgresTest`.
+
+**Phạm vi PR UI kế tiếp (sau khi PR này có CI và review):** nối Account → unit → activity MCQ → submitting → result trên web thật.
+- Lưu `attemptId` cùng đáp án đã nộp bền qua reload, đến khi nhận ACK hoặc bị bỏ.
+- Chỉ báo "đã lưu" sau 200.
+- `503`/mất mạng: retry cùng ID.
+- `409`/`410`: GET lại rồi cho trả lời lại với ID mới.
+- Hiện `in_progress` mà không gọi là hoàn thành.
+- Browser E2E với Auth thật, ảnh 320/768/1280, a11y.
+
+Không đưa FSRS, học liệu thật hay mở publish vào PR UI. Tất cả PR giữ draft; không merge, deploy hay mời học thử.

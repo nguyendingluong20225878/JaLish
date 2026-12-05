@@ -162,3 +162,26 @@ Môi trường: Windows 11, Java 23.0.1 biên dịch `release 21`, Maven 3.9.9 n
 Phạm vi được kiểm trong `LearningAttemptPostgresTest` (PostgreSQL thật, JWT thật qua MockMvc, CSRF cookie/header): 401 thiếu/sai token/email chưa xác minh, 403 thiếu CSRF/role/profile/direction; 400 attemptId không phải v4, baseVersion âm, thiếu trường, JSON hỏng, path không phải UUID, option lạ; 404 activity/revision/pair không khớp; publish flag tắt 404; các case lỗi không ghi attempt/progress. Mất ACK: retry trả JSON y hệt, 1 attempt, version 1; khác option hoặc baseVersion cùng ID 409; stale 0/7 409 không ghi; replay sau khi progress lên 2 vẫn trả version 1. Ownership: B gửi `userId` của A vẫn ghi cho B; B dùng attemptId của A nhận 409 stale/kết quả của chính B, không nhận replay của A; GET mỗi người thấy version riêng. Race: khóa hàng progress bằng kết nối ngoài, chờ `pg_stat_activity` thấy 2 request chờ Lock rồi nhả: một 200, một 409; race version 0 không khóa ngoài: một 200, một 409; retry cùng ID song song: hai 200 cùng body, 1 commit. Thu hồi: archive unit/pair → 410, không ghi, learner mới không có cả hàng progress; replay attempt cũ vẫn 200, khác payload 409. Rollback: trigger lỗi khi UPDATE progress → 503, 0 attempt/answer/progress, GET `persisted:false`; retry cùng ID sau đó commit version 1. DB: UPDATE/DELETE attempt/answer bị chặn, chèn attempt trùng `result_version` bị unique chặn; `demo_*` không đổi. OpenAPI có 200/400/401/403/404/409/410/503, request đúng sáu trường không có `userId`. Log bắt trong test không chứa option ID, email hay access token.
 
 **Giới hạn:** chưa có CI cho SHA mới (CI chỉ chạy trên `pull_request`, cần mở PR draft). Chưa test case revision bị thay bằng revision published mới (cần dựng revision 2 qua CMS; code xử lý 410 theo `current_revision_id`), chưa test commit lỗi sau khi service trả về (chỉ suy từ code: lỗi commit thành 503). Không có Auth/browser E2E hoặc UI học kết nối API; Compose smoke local không chạy như trên. Fixture published chỉ trong DB test tạm, không phải học liệu được Publisher duyệt. Reviewer Publisher và kỹ thuật độc lập (T002/T003) vẫn mở.
+
+
+## Rà điểm contract còn mở của PR POST — 06/12/2026 (lượt 2)
+
+Đầu lượt: branch `codex/017-e3-attempt-progress` ở `4333cb1dc03378c7e8f5b6813e1225d35ec41456`, trùng `origin`; một worktree; chỉ `apps/web/dist/` và `artifacts/` untracked (giữ nguyên). GitHub REST API công khai trả **0 PR** cho branch này nên vẫn chưa có CI. Môi trường không có `gh` hay công cụ GitHub nào được phép dùng, nên PR draft phải được mở thủ công (xem handoff).
+
+| Lệnh/kiểm trên working tree (cha `4333cb1`) | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `mvn -B -q '-Dtest=LearningAttemptPostgresTest' test` | 0 | 10/10, thêm `supersededRevisionRejectsNewAttemptsButReplaysCommittedOnes` và `commitFailureReturns503AndLeavesNoAttempt`; test mất ACK thêm kiểm GET sau 409 trả version đã commit. |
+| Mutation: thu hẹp `catch` về chỉ `DataAccessException` | 1 (mong đợi) | Test lỗi commit fail: lỗi lúc COMMIT không còn thành 503. |
+| Mutation: bỏ điều kiện `!snapshot.current()` | 1 (mong đợi) | Test superseded fail: attempt mới trên revision 1 không còn 410. Đã khôi phục; `git diff --quiet -- backend/src/main` exit 0. |
+| `mvn -B -q test` sau diff code/test cuối | 0 | **37/37** trong 7 suite (surefire): Attempt 10, Content 1, Migration 3, Demo 17, Architecture 4, Health 1, mail log 1. |
+| `npm test` tại `apps/web` | 0 | 13/13. Diff web chỉ là comment trong DTO. |
+| `npx tsc --noEmit -p tsconfig.json` tại `apps/web` | 0 | DTO typecheck. |
+
+Kết quả rà:
+- **Superseded/archived/ID không khớp:** đã tách thành bảng trong `spec.md`. Revision 2 được dựng bằng SQL trong DB test, đi qua guard V7/V8; với revision 1, 410 không ghi và replay trả nguyên snapshot cũ. Revision 1 trộn activity revision 2 cho ra 404. Option cũ trên revision 2 cho ra 400. GET trả revision 2 cùng `activityId` logical và giữ progress v1; attempt trên revision 2 cho ra v2. Test khôi phục `current_revision_id` sau khi chạy.
+- **Lỗi đúng lúc COMMIT:** constraint trigger `DEFERRABLE INITIALLY DEFERRED` chỉ raise khi COMMIT. Service ném `LearningDependencyUnavailable` với cause là `TransactionException` (chứng minh lỗi đến từ COMMIT), HTTP 503, 0 attempt/answer/progress; retry cùng ID commit v1. Không phát hiện lỗi code nào cần sửa.
+- **`userId` lạ:** giữ hành vi bỏ qua, ghi lựa chọn A/B và đề xuất B; chờ chủ dự án, không đổi API.
+- **Phục hồi 409:** xác nhận GET là đường lấy version mới; ghi quy tắc client trong spec và DTO.
+- **Lưu giữ:** V9 chưa có đường xóa (FK không cascade + trigger bất biến). Đã viết [ADR 0007 Proposed](../../docs/adr/0007-learning-history-retention.md); chưa chọn thời hạn, chưa xóa dữ liệu.
+
+Giới hạn: vẫn chưa có CI cho head mới; chưa có Compose smoke/migration restart local (stack demo của người dùng đang chạy); không có Auth/browser E2E hay UI. Revision 2 dựng bằng SQL, chưa qua API CMS vì API đó chưa có.
