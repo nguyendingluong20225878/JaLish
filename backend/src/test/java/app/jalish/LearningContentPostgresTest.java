@@ -1,11 +1,13 @@
 package app.jalish;
 
 import app.jalish.application.AuthProblem;
+import app.jalish.application.AuthService;
 import app.jalish.application.ContentService;
 import app.jalish.application.LearningContentService;
 import app.jalish.application.LearningContentService.AuthoredText;
 import app.jalish.application.LearningContentService.Create;
 import app.jalish.application.LearningContentService.OptionInput;
+import app.jalish.infrastructure.JdbcLearningContentService;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import io.zonky.test.db.postgres.embedded.EmbeddedPostgres;
 import java.util.List;
@@ -60,6 +62,7 @@ class LearningContentPostgresTest {
     @Autowired JdbcTemplate db;
     @Autowired ContentService pairs;
     @Autowired LearningContentService learning;
+    @Autowired AuthService auth;
     @Autowired MockMvc mvc;
 
     private UUID actor(String... roles) {
@@ -93,6 +96,11 @@ class LearningContentPostgresTest {
         var pair=draftPair(editor);
         var invalid=unit(pair.revisionId());
         assertEquals("FORBIDDEN",assertThrows(AuthProblem.class,()->learning.create(stranger,invalid)).code());
+        var external=new AuthoredText("Self-introduction","fixture","external","unreviewed source",
+            "unknown","fixture-only","fixture");
+        assertEquals("ORIGINAL_CONTENT_ONLY",assertThrows(AuthProblem.class,
+            ()->learning.create(editor,new Create(external,invalid.objectiveEn(),invalid.promptEn(),
+                invalid.explanationEn(),invalid.pairRevisionId(),invalid.options()))).code());
         var missingRights=new AuthoredText("Self-introduction","fixture","original","self-authored", "", "fixture-only","fixture");
         assertEquals("INVALID_LEARNING_CONTENT",assertThrows(AuthProblem.class,
             ()->learning.create(editor,new Create(missingRights,invalid.objectiveEn(),invalid.promptEn(),
@@ -104,6 +112,10 @@ class LearningContentPostgresTest {
         assertEquals("UNIT_EXISTS",assertThrows(AuthProblem.class,()->learning.create(editor,invalid)).code());
         assertEquals("UNIT_UNAVAILABLE",assertThrows(AuthProblem.class,learning::published).code());
         assertNull(db.queryForObject("SELECT current_revision_id FROM learning_units WHERE id=?",UUID.class,draft.unitId()));
+        assertThrows(DataIntegrityViolationException.class,()->db.update(
+            "UPDATE learning_units SET current_revision_id=? WHERE id=?",draft.unitRevisionId(),draft.unitId()));
+        mvc.perform(get("/api/v1/cms/units/revisions/"+draft.unitRevisionId()))
+            .andExpect(status().isUnauthorized());
 
         var submitted=learning.submit(editor,draft.unitRevisionId(),draft.version());
         assertEquals("SELF_APPROVAL_FORBIDDEN",assertThrows(AuthProblem.class,
@@ -133,6 +145,9 @@ class LearningContentPostgresTest {
         var approved=learning.approve(publisher,draft.unitRevisionId(),submitted.version(),true);
         assertEquals("approved",approved.status());
         assertEquals(2,approved.version());
+        assertEquals("PUBLICATION_NOT_CONFIGURED",assertThrows(AuthProblem.class,
+            ()->new JdbcLearningContentService(db,auth,false)
+                .publish(publisher,draft.unitRevisionId(),approved.version())).code());
         assertEquals("UNIT_UNAVAILABLE",assertThrows(AuthProblem.class,learning::published).code());
         assertThrows(DataIntegrityViolationException.class,()->db.update(
             "UPDATE learning_activity_options SET option_text='changed' WHERE activity_revision_id=?",

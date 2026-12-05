@@ -110,3 +110,5 @@ Reviewer Content/Publisher và reviewer kỹ thuật độc lập vẫn chưa x�
 | PowerShell `Test-Path -LiteralPath` cho liên kết tương đối trong 6 tài liệu PR code | 0 | 38/38 đường dẫn tồn tại; không kiểm anchors/URL ngoài. |
 
 Không chạy `npm run build` local vì sẽ ghi đè `apps/web/dist/` chưa theo dõi; CI frontend của SHA mới phải xác nhận build. `npm test` 13/13 ở lần trước không chạy lại sau khi chỉ bỏ helper learner GET chưa dùng; TypeScript check đã chạy sau thay đổi đó. Full backend 26/26 là trước guard cuối; CI của SHA mới cần chạy lại toàn bộ.
+
+Sau khi mở [PR #12 draft](https://github.com/nguyendingluong20225878/JaLish/pull/12), bổ sung các negative case: nguồn `external` bị chặn, draft không thể đặt làm current revision, CMS review không Auth trả 401, publish flag mặc định false bị chặn. Chạy lại `mvn -B '-Dtest=LearningContentPostgresTest,FoundationMigrationTest' test` với PostgreSQL nhúng 17.11: **exit 0, 3/3 tests**, không có failure/error. Hai review độc lập vẫn mở; test fixture published chỉ tồn tại trong DB tạm của test.
