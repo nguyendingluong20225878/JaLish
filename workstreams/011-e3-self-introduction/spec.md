@@ -16,11 +16,12 @@ Tham chiếu [product spec §3–8](../../docs/spec/product-learning-spec.md), [
 
 | State | Giao diện/hành động |
 |---|---|
-| loading | Báo đang lấy unit; không gọi là empty. |
-| empty | Không có unit published; đường về Account. |
+| loading | Minh họa đang lấy unit; không phát request trong prototype, không gọi là empty. |
+| empty | Giả lập không có unit đã duyệt; đường về Account preview, không kết luận catalog thật rỗng. |
 | offline | Không có dữ liệu mới; giữ input, cho thử tải lại; không báo đã lưu. |
+| error | Minh họa lỗi dịch vụ khi tải unit, có đường retry; không suy diễn request đã thành công. |
 | activity | Một MCQ, không có `correctOptionId`/explanation trong payload/DOM trước submit. |
-| submitting/unconfirmed | Khóa lựa chọn; giữ `attemptId` và payload để retry cùng ID; không hiện kết quả khi chưa ACK. |
+| submitting/unconfirmed | Khóa lựa chọn và State lab; giữ `attemptId` cùng đáp án đã nộp để retry cùng ID; không hiện kết quả khi chưa ACK. Prototype cho reviewer bấm mô phỏng ACK/mất ACK từ màn đang gửi, không phát request. |
 | stale/retired | Revision cũ/thu hồi: giải thích, tải lại unit; không đổi câu hỏi âm thầm. |
 | result/review | Sau ACK mới hiện đúng/sai, đáp án và giải thích; review đọc lại revision đã chấm. |
 
@@ -34,4 +35,4 @@ Tham chiếu [product spec §3–8](../../docs/spec/product-learning-spec.md), [
 
 ## Quyết định chưa chốt
 
-Xem ADR 0006: (1) ai duyệt/publish unit/activity và provenance của cả distractor/explanation; (2) cách gắn pair revision mới vào unit đã published; (3) `baseVersion` cho one-question practice và chính sách retry sau 410. Contract trên là phương án để review, không phải quyết định đã áp dụng.
+Xem ADR 0006: (1) quy trình duyệt/publish unit/activity và provenance của cả distractor/explanation; (2) practice attempt có tăng progress version ngay hay chỉ lưu attempt; (3) revision bị thu hồi giữa GET và POST sẽ trả 410 hay vẫn cho nộp snapshot cũ. Quy tắc tạo unit revision mới khi đổi pair revision thuộc phương án (1). Contract trên là phương án để review, không phải quyết định đã áp dụng.

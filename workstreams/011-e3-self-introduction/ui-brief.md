@@ -2,7 +2,7 @@
 
 Người học đã lưu profile English → Japanese cần nhận ra unit Self-introduction, đọc một ví dụ trong ngữ cảnh, làm một câu MCQ và hiểu kết quả/review. Prototype bấm được ở `/e3-prototype.html` khi chạy Vite dev; dữ liệu tự soạn chưa duyệt, không gọi backend hay lưu tiến độ. Không dùng nhãn pilot.
 
-Phân cấp: Account → unit objective → activity → ACK/result → review. Mỗi màn một hành động chính. State lab chỉ để review loading, empty, offline, stale; trong unconfirmed khóa nó để không đánh mất attempt ID. Màn review là đọc lại câu, chưa phải lịch FSRS. Ví dụ Unit dùng tên khác câu hỏi để không hé đáp án nguyên văn.
+Phân cấp: Account giả lập → unit objective → activity → submitting → ACK/result hoặc unconfirmed → review. Mỗi màn một hành động chính. State lab chỉ để review loading, empty, error, offline, stale; trong submitting/unconfirmed khóa nó để không đánh mất attempt ID. Header prototype không dẫn sang Account thật khi đang giữ ID trong bộ nhớ. Mở một lượt mới qua State lab phải tạo attempt ID mới, không giữ đáp án cũ. Màn review là đọc lại câu, chưa phải lịch FSRS. Ví dụ Unit dùng tên khác câu hỏi để không hé đáp án nguyên văn. Mọi state giả lập phải nói rõ không có dữ liệu server.
 
 Token dùng lại từ `theme-paper.css`: nền `--bg`, card `--surface`, chữ `--ink`, line `--line`, CTA `--accent`, focus `--focus`, warning `--warning-soft`. Component: header, state lab, unit card, fieldset/radio option, status/alert, result và review. Nút ≥48px; tiếng Nhật 22px; radio 20px. Nội dung học và giải thích chỉ EN/JA.
 

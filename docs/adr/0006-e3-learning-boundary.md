@@ -15,8 +15,12 @@ Tạo namespace/bảng learning riêng, learner lấy từ Auth principal. Unit 
 
 ## Lựa chọn cần xác nhận
 
-1. Có chấp nhận Content CMS hiện tại mở rộng để duyệt unit/activity/distractor/explanation cùng provenance, hay cần quy trình biên tập riêng? Ai là người duyệt học liệu đầu tiên và danh mục license nào được phép?
-2. Một MCQ practice được tính vào progress theo `baseVersion` ngay khi ACK, hay chỉ là attempt lưu riêng đến khi hoàn tất unit? Đề xuất một version tăng cho mỗi attempt mới; không gọi là unit complete.
-3. Khi revision bị thu hồi sau learner GET nhưng trước POST, trả 410 và làm lại theo revision mới có đúng kỳ vọng? Không tự đổi đáp án giữa phiên.
+| Quyết định chờ duyệt | Phương án đề xuất | Lựa chọn khác và tác động |
+|---|---|---|
+| 1. Ai duyệt/publish unit, activity, distractor, explanation; nguồn/license nào chấp nhận? | Mở rộng Content CMS và guard hiện có; Publisher khác người tạo duyệt toàn bộ snapshot, kể cả provenance từng thành phần. Đổi pair revision cần activity revision và unit revision mới được duyệt. | Quy trình biên tập riêng có thể phù hợp đội nội dung nhưng phải thêm phân quyền, audit, publish guard và đồng bộ hai hệ. Chưa có người duyệt hoặc license hợp lệ thì không có unit learner-visible; không seed fixture demo thành published. |
+| 2. Practice MCQ có cập nhật progress ngay không? | Mỗi attempt mới được ACK tăng `progress.version` một lần theo `baseVersion`; retry cùng ID trả lại response cũ, không tăng thêm. Practice không làm unit complete hoặc suy ra mastery. | Chỉ lưu attempt đến checkpoint sẽ giảm xung đột version, nhưng cần đổi response `progress`, projection và tiêu chí “đã làm” trên UI; test race/rollback thay đổi. Chọn trước migration và contract POST. |
+| 3. Revision thu hồi sau GET nhưng trước POST xử lý thế nào? | Attempt mới trả `410 CONTENT_RETIRED`, không ghi progress; UI yêu cầu tải revision mới. Attempt đã commit vẫn replay cùng ID/hash trước khi kiểm trạng thái thu hồi. | Cho nộp snapshot cũ giữ liên tục phiên học nhưng có thể chấm nội dung đã biết sai hoặc thiếu quyền; cần chính sách thời hạn và audit riêng. Không âm thầm đổi đáp án hoặc revision. |
+
+Chủ sản phẩm quyết định ngữ nghĩa học; Content owner xác nhận người duyệt/nguồn/license; Auth và kiến trúc reviewer kiểm ownership, race, rollback. Ba quyết định này chưa được duyệt chỉ vì có phương án đề xuất.
 
 Sau quyết định, cập nhật `workstreams/011-e3-self-introduction/spec.md`, OpenAPI/client DTO/migration/tests cùng PR code. Không xem Proposed là chấp thuận publish hoặc đổi API.

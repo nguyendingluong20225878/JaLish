@@ -6,6 +6,12 @@
 - API tương lai: PG thật kiểm migration/constraint, Auth owner A/B, profile direction, draft/retired, unit ↔ pair revision, GET không đáp án, attempt ID replay/mismatch, baseVersion race và rollback giữa attempt/progress; OpenAPI ↔ client DTO. Test outcome/exit/SHA ghi khi có code, không nhận CI cũ.
 - Content: provenance, license, người duyệt khác người tạo và quyền xuất bản trước khi dùng trong học chính thức.
 
+## Bổ sung kế hoạch 05/12/2026 trước sửa prototype
+
+- Kiểm rõ `activity → submitting → ACK` và `activity → submitting → no ACK → retry cùng attempt ID → submitting → ACK`; trước ACK không hiện đáp án/kết quả.
+- Vào lượt mới từ State lab/result phải xóa attempt ID, đáp án cũ và lựa chọn cũ; trạng thái giả lập không tuyên bố đã đọc Auth, Content hoặc server.
+- Rà lại ba câu hỏi trong ADR 0006 khớp spec và nêu hệ quả API/dữ liệu của mỗi lựa chọn; không viết API/schema khi Proposed.
+
 ## Kết quả local 04/12/2026
 
 | Lệnh/kiểm | Exit | Kết quả/giới hạn |
@@ -13,8 +19,26 @@
 | `npm test` tại `apps/web` | 0 | 4 test files, 13/13 tests; không phải test backend E3. |
 | `npm run build` tại `apps/web` | 0 | TypeScript + Vite production build đạt; `e3-prototype.html` không được đưa vào `dist`. |
 | `git diff --check` | 0 | Không có whitespace error. |
+| `node evals/check-repo-secrets.mjs` | 0 | Credential gate đạt trên file Git tracked; không thay thế review bảo mật. |
+| `node --test evals/check-repo-secrets.test.mjs` | 0 | 5/5 tests đạt. |
 | Browser thật trên Vite dev `/e3-prototype.html` | đã xem | Đi Account → unit → activity → submit chưa xác nhận → retry ID → result → review; state loading/empty/offline/stale qua state lab. AX có heading, fieldset/legend, radio, alert/status. Chọn radio bằng Space, Tab tới Submit focus outline ~2.4px, Enter nộp. Trước submit DOM không có nhãn Answer/result; ví dụ Unit đã đổi tên khác câu hỏi. |
 | Browser viewport 320/768/1280 CSS px | đã xem | Activity `scrollWidth` 305/753/1265 < viewport; ảnh `artifacts/e3-prototype/activity-{320,768,1280}.jpg`, `unconfirmed-320.jpg`, `result-768.jpg`. Ảnh trong `artifacts/` untracked, không đưa vào PR. |
 | Zoom/text scale 200%, screen reader thực, usability 3–5 người | chưa kiểm | Browser automation không điều khiển zoom đáng tin; AX snapshot không thay thế screen reader. Cần người review thực hiện. |
 
 Đây là prototype offline với ACK mô phỏng; không chứng minh API, Auth, PostgreSQL, quyền hay học liệu được duyệt. Không đánh dấu test của demo là bằng chứng learner/Auth thật. [PR #11 draft](https://github.com/nguyendingluong20225878/JaLish/pull/11) xếp trên PR #10. CI của head mới phải được kiểm sau commit tài liệu này; không lấy CI của base PR thay thế.
+
+## Rà lại working tree 05/12/2026
+
+Ban đầu branch `codex/014-e3-self-introduction-plan` ở `b0bac66`; `git status --short` chỉ có `?? apps/web/dist/` và `?? artifacts/`, một worktree, không có diff tracked. Giữ hai thư mục untracked ngoài commit. Phát hiện prototype bỏ qua `submitting`, State lab có thể tái dùng lựa chọn/attempt ID cũ, và copy giả lập dễ bị hiểu là Auth/content thật; spec liệt kê ba câu hỏi ADR không khớp ADR. Đã sửa prototype, state inventory và bảng quyết định trước khi kết luận eval.
+
+| Lệnh/kiểm trên working tree mới | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `npm test` tại `apps/web` | 0 | 4 files, 13/13 tests; không xác nhận E3 backend. |
+| `npm run build` tại `apps/web` | 0 | TypeScript + Vite build đạt. `Test-Path apps/web/dist/e3-prototype.html` trả `False`: prototype dev-only không nằm trong HTML production. |
+| `git diff --check` | 0 | Không có whitespace error. |
+| `npm run dev -- --host 127.0.0.1` | 1 sau dừng | npm chuyển tham số sai cho Vite; dừng tiến trình rồi chạy `npm run dev` đúng, Vite sẵn sàng tại 5173. |
+| Browser thật `/e3-prototype.html` | đã xem | Account preview → unit → activity. Chọn đáp án, vào offline rồi reconnect vẫn giữ radio đã chọn. Enter trên Submit vào `submitting`, DOM chưa có `Answer:`; State lab disabled, attempt ID tạo một lần. No ACK → unconfirmed → retry giữ nguyên ID, vẫn không có đáp án; ACK mới hiển thị kết quả. Mở lượt mới từ State lab: radio trống, Submit disabled, ID mới khác ID cũ. AX có heading, radio, `status`/`alert`; Space/Enter hoạt động. Không có request Auth/Content/demo. |
+| Browser viewport 320/768/1280 CSS px | đã xem | `scrollWidth` không vượt `innerWidth`: 305/320, 768/768, 1280/1280. Ảnh mới ở `artifacts/e3-prototype/{activity-320,activity-1280,submitting-320,result-768,error-320}-2026-12-05.jpg`; ảnh local untracked, không đưa vào PR. |
+| `docker info --format '{{.ServerVersion}}'` | 1 | Docker Desktop Linux Engine pipe không có. Không chạy Auth/PostgreSQL E2E local; CI của commit trước không chứng minh working tree mới. |
+
+Chưa kiểm zoom/text scale 200%, screen reader thật, 3–5 người học và review độc lập. Attempt ID prototype chỉ ở bộ nhớ; browser reload/close có thể mất ID, nên không dùng nó làm bằng chứng retry bền qua phiên. Header đã bỏ link sang Account thật để tránh lối thoát vô ý trong submitting/unconfirmed. Chưa có học liệu được duyệt; không coi câu ví dụ prototype là published. CI của SHA mới cần ghi sau commit/push.
