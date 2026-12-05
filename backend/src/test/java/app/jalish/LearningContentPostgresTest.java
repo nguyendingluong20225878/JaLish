@@ -66,6 +66,7 @@ class LearningContentPostgresTest {
     @Autowired JdbcTemplate db;
     @Autowired ContentService pairs;
     @Autowired LearningContentService learning;
+    @Autowired app.jalish.application.LearningAttemptService attempts;
     @Autowired AuthService auth;
     @Autowired MockMvc mvc;
     @Autowired PasswordEncoder passwords;
@@ -230,7 +231,7 @@ class LearningContentPostgresTest {
         assertFalse(json.contains("explanationEn"));
         assertFalse(json.contains("rightsBasis"));
         assertEquals("UNIT_UNAVAILABLE",assertThrows(AuthProblem.class,
-                ()->new app.jalish.infrastructure.JdbcLearningUnitService(auth,learning,false)
+                ()->new app.jalish.infrastructure.JdbcLearningUnitService(auth,learning,attempts,false)
                     .get(stranger)).code());
         long profileVersion=auth.me(stranger).version();
         int refreshCount=db.queryForObject("SELECT count(*) FROM refresh_sessions",Integer.class);

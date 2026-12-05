@@ -43,7 +43,7 @@ class FoundationMigrationTest {
                 statement.executeUpdate("INSERT INTO app_users(id,normalized_email,password_hash) VALUES ('"+legacyId+"','legacy@example.invalid','fixture')");
                 statement.executeUpdate("INSERT INTO user_profiles(user_id,english_level,japanese_level) VALUES ('"+legacyId+"','unknown','N6')");
             }
-            assertEquals(3, flyway(url).migrate().migrationsExecuted, "V6–V8 must upgrade without rewriting legacy data");
+            assertEquals(4, flyway(url).migrate().migrationsExecuted, "V6–V9 must upgrade without rewriting legacy data");
             assertEquals(1, count(url, "SELECT count(*) FROM user_profiles WHERE english_level='unknown' AND japanese_level='N6'"));
             assertEquals(0, flyway(url).migrate().migrationsExecuted, "Restart must not reapply V6");
             assertTrue(flyway(url).validateWithResult().validationSuccessful);
@@ -73,7 +73,7 @@ class FoundationMigrationTest {
                 statement.executeUpdate("INSERT INTO learning_unit_revisions(id,unit_id,revision_no,title_en,objective_en,created_by) VALUES ('"+unitRevision+"','"+unit+"',1,'Self-introduction','Introduce yourself','"+actor+"')");
                 statement.executeUpdate("INSERT INTO learning_activity_revisions(id,unit_revision_id,pair_revision_id,activity_type,prompt_en,explanation_en,created_by) VALUES ('"+activityRevision+"','"+unitRevision+"','"+pairRevision+"','single_choice','Choose one','Fixture explanation','"+actor+"')");
             }
-            assertEquals(1,flyway(url).migrate().migrationsExecuted);
+            assertEquals(2,flyway(url).migrate().migrationsExecuted,"V8 and V9 must upgrade a V7 database with drafts");
             assertEquals(1,count(url,"SELECT count(*) FROM learning_activity_revisions WHERE id='"+activityRevision+"' AND activity_id='"+activityRevision+"'"));
             assertEquals(1,count(url,"SELECT count(*) FROM learning_activities WHERE id='"+activityRevision+"' AND unit_id='"+unit+"'"));
             String laterUnitRevision="00000000-0000-4000-8000-000000000812";

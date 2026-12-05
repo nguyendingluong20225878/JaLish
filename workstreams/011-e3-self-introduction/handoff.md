@@ -38,3 +38,12 @@ Branch `codex/016-e3-learner-get`, [PR #13 draft](https://github.com/nguyendingl
 Full backend sau trigger rollback: `mvn -q test` exit 0, 27/27; `npm test` exit 0, 13/13; `npx tsc --noEmit -p tsconfig.json` exit 0. V8 upgrade có dữ liệu V7, code INSERT cũ và các case Auth/profile/published/archive/error/response schema trong PostgreSQL thật đã kiểm. Xem `evals.md` để biết lỗi OpenAPI phát hiện và sửa. Secret gate staged exit 0; CI của head cuối phải kiểm riêng; chưa có review độc lập. `apps/web/dist/` và `artifacts/` untracked được giữ nguyên.
 
 PR nhỏ kế tiếp: POST attempt/progress theo ADR 0006 2A/3A; xác định owner từ JWT, `attemptId` idempotent và payload binding, `baseVersion`, 410 khi revision thu hồi, replay của attempt đã commit, rollback/race PostgreSQL. Cập nhật GET để trả progress đã commit của đúng learner; client/UI chỉ kết nối sau contract và eval. Reviewer độc lập và Publisher khác tác giả vẫn là gate trước merge hoặc học thử.
+
+
+## POST attempt/progress trên branch riêng — 06/12/2026
+
+Branch `codex/017-e3-attempt-progress` xếp trên PR #13 head `8a83279`. Thêm V9 (`learning_progress`, `learning_attempts`, `learning_attempt_answers`, trigger snapshot bất biến), `POST /api/v1/learning/activities/{activityId}/attempts` theo ADR 0006 2A/3A, GET đọc progress đã commit của principal, DTO web và `LearningAttemptPostgresTest`. Chi tiết contract và các điểm **(cần review)** ở mục mới trong `spec.md`; bằng chứng và giới hạn ở `evals.md`.
+
+Kết quả local: `mvn -q test` exit 0, 35/35; mutation bỏ khóa làm hai test race fail như mong đợi; `npm test` 13/13, `tsc` và build ra thư mục tạm exit 0; secret gate, compose-env check và diff check exit 0. Không chạy Compose smoke/migration restart local vì stack demo của người dùng đang chạy trên volume riêng. Máy không có `gh` nên PR draft cần được mở trên GitHub; CI chỉ chạy khi có PR.
+
+Cần reviewer kỹ thuật độc lập quyết định/xác nhận: (1) cách hiểu "thu hồi" = không còn current published, unit/pair archive hoặc pair revision hết published → 410, còn draft/ID lệch → 404; (2) trường `userId` lạ trong body bị bỏ qua thay vì 400; (3) 409 không kèm version hiện tại, client đọc lại GET; (4) attempt giữ vô thời hạn, chưa có chính sách xóa. Bước kế tiếp sau review: PR web nối Account → unit → activity với `attemptId` bền qua reload và browser E2E. Không merge, deploy, mở publish thật hay mời học thử; Publisher và reviewer kỹ thuật độc lập vẫn là gate.
