@@ -1,26 +1,34 @@
 # ADR 0006 — Ranh giới unit/activity/attempt E3
 
-- Ngày: 04/12/2026
-- Trạng thái: Proposed; cần chủ sản phẩm, Content và Auth reviewer quyết định trước API/schema E3
+- Ngày đề xuất: 04/12/2026; ngày quyết định: 05/12/2026
+- Trạng thái: Accepted cho lựa chọn sản phẩm 1A/2A/3A theo xác nhận của chủ dự án. **Chưa đạt gate triển khai**: Content owner và Auth/kiến trúc reviewer chưa xác nhận bằng chứng.
 
 ## Vấn đề
 
 Auth/profile và Content pair revisions đã có đường thật; unit/attempt hiện chỉ ở demo cookie và `demo_*`. Product spec đòi unit/activity revision, nguồn/giấy phép, duyệt độc lập, đáp án ẩn trước submit và attempt idempotent. Ghép thẳng demo với Auth sẽ làm mẫu chưa duyệt trông như học liệu chính thức.
 
-## Phương án đề xuất
+## Quyết định đã chốt
 
-Tạo namespace/bảng learning riêng, learner lấy từ Auth principal. Unit revision published trỏ activity revision published; activity snapshot trỏ chính xác `pair_revision_id` published cùng source/license/attribution của prompt, options, distractor và explanation. Publish do Publisher khác creator sau review, cùng guard nguyên tử; GET learner chỉ thấy published. Attempt giữ revision snapshot và response replay; `baseVersion` kiểm progress khi tạo attempt mới. Demo giữ nguyên và không migrate dữ liệu demo sang learner.
+**1A — Content CMS và quyền nội dung.** Mở rộng Content CMS để quản lý unit/activity revision, đáp án, distractor, giải thích và provenance. Publisher có năng lực duyệt Anh–Nhật, khác tác giả của revision, duyệt toàn bộ snapshot trước publish. Content owner là **Lead biên tập JA←EN** (vai trò, chưa ghi tên cá nhân). Unit đầu tiên chỉ dùng học liệu tự soạn có bằng chứng quyền sử dụng được lưu; nguồn ngoài phải được xác minh quyền theo từng asset. Thiếu người duyệt hoặc bằng chứng quyền thì revision ở draft. Không coi fixture prototype/demo là nội dung được duyệt.
 
-Đổi pair revision không thay unit revision đã published: biên tập activity revision mới rồi unit revision mới, duyệt/publish; attempt cũ vẫn theo snapshot. Thu hồi trước submit trả 410 và không ghi tiến độ; attempt đã commit replay được. Rollback code giữ bảng additive, không sửa attempt đã ghi.
+**2A — Practice progress.** Mỗi attempt practice mới hợp lệ tăng `progress.version` đúng một lần **trong cùng transaction commit** với attempt. Client chỉ báo đã lưu khi nhận ACK; mất ACK có thể là commit đã xảy ra. Retry cùng `attemptId` và payload trả lại kết quả đã commit, không tăng version lần nữa; cùng ID khác payload là 409. Practice không làm unit complete và không suy ra mastery. `baseVersion` kiểm attempt mới sau khi khóa progress; hai attempt mới cạnh tranh cùng version không được cùng commit.
 
-## Lựa chọn cần xác nhận
+**3A — Revision thu hồi.** Với attempt **mới**, nếu revision đã bị thu hồi trước submit thì trả `410 CONTENT_RETIRED` và không ghi attempt/progress. Attempt đã commit giữ audit và được replay với cùng ID/payload cho đúng learner, kể cả sau thu hồi. Kiểm ownership và idempotency của attempt đã có trước khi kiểm trạng thái thu hồi của attempt mới; không âm thầm thay đáp án/revision.
 
-| Quyết định chờ duyệt | Phương án đề xuất | Lựa chọn khác và tác động |
-|---|---|---|
-| 1. Ai duyệt/publish unit, activity, distractor, explanation; nguồn/license nào chấp nhận? | Mở rộng Content CMS và guard hiện có; Publisher khác người tạo duyệt toàn bộ snapshot, kể cả provenance từng thành phần. Đổi pair revision cần activity revision và unit revision mới được duyệt. | Quy trình biên tập riêng có thể phù hợp đội nội dung nhưng phải thêm phân quyền, audit, publish guard và đồng bộ hai hệ. Chưa có người duyệt hoặc license hợp lệ thì không có unit learner-visible; không seed fixture demo thành published. |
-| 2. Practice MCQ có cập nhật progress ngay không? | Mỗi attempt mới được ACK tăng `progress.version` một lần theo `baseVersion`; retry cùng ID trả lại response cũ, không tăng thêm. Practice không làm unit complete hoặc suy ra mastery. | Chỉ lưu attempt đến checkpoint sẽ giảm xung đột version, nhưng cần đổi response `progress`, projection và tiêu chí “đã làm” trên UI; test race/rollback thay đổi. Chọn trước migration và contract POST. |
-| 3. Revision thu hồi sau GET nhưng trước POST xử lý thế nào? | Attempt mới trả `410 CONTENT_RETIRED`, không ghi progress; UI yêu cầu tải revision mới. Attempt đã commit vẫn replay cùng ID/hash trước khi kiểm trạng thái thu hồi. | Cho nộp snapshot cũ giữ liên tục phiên học nhưng có thể chấm nội dung đã biết sai hoặc thiếu quyền; cần chính sách thời hạn và audit riêng. Không âm thầm đổi đáp án hoặc revision. |
+Ranh giới triển khai: tạo bảng/namespace learning riêng, learner lấy từ Auth principal; unit/activity published trỏ đúng `pair_revision_id` published cùng provenance. Demo `demo_*` giữ riêng và không migrate fixture. GET learner chỉ thấy published; không lộ đáp án trước submit.
 
-Chủ sản phẩm quyết định ngữ nghĩa học; Content owner xác nhận người duyệt/nguồn/license; Auth và kiến trúc reviewer kiểm ownership, race, rollback. Ba quyết định này chưa được duyệt chỉ vì có phương án đề xuất.
+Đổi pair revision không thay unit revision đã published: biên tập activity revision mới rồi unit revision mới, duyệt/publish; attempt cũ vẫn theo snapshot. Rollback code giữ bảng additive, không sửa attempt đã ghi.
 
-Sau quyết định, cập nhật `workstreams/011-e3-self-introduction/spec.md`, OpenAPI/client DTO/migration/tests cùng PR code. Không xem Proposed là chấp thuận publish hoặc đổi API.
+## Lựa chọn khác đã cân nhắc
+
+| Quyết định của chủ dự án | Lựa chọn khác và tác động |
+|---|---|
+| 1A — mở rộng Content CMS | Quy trình riêng cần thêm phân quyền, audit và publish guard đồng bộ; không chọn cho lát cắt này. |
+| 2A — practice tăng version sau commit | Chỉ lưu attempt tới checkpoint giảm xung đột nhưng đổi response/projection/UI và quy tắc race; không chọn. |
+| 3A — attempt mới bị thu hồi trả 410 | Cho nộp snapshot cũ có thể chấm nội dung đã biết sai hoặc thiếu quyền; không chọn. |
+
+## Gate còn mở trước code E3 phụ thuộc
+
+- **Content owner:** xác nhận người Publisher phù hợp và khác tác giả, tính đúng học liệu EN/JA, nguồn/giấy phép/quyền sử dụng của từng thành phần; lưu bằng chứng trong workstream/PR. Chưa có xác nhận này thì giữ draft, không publish.
+- **Auth/kiến trúc reviewer trước code:** xác nhận contract ownership theo Auth principal, hash/replay idempotent, thứ tự kiểm 410, `baseVersion` và kịch bản PostgreSQL cho race/rollback. **Sau code:** chạy các kịch bản đó trên PostgreSQL thật và review kết quả; chưa có xác nhận ở cả hai bước.
+- API/schema/client DTO, migration và OpenAPI chỉ viết trong PR triển khai sau khi các gate liên quan có bằng chứng. Migration additive; rollback code không xóa attempt đã commit. [Checklist](../../workstreams/011-e3-self-introduction/review-checklist.md) ghi phạm vi review; không phải biên bản đã đạt.

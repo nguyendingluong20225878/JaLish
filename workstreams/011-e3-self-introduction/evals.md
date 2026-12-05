@@ -10,7 +10,7 @@
 
 - Kiểm rõ `activity → submitting → ACK` và `activity → submitting → no ACK → retry cùng attempt ID → submitting → ACK`; trước ACK không hiện đáp án/kết quả.
 - Vào lượt mới từ State lab/result phải xóa attempt ID, đáp án cũ và lựa chọn cũ; trạng thái giả lập không tuyên bố đã đọc Auth, Content hoặc server.
-- Rà lại ba câu hỏi trong ADR 0006 khớp spec và nêu hệ quả API/dữ liệu của mỗi lựa chọn; không viết API/schema khi Proposed.
+- Rà lại ba câu hỏi trong ADR 0006 khớp spec và nêu hệ quả API/dữ liệu của mỗi lựa chọn. Tại thời điểm kế hoạch này ADR còn Proposed; quyết định 1A/2A/3A được ghi ở mục ngày 05/12/2026 bên dưới.
 
 ## Kết quả local 04/12/2026
 
@@ -44,3 +44,23 @@ Ban đầu branch `codex/014-e3-self-introduction-plan` ở `b0bac66`; `git stat
 Chưa kiểm zoom/text scale 200%, screen reader thật, 3–5 người học và review độc lập. Attempt ID prototype chỉ ở bộ nhớ; browser reload/close có thể mất ID, nên không dùng nó làm bằng chứng retry bền qua phiên. Header đã bỏ link sang Account thật để tránh lối thoát vô ý trong submitting/unconfirmed. Chưa có học liệu được duyệt; không coi câu ví dụ prototype là published.
 
 CI của code commit `23c400e7b0657fcabd104a1a344cc7f066dba3c1`: [run 47474591433](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47474591433) `completed/success` 4/4 (`frontend`, `backend`, `compose-smoke`, `credential-gate`), đọc GitHub Checks API ngày 05/12/2026. Run này kiểm commit có prototype/ADR đã sửa; commit tài liệu ghi bằng chứng đến sau phải kiểm riêng trên head mới. Compose smoke trên CI không chứng minh Auth/learning E3 thật vì PR này không có API/schema E3.
+
+## Kế hoạch rà quyết định 1A/2A/3A — 05/12/2026
+
+- Kiểm ADR 0006, spec, plan, tasks, checklist và README nhất quán: quyết định **đã chốt bởi chủ dự án**, nhưng quyền học liệu/người duyệt và Auth/kiến trúc review **chưa có bằng chứng**.
+- Thay đổi chỉ là tài liệu: `git diff --check`, kiểm link tài liệu nội bộ và credential gate; không dùng web build/backend test cũ để kết luận tài liệu mới.
+- Gate trước code: Content owner ghi hồ sơ học liệu tự soạn/asset ngoài, tính đúng EN/JA và Publisher khác tác giả; Auth/kiến trúc reviewer chấp thuận contract/test plan. Gate sau code: PostgreSQL thật cho ownership, idempotency, `baseVersion`, race, 410 và rollback. [Checklist](review-checklist.md) chưa được ký.
+
+## Kết quả rà tài liệu 05/12/2026
+
+Trước khi sửa, HEAD `26f9b30c23c352d42eb2ef303594667c1efb9bbb` trên branch `codex/014-e3-self-introduction-plan`, một worktree và không có tracked diff. `git status --short` chỉ có `?? apps/web/dist/` và `?? artifacts/`; giữ nguyên, không đưa vào commit. PR #11 vẫn là draft.
+
+| Lệnh/kiểm trên working tree tài liệu | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `git diff --check` | 0 | Không có whitespace error trong tracked diff. |
+| `git diff --cached --check` sau khi stage 9 file tài liệu cụ thể | 0 | Staged diff không có whitespace error; `apps/web/dist/` và `artifacts/` không được stage. |
+| Kiểm 35 liên kết Markdown tương đối trong 9 file README/ADR/workstream 011 đã sửa bằng PowerShell `Test-Path -LiteralPath` | 0 | 35/35 đường dẫn tồn tại; không kiểm anchor hay URL ngoài. |
+| `node evals/check-repo-secrets.mjs` sau khi stage | 0 | Credential gate đạt trên file Git tracked, gồm checklist mới; không thay thế security review. |
+| Đối chiếu ADR 0006, spec, plan, tasks, README, checklist | đã rà | 1A/2A/3A đã chốt bởi chủ dự án; reviewer Content/Auth và bằng chứng quyền chưa có. Không có migration/API/schema/activity E3 trong thay đổi này. |
+
+CI của SHA mới phải kiểm sau khi push; không lấy run `47474855634` của HEAD trước làm bằng chứng cho diff này. Không chạy web/backend test cho thay đổi chỉ có Markdown: kết quả 13/13 web test và CI trước đó không phải eval của tài liệu mới, cũng không xác nhận PostgreSQL E3.

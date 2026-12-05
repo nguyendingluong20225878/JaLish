@@ -9,6 +9,7 @@ Learner đã xác minh và lưu profile `en → ja` cần đi từ Account đế
 - Có prototype bấm được, độc lập API, ghi rõ học liệu minh họa chưa duyệt và không lưu; đi Account → unit → activity → submitting → result → review; có loading, empty, error, offline, stale, submit chưa xác nhận.
 - Có state inventory, brief, contract đề xuất, ranh giới hệ thống, kế hoạch migration/OpenAPI/client/PostgreSQL và câu hỏi ADR trước code phụ thuộc.
 - Có ảnh/AX ở kích thước liên quan và giới hạn kiểm chứng ghi thật. Không gọi sản phẩm là pilot.
+- Quyết định 1A/2A/3A của chủ dự án được ghi trong ADR 0006 và contract; quyền học liệu, người duyệt độc lập và Auth/kiến trúc review phải có bằng chứng riêng trước PR code E3.
 
 ## Ngoài phạm vi
 
