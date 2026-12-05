@@ -10,4 +10,6 @@ CI của code head `c2eb672`: [run 47295422038](https://github.com/nguyendingluo
 
 ## Bổ sung 04/12 — browser fixture và bản sửa UI
 
-`./infra/start-demo.ps1` vẫn exit 1 do Docker daemon không khả dụng. Đã thêm fixture dev-only `apps/web/account-fixture.html` dùng `.invalid`, không gọi backend; kiểm profile và các trạng thái ACK/409/không rõ kết quả/reload/logout lỗi. Ảnh 320/768/1280 tại `artifacts/pr10-ui/` (untracked, giữ nguyên). Sau quan sát, đã ẩn form đăng nhập khi profile tồn tại; test 13/13 và build exit 0. Chi tiết, giới hạn và checklist reviewer trong `evals.md`, `review-checklist.md`. Auth E2E, zoom 200%, screen reader và review độc lập vẫn mở; không đánh dấu Done. CI SHA mới chờ push.
+`./infra/start-demo.ps1` vẫn exit 1 do Docker daemon không khả dụng. Đã thêm fixture dev-only `apps/web/account-fixture.html` dùng `.invalid`, không gọi backend; kiểm profile và các trạng thái ACK/409/không rõ kết quả/reload/logout lỗi. Ảnh 320/768/1280 tại `artifacts/pr10-ui/` (untracked, giữ nguyên). Sau quan sát, đã ẩn form đăng nhập khi profile tồn tại; test 13/13 và build exit 0. Chi tiết, giới hạn và checklist reviewer trong `evals.md`, `review-checklist.md`. Auth E2E, zoom 200%, screen reader và review độc lập vẫn mở; không đánh dấu Done.
+
+GitHub Checks API xác nhận [run 47298255681](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47298255681) success 4/4 cho code head `7bf62e2`. Auth E2E và review vẫn mở; PR giữ draft.

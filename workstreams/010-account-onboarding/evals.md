@@ -41,3 +41,7 @@ Thử `./infra/start-demo.ps1` trước. Nếu daemon vẫn không chạy, trang
 | Browser zoom/text scale 200% | chưa đạt | Browser không cung cấp điều khiển zoom tin cậy; thử phím zoom nhưng viewport/devicePixelRatio không đổi. Cần reviewer kiểm 200% trên browser hỗ trợ. |
 
 Không coi fixture là end-to-end Auth. Reviewer Auth/UI độc lập còn mở; checklist ở `review-checklist.md`. CI phải kiểm lại trên SHA sau khi push, không lấy run của `2c9f33d` hay PR #9 thay thế.
+
+## CI của bản sửa Account
+
+PR #10 draft tại head code `7bf62e2925929bab9858d88b4bc5c331b8001b5f`: [run 47298255681](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47298255681) đã `completed/success` cho `frontend`, `backend`, `compose-smoke`, `credential-gate` (đọc GitHub Checks API ngày 04/12/2026). Đây là CI của commit có fixture và bản sửa UI; không thay thế Auth browser E2E hoặc review độc lập. Commit tài liệu ghi bằng chứng này đến sau code head, chỉ thay `evals.md`.
