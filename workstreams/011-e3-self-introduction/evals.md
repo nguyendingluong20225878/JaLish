@@ -64,3 +64,22 @@ Trước khi sửa, HEAD `26f9b30c23c352d42eb2ef303594667c1efb9bbb` trên branch
 | Đối chiếu ADR 0006, spec, plan, tasks, README, checklist | đã rà | 1A/2A/3A đã chốt bởi chủ dự án; reviewer Content/Auth và bằng chứng quyền chưa có. Không có migration/API/schema/activity E3 trong thay đổi này. |
 
 CI của SHA mới phải kiểm sau khi push; không lấy run `47474855634` của HEAD trước làm bằng chứng cho diff này. Không chạy web/backend test cho thay đổi chỉ có Markdown: kết quả 13/13 web test và CI trước đó không phải eval của tài liệu mới, cũng không xác nhận PostgreSQL E3.
+
+## Gate điều chỉnh — 05/12/2026, trước PR Content CMS
+
+Chủ dự án xác nhận làm Content owner và triển khai kỹ thuật cho N5 đầu; ADR 0006 cho code API/schema trong PR draft với fixture chỉ ở test và PostgreSQL thật. Đây **không** là review Publisher hay Auth/kiến trúc độc lập. Trước merge hoặc mời learner học thử, hai review trong [checklist](review-checklist.md) phải có người, ngày, SHA và bằng chứng; thiếu thì giữ draft, không publish học liệu thật.
+
+- PR Content CMS: kiểm migration additive/restart, Editor tạo draft, author không tự approve, Publisher độc lập, metadata quyền từng thành phần, pair revision published, revision bất biến, draft không hiện learner. Dùng PostgreSQL thật, OpenAPI ↔ client DTO, secret scan. Fixture tạo và dọn trong test; không seed demo hay catalog thật.
+- Ba repo trong [reference audit](../../docs/research/reference-repos-audit.md) chỉ gợi ý luồng/cấu trúc; không nhập học liệu/asset. Nội dung JA←EN tự biên soạn phải ghi tác giả, nguồn tham khảo và quyền từng thành phần, rồi chờ Publisher khác tác giả duyệt trước học thử.
+- Lộ trình: hoàn thiện N5 và gate nội dung, sau đó N4 → N3 → N2. Mỗi level có biên soạn/review riêng dù dùng chung code.
+- Baseline PR #11 trước lượt này: `24d20b80cd6b43d853eed2a49df604bfc21b5ea0`, [CI 47476503508](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47476503508) 4/4; không dùng CI này thay cho PR triển khai mới.
+
+### Kiểm tài liệu gate mới trên working tree
+
+| Lệnh/kiểm | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `git status --short`, `git branch --show-current`, `git worktree list`, `git log -5 --oneline` | 0 | Trước sửa: branch PR #11 ở `24d20b8`, một worktree; chỉ `apps/web/dist/`, `artifacts/` untracked. Giữ nguyên. |
+| `git diff --check` | 0 | Không có whitespace error trong diff tài liệu. |
+| PowerShell `Test-Path -LiteralPath` cho liên kết tương đối trong 10 file thay đổi | 0 | 41/41 đường dẫn tồn tại; chưa kiểm anchors/URL ngoài. |
+
+Các dòng lịch sử ở trên phản ánh gate cũ tại thời điểm ghi. Gate mới có hiệu lực theo ADR 0006; chưa có reviewer độc lập hoặc nội dung published.

@@ -1,7 +1,7 @@
 # ADR 0006 — Ranh giới unit/activity/attempt E3
 
 - Ngày đề xuất: 04/12/2026; ngày quyết định: 05/12/2026
-- Trạng thái: Accepted cho lựa chọn sản phẩm 1A/2A/3A theo xác nhận của chủ dự án. **Chưa đạt gate triển khai**: Content owner và Auth/kiến trúc reviewer chưa xác nhận bằng chứng.
+- Trạng thái: Accepted cho lựa chọn sản phẩm 1A/2A/3A; gate thử nghiệm điều chỉnh ngày 05/12/2026. **Được code API/schema E3 trong PR draft với fixture test và PostgreSQL thật**. Chưa đạt gate merge hoặc mời learner học thử.
 
 ## Vấn đề
 
@@ -9,7 +9,7 @@ Auth/profile và Content pair revisions đã có đường thật; unit/attempt 
 
 ## Quyết định đã chốt
 
-**1A — Content CMS và quyền nội dung.** Mở rộng Content CMS để quản lý unit/activity revision, đáp án, distractor, giải thích và provenance. Publisher có năng lực duyệt Anh–Nhật, khác tác giả của revision, duyệt toàn bộ snapshot trước publish. Content owner là **Lead biên tập JA←EN** (vai trò, chưa ghi tên cá nhân). Unit đầu tiên chỉ dùng học liệu tự soạn có bằng chứng quyền sử dụng được lưu; nguồn ngoài phải được xác minh quyền theo từng asset. Thiếu người duyệt hoặc bằng chứng quyền thì revision ở draft. Không coi fixture prototype/demo là nội dung được duyệt.
+**1A — Content CMS và quyền nội dung.** Mở rộng Content CMS để quản lý unit/activity revision, đáp án, distractor, giải thích và provenance. Chủ dự án làm một mình, biết tiếng Nhật, là lập trình viên và đảm nhận Content owner kiêm người triển khai kỹ thuật cho lát cắt N5 đầu tiên. Publisher có năng lực duyệt Anh–Nhật, **khác tác giả revision**, duyệt toàn bộ snapshot trước publish; vai trò này chưa có người xác nhận. Unit đầu tiên chỉ dùng học liệu JA←EN tự biên soạn, lưu tác giả, nguồn tham khảo và quyền sử dụng cho **từng thành phần**. Nguồn ngoài cần duyệt theo từng asset. Ba repo trong [báo cáo tham khảo](../research/reference-repos-audit.md) chỉ cung cấp gợi ý luồng/cấu trúc, không tự cấp quyền nhập học liệu hay asset. Thiếu Publisher hoặc bằng chứng quyền thì nội dung vẫn draft. Fixture prototype/test không phải học liệu được duyệt.
 
 **2A — Practice progress.** Mỗi attempt practice mới hợp lệ tăng `progress.version` đúng một lần **trong cùng transaction commit** với attempt. Client chỉ báo đã lưu khi nhận ACK; mất ACK có thể là commit đã xảy ra. Retry cùng `attemptId` và payload trả lại kết quả đã commit, không tăng version lần nữa; cùng ID khác payload là 409. Practice không làm unit complete và không suy ra mastery. `baseVersion` kiểm attempt mới sau khi khóa progress; hai attempt mới cạnh tranh cùng version không được cùng commit.
 
@@ -27,8 +27,8 @@ Ranh giới triển khai: tạo bảng/namespace learning riêng, learner lấy 
 | 2A — practice tăng version sau commit | Chỉ lưu attempt tới checkpoint giảm xung đột nhưng đổi response/projection/UI và quy tắc race; không chọn. |
 | 3A — attempt mới bị thu hồi trả 410 | Cho nộp snapshot cũ có thể chấm nội dung đã biết sai hoặc thiếu quyền; không chọn. |
 
-## Gate còn mở trước code E3 phụ thuộc
+## Gate code thử và gate phát hành
 
-- **Content owner:** xác nhận người Publisher phù hợp và khác tác giả, tính đúng học liệu EN/JA, nguồn/giấy phép/quyền sử dụng của từng thành phần; lưu bằng chứng trong workstream/PR. Chưa có xác nhận này thì giữ draft, không publish.
-- **Auth/kiến trúc reviewer trước code:** xác nhận contract ownership theo Auth principal, hash/replay idempotent, thứ tự kiểm 410, `baseVersion` và kịch bản PostgreSQL cho race/rollback. **Sau code:** chạy các kịch bản đó trên PostgreSQL thật và review kết quả; chưa có xác nhận ở cả hai bước.
-- API/schema/client DTO, migration và OpenAPI chỉ viết trong PR triển khai sau khi các gate liên quan có bằng chứng. Migration additive; rollback code không xóa attempt đã commit. [Checklist](../../workstreams/011-e3-self-introduction/review-checklist.md) ghi phạm vi review; không phải biên bản đã đạt.
+- **PR draft thử nghiệm:** chủ dự án được triển khai API/schema với fixture chỉ nằm trong test, migration additive, OpenAPI/client DTO và PostgreSQL thật. Có thể kiểm guard publish bằng giao dịch test rồi rollback; không seed fixture vào catalog learner hoặc gọi học liệu thật là published. Giữ PR draft.
+- **Trước merge hoặc mời người dùng đăng nhập học thử:** Publisher khác tác giả duyệt nghĩa EN/JA, unit/activity, đáp án/distractor/giải thích, provenance và quyền từng thành phần; reviewer kỹ thuật độc lập kiểm Auth/ownership, idempotency, `baseVersion`, race, rollback trên bằng chứng PostgreSQL. Chủ dự án tự code/tự đánh giá không thay thế hai review này. Chưa có xác nhận nào được ghi là đạt.
+- Lát cắt đầu chỉ một unit/MCQ; hoàn thiện N5 theo gate nội dung, sau đó xây lần lượt N4 → N3 → N2. Tái sử dụng nền tảng kỹ thuật nhưng biên soạn và duyệt nội dung riêng từng level. Rollback code không xóa attempt đã commit. [Checklist](../../workstreams/011-e3-self-introduction/review-checklist.md) ghi phạm vi review.

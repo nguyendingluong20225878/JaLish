@@ -1,8 +1,8 @@
 # Handoff — E3
 
-Branch `codex/014-e3-self-introduction-plan`, [PR #11 draft](https://github.com/nguyendingluong20225878/JaLish/pull/11) xếp trên PR #10. PR này chỉ chuẩn bị prototype/contract; chưa có API/schema/activity E3 hoặc học liệu published. Chủ dự án đã chốt 1A/2A/3A trong ADR 0006; gate Content owner và Auth/kiến trúc review vẫn mở. Xem `evals.md` cho lệnh và giới hạn.
+Branch `codex/014-e3-self-introduction-plan`, [PR #11 draft](https://github.com/nguyendingluong20225878/JaLish/pull/11) xếp trên PR #10. PR này chỉ chuẩn bị prototype/contract; chưa có API/schema/activity E3 hoặc học liệu published. Chủ dự án đã chốt 1A/2A/3A và cho phép code thử trong PR draft; gate Publisher khác tác giả và Auth/kiến trúc reviewer độc lập chuyển sang **trước merge hoặc mời learner học thử**, chưa đạt. Xem `evals.md` cho lệnh và giới hạn.
 
-Đã tạo prototype dev-only bấm được, kiểm AX/keyboard và screenshot ở 320/768/1280; đã sửa ví dụ làm lộ đáp án và khóa state lab khi submit chưa xác nhận. Build/tests web đạt. Docker daemon không có nên không có Auth/PG E2E; zoom 200%, screen reader thật và kiểm người học vẫn mở. PR code đầu tiên chỉ mở sau bằng chứng Content owner và Auth/kiến trúc review; xem `plan.md`.
+Đã tạo prototype dev-only bấm được, kiểm AX/keyboard và screenshot ở 320/768/1280; đã sửa ví dụ làm lộ đáp án và khóa state lab khi submit chưa xác nhận. Build/tests web đạt. Docker daemon trước đây không có nên không có Auth/PG E2E local; zoom 200%, screen reader thật và kiểm người học vẫn mở. PR code đầu tiên được mở draft với PostgreSQL test; xem `plan.md`.
 
 ## Bổ sung 05/12/2026
 
@@ -17,3 +17,9 @@ CI của code commit `23c400e`: [run 47474591433](https://github.com/nguyendingl
 - ADR 0006 đã nhận 1A: mở rộng Content CMS; Publisher duyệt Anh–Nhật khác tác giả revision, gồm unit/activity, đáp án, distractor, giải thích, provenance. Content owner là vai trò **Lead biên tập JA←EN**; chưa ghi cá nhân. Học liệu đầu tiên chỉ tự soạn có hồ sơ quyền; nguồn ngoài duyệt từng asset, thiếu bằng chứng/người duyệt thì draft.
 - 2A: attempt practice mới commit tăng progress.version một lần; UI báo lưu sau ACK, retry cùng ID/payload không tăng thêm; không suy ra unit complete/mastery. 3A: attempt mới trên revision thu hồi trả 410 không ghi; attempt đã commit giữ audit/replay cho đúng learner.
 - [Checklist reviewer](review-checklist.md) chưa có bằng chứng Content owner hoặc Auth/kiến trúc. Bước nhỏ kế tiếp: hai reviewer xác nhận hồ sơ/contract trước code; sau đó mở PR Content CMS một unit/một MCQ như `plan.md`. PR #11 giữ draft, không seed fixture thành published và không tự triển khai API/schema/activity E3.
+
+## Điều chỉnh gate của chủ dự án 05/12/2026
+
+Chủ dự án làm Content owner và lập trình viên cho N5 đầu. Được triển khai API/schema trong PR **draft riêng** với fixture test và PostgreSQL thật trước review độc lập. Publisher khác tác giả duyệt học liệu và reviewer kỹ thuật độc lập kiểm Auth/ownership, idempotency, `baseVersion`, race, rollback **trước merge hoặc mời người dùng đăng nhập học thử**; chưa có bằng chứng hai review. Tài liệu lịch sử phía trên phản ánh gate cũ ở thời điểm đó.
+
+Ba repo [tham khảo](../../docs/research/reference-repos-audit.md) chỉ cho luồng/cấu trúc, không nhập học liệu/asset. Unit đầu JA←EN tự biên soạn, ghi tác giả, nguồn tham khảo và quyền từng thành phần; fixture test không trở thành published. Bước tiếp: PR Content CMS một unit/một MCQ revision với migration/OpenAPI/client DTO/PostgreSQL tests, chưa có learner attempt. Hoàn thiện N5 qua gate nội dung rồi lần lượt N4 → N3 → N2, biên soạn/duyệt riêng từng level.

@@ -1,6 +1,6 @@
 # Spec — prototype và contract E3 để reviewer xác nhận
 
-Tham chiếu [product spec §3–8](../../docs/spec/product-learning-spec.md), [system spec §7](../../docs/spec/system-spec.md), [ADR 0002](../../docs/adr/0002-local-demo-slice.md), [ADR 0005](../../docs/adr/0005-content-revision-boundary.md) và [ADR 0006](../../docs/adr/0006-e3-learning-boundary.md). Chủ dự án đã chốt ngữ nghĩa **1A/2A/3A** ngày 05/12/2026. Hình dạng API/schema bên dưới còn chờ Content owner và Auth/kiến trúc reviewer xác nhận; chưa có API/schema E3 được triển khai.
+Tham chiếu [product spec §3–8](../../docs/spec/product-learning-spec.md), [system spec §7](../../docs/spec/system-spec.md), [ADR 0002](../../docs/adr/0002-local-demo-slice.md), [ADR 0005](../../docs/adr/0005-content-revision-boundary.md) và [ADR 0006](../../docs/adr/0006-e3-learning-boundary.md). Chủ dự án đã chốt ngữ nghĩa **1A/2A/3A** ngày 05/12/2026 và cho phép triển khai API/schema trong PR draft với fixture test/PostgreSQL. Reviewer độc lập vẫn cần trước merge hoặc mời learner học thử; PR #11 chưa có API/schema E3.
 
 ## Ranh giới đang chạy
 
@@ -25,7 +25,14 @@ Tham chiếu [product spec §3–8](../../docs/spec/product-learning-spec.md), [
 | stale/retired | Revision cũ/thu hồi: giải thích, tải lại unit; không đổi câu hỏi âm thầm. |
 | result/review | Sau ACK mới hiện đúng/sai, đáp án và giải thích; review đọc lại revision đã chấm. |
 
-## Contract dự kiến cho các PR code sau gate review
+## Contract cho PR draft Content CMS đầu tiên
+
+- `POST /api/v1/cms/units`: Editor tạo **một** unit `self-introduction` revision 1 và một activity `single_choice` revision 1 ở trạng thái `draft`; payload gồm `titleEn`, `objectiveEn`, `promptEn`, `pairRevisionId`, `options` (một đáp án đúng, distractor), `explanationEn` và provenance **gắn từng thành phần** (tác giả, loại nguồn, ghi chú nguồn tham khảo, căn cứ quyền và attribution). Server cấp UUID, không nhận `createdBy`/status từ client. Lát cắt đầu chỉ nhận `sourceKind=original`, không nhập asset ngoài; kiểm quyền thực tế vẫn do Publisher xác nhận.
+- `GET /api/v1/cms/units/revisions/{id}` trả toàn bộ snapshot/đáp án/provenance cho tác giả Editor hoặc Publisher; người khác 403. `POST .../{id}/submit`, `/approve`, `/publish` dùng `{version}`; approve thêm `rightsConfirmed`. Editor tác giả submit draft; Publisher khác tác giả approve review; publish chỉ khi đã approved và cấu hình publish cho phép. Mismatch version 409; thiếu role 403; trạng thái/metadata không hợp lệ 400/409. Mỗi bước tăng version đúng một lần.
+- `GET /api/v1/learning/units/self-introduction` trong PR này là **đọc nội dung** published-only, không dùng Auth/progress và không lộ correct option/explanation. Draft/in_review/approved trả 404; fixture chỉ được tạo trong PostgreSQL test và dọn theo vòng đời test. Không phát hành học liệu thật từ endpoint này.
+- Published unit/activity và provenance snapshot bất biến; thay pair revision cần revision activity/unit mới. DB guard khóa tác giả tự duyệt, thiếu metadata quyền, pair revision chưa published và published mutation. Dữ liệu Content không FK/copy từ `demo_*`.
+
+## Contract dự kiến cho các PR learner sau đó
 
 - Content CMS giữ revision của unit/activity, prompt, đáp án, distractor và explanation cùng provenance. Content owner là **Lead biên tập JA←EN**; chưa ghi tên người duyệt. Unit đầu tiên chỉ dùng nội dung tự soạn có hồ sơ quyền sử dụng. Nguồn ngoài cần duyệt theo từng asset; thiếu người Publisher độc lập, bằng chứng quyền hoặc kiểm đúng nghĩa EN/JA thì giữ draft. Đổi pair revision tạo activity revision và unit revision mới; không sửa revision đã published.
 - `GET /api/v1/learning/units/self-introduction`: `200 {unitId,unitRevisionId,titleEn,objectiveEn,activity:{activityId,activityRevisionId,type:'single_choice',schemaVersion:1,prompt,options:[{id,text}],pairRevisionId,attribution},progress:{state,version}}`. `attribution` chỉ chứa thông tin nguồn/license được phép công khai; hồ sơ provenance đầy đủ nằm ở CMS. Không có `correctOptionId`, `isCorrect`, rubric hoặc explanation đáp án. Chỉ trả unit/activity **đã được Publisher duyệt và published** cùng pair revision published; hiện chưa có unit này. `401` chưa Auth, `403 PROFILE_INCOMPLETE` hoặc direction khác, `404 UNIT_UNAVAILABLE` để tránh lộ draft, `503 DEPENDENCY_UNAVAILABLE`.
@@ -34,6 +41,8 @@ Tham chiếu [product spec §3–8](../../docs/spec/product-learning-spec.md), [
 - Progress khóa theo Auth user ID/unit ID; GET và POST không nhận userId; user B không xem/sửa attempt A. Snapshot lưu unit/activity/pair revision IDs, selected option, kết quả và response cần replay. Attempt mới trên revision đã thu hồi trả `410 CONTENT_RETIRED` và **không ghi attempt/progress**; attempt đã commit vẫn giữ audit/replay cho đúng learner theo snapshot.
 - Không cache response cá nhân công khai; không ghi email, đáp án đã chọn hay token vào log. `requestId` dùng đối soát sự cố.
 
-## Gate triển khai còn mở
+## Gate thử nghiệm và phát hành
 
-Quyết định 1A/2A/3A đã áp dụng cho **đặc tả**, không đồng nghĩa nội dung đã duyệt hoặc API đã được review. Content owner cần cung cấp hồ sơ provenance/quyền và xác nhận người Publisher khác tác giả, tính đúng EN/JA. Auth/kiến trúc reviewer cần xác nhận ownership, thứ tự replay/410, `baseVersion`, race và kế hoạch rollback PostgreSQL trước code; test trên DB thật sau code. Xem [checklist](review-checklist.md). PR #11 không chứa migration, OpenAPI hay client DTO E3.
+Chủ dự án là Content owner và lập trình viên cho lát cắt N5 đầu; có thể code API/schema E3 trong PR draft với PostgreSQL thật và fixture **chỉ trong test**. PR #11 vẫn chỉ có prototype/contract. Nội dung thật tự biên soạn JA←EN phải ghi tác giả, nguồn tham khảo, quyền sử dụng từng prompt/option/distractor/explanation; [ba repo tham khảo](../../docs/research/reference-repos-audit.md) chỉ cho pattern, không tự cấp quyền sao chép asset. Không đưa fixture lên learner catalog. Trước merge hoặc mời người dùng học thử cần Publisher khác tác giả duyệt nội dung và reviewer kỹ thuật độc lập kiểm Auth/ownership, idempotency, `baseVersion`, race, rollback; chưa có hai xác nhận này. Xem [checklist](review-checklist.md).
+
+Lộ trình: hoàn thiện N5 theo ma trận và gate nội dung trước, sau đó N4 → N3 → N2. Cấu trúc kỹ thuật có thể kế thừa; mục tiêu, ví dụ và đáp án mỗi level phải được biên soạn và duyệt riêng.
