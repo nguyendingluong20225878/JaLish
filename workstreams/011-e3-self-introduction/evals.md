@@ -139,7 +139,7 @@ Branch `codex/016-e3-learner-get` từ PR #12 head `1c871a5`; đầu phiên ch�
 
 ## PR draft POST attempt/progress — kế hoạch và bằng chứng working tree 06/12/2026
 
-Đầu phiên: `codex/016-e3-learner-get` ở `8a83279ea31d0ef11e67481ae5e9e6533712cef9` (khớp head PR #13 được bàn giao), một worktree, chỉ `apps/web/dist/` và `artifacts/` untracked; giữ nguyên, không stage. Branch mới `codex/017-e3-attempt-progress` tạo từ đúng SHA đó. Máy không có `gh` CLI nên không đọc được trạng thái CI/PR #13 qua GitHub trong phiên này; CI 4/4 của #13 là thông tin bàn giao, chưa tự xác minh.
+Đầu phiên: `codex/016-e3-learner-get` ở `8a83279ea31d0ef11e67481ae5e9e6533712cef9` (khớp head PR #13 được bàn giao), một worktree, chỉ `apps/web/dist/` và `artifacts/` untracked; giữ nguyên, không stage. Branch mới `codex/017-e3-attempt-progress` tạo từ đúng SHA đó. Máy không có `gh` CLI; sau khi push đã đọc GitHub REST API công khai (không xác thực): PR #13 open, draft, head `8a83279`, check runs của SHA đó 4/4 `success` (`credential-gate`, `backend`, `frontend`, `compose-smoke`). Chưa có PR cho branch mới, nên chưa có CI của nó.
 
 **Kế hoạch eval trước code:** PostgreSQL thật cho Auth 401/403 và profile/direction, ownership A/B (kể cả `userId` giả trong body), replay cùng ID/payload, mất ACK rồi retry, mismatch ID/payload, stale `baseVersion`, race hai attempt mới cùng version với khóa thật, retry cùng ID chạy song song, 410 không ghi, replay sau thu hồi, rollback khi lỗi giữa ghi attempt/answer và progress, GET progress đúng learner, migration fresh/restart/upgrade V7→V9, OpenAPI request/response, log không chứa option/email/token. Không dùng mock DB cho transaction/race.
 
