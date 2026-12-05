@@ -23,3 +23,9 @@ CI của code commit `23c400e`: [run 47474591433](https://github.com/nguyendingl
 Chủ dự án làm Content owner và lập trình viên cho N5 đầu. Được triển khai API/schema trong PR **draft riêng** với fixture test và PostgreSQL thật trước review độc lập. Publisher khác tác giả duyệt học liệu và reviewer kỹ thuật độc lập kiểm Auth/ownership, idempotency, `baseVersion`, race, rollback **trước merge hoặc mời người dùng đăng nhập học thử**; chưa có bằng chứng hai review. Tài liệu lịch sử phía trên phản ánh gate cũ ở thời điểm đó.
 
 Ba repo [tham khảo](../../docs/research/reference-repos-audit.md) chỉ cho luồng/cấu trúc, không nhập học liệu/asset. Unit đầu JA←EN tự biên soạn, ghi tác giả, nguồn tham khảo và quyền từng thành phần; fixture test không trở thành published. Bước tiếp: PR Content CMS một unit/một MCQ revision với migration/OpenAPI/client DTO/PostgreSQL tests, chưa có learner attempt. Hoàn thiện N5 qua gate nội dung rồi lần lượt N4 → N3 → N2, biên soạn/duyệt riêng từng level.
+
+## Triển khai thử trên branch riêng 05/12/2026
+
+PR #11 head `28244e9` vẫn draft, [CI 47478737800](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47478737800) 4/4. Branch mới `codex/015-e3-content-cms` xếp trên head đó: V7 additive, CMS một unit/một MCQ revision, provenance từng thành phần, kiểm Editor/Publisher khác tác giả, pair published, draft isolation và published immutability. Có OpenAPI sinh từ controller và DTO web. `JALISH_LEARNING_LOCAL_PUBLISH_ENABLED` mặc định false; fixture chỉ ở test PostgreSQL, không seed hoặc learner GET/attempt/progress.
+
+Local targeted PostgreSQL sau guard cuối 3/3, full backend 26/26 trước guard refinement cuối; `npm test` 13/13 và `tsc --noEmit` đạt. Secret scan staged và 38 link docs đạt. Xem `evals.md` cho lệnh/giới hạn. Chờ CI của SHA mới, PR draft và review độc lập. Bước code kế tiếp sau Content CMS là learner GET gắn Auth/profile rồi attempt/progress theo 2A/3A trong PR riêng; không tự bắt đầu học thử.

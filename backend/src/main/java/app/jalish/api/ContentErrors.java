@@ -8,7 +8,7 @@ import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
-@RestControllerAdvice(assignableTypes=ContentController.class)
+@RestControllerAdvice(assignableTypes={ContentController.class,LearningContentController.class})
 public class ContentErrors {
     @ExceptionHandler(AuthProblem.class)
     public ResponseEntity<ApiErrorResponse> known(AuthProblem error, HttpServletRequest request) {
