@@ -58,17 +58,18 @@ public class JdbcLearningContentService implements LearningContentService {
             if (option.correct()) correct++;
         }
         if (correct!=1) throw new AuthProblem(400,"INVALID_CORRECT_OPTION");
-        UUID unit=UUID.randomUUID(),revision=UUID.randomUUID(),activity=UUID.randomUUID();
+        UUID unit=UUID.randomUUID(),revision=UUID.randomUUID(),activityId=UUID.randomUUID(),activity=UUID.randomUUID();
         try { db.update("INSERT INTO learning_units(id,slug) VALUES (?,?)",unit,SLUG); }
         catch(DuplicateKeyException ex) { throw new AuthProblem(409,"UNIT_EXISTS"); }
         db.update("""
             INSERT INTO learning_unit_revisions(id,unit_id,revision_no,title_en,objective_en,created_by)
             VALUES (?,?,1,?,?,?)
             """,revision,unit,required(input.titleEn().text()),required(input.objectiveEn().text()),actor);
+        db.update("INSERT INTO learning_activities(id,unit_id) VALUES (?,?)",activityId,unit);
         db.update("""
-            INSERT INTO learning_activity_revisions(id,unit_revision_id,pair_revision_id,activity_type,prompt_en,
-                explanation_en,created_by) VALUES (?,?,?,'single_choice',?,?,?)
-            """,activity,revision,input.pairRevisionId(),required(input.promptEn().text()),
+            INSERT INTO learning_activity_revisions(id,unit_revision_id,activity_id,pair_revision_id,activity_type,prompt_en,
+                explanation_en,created_by) VALUES (?,?,?,?,'single_choice',?,?,?)
+            """,activity,revision,activityId,input.pairRevisionId(),required(input.promptEn().text()),
                 required(input.explanationEn().text()),actor);
         provenance(revision,"title",input.titleEn());
         provenance(revision,"objective",input.objectiveEn());
@@ -194,7 +195,7 @@ public class JdbcLearningContentService implements LearningContentService {
     @Override
     public Published published() {
         var rows=db.query("""
-            SELECT u.id,r.id,a.id,a.pair_revision_id,r.title_en,r.objective_en,a.prompt_en
+            SELECT u.id,r.id,a.activity_id,a.id,a.pair_revision_id,r.title_en,r.objective_en,a.prompt_en
             FROM learning_units u JOIN learning_unit_revisions r ON r.id=u.current_revision_id
             JOIN learning_activity_revisions a ON a.unit_revision_id=r.id
             JOIN pair_revisions p ON p.id=a.pair_revision_id
@@ -207,13 +208,13 @@ public class JdbcLearningContentService implements LearningContentService {
                     SELECT o.id,o.option_text FROM learning_activity_options o
                     WHERE o.activity_revision_id=? ORDER BY o.display_order
                     """,(orow,i)->new PublicOption(UUID.fromString(orow.getString(1)),orow.getString(2)),
-                    UUID.fromString(rs.getString(3)));
+                    UUID.fromString(rs.getString(4)));
                 var attribution=db.query("""
                     SELECT component_key,attribution FROM learning_component_provenance
                     WHERE unit_revision_id=? ORDER BY component_key
                     """,(arow,i)->new PublicAttribution(arow.getString(1),arow.getString(2)),revision);
                 return new Published(UUID.fromString(rs.getString(1)),revision,UUID.fromString(rs.getString(3)),
-                    UUID.fromString(rs.getString(4)),rs.getString(5),rs.getString(6),rs.getString(7),
+                    UUID.fromString(rs.getString(4)),UUID.fromString(rs.getString(5)),rs.getString(6),rs.getString(7),rs.getString(8),
                     options,attribution);
             },SLUG);
         if (rows.isEmpty()) throw new AuthProblem(404,"UNIT_UNAVAILABLE");

@@ -26,7 +26,7 @@ public interface LearningContentService {
                   List<Provenance> provenance, boolean rightsConfirmed) {}
     record PublicOption(UUID id, String text) {}
     record PublicAttribution(String componentKey, String attribution) {}
-    record Published(UUID unitId, UUID unitRevisionId, UUID activityRevisionId, UUID pairRevisionId,
+    record Published(UUID unitId, UUID unitRevisionId, UUID activityId, UUID activityRevisionId, UUID pairRevisionId,
                      String titleEn, String objectiveEn, String promptEn,
                      List<PublicOption> options, List<PublicAttribution> attribution) {}
 }

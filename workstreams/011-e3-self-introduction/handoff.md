@@ -29,3 +29,12 @@ Ba repo [tham khảo](../../docs/research/reference-repos-audit.md) chỉ cho lu
 PR #11 head `28244e9` vẫn draft, [CI 47478737800](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47478737800) 4/4. [PR #12 draft](https://github.com/nguyendingluong20225878/JaLish/pull/12) trên branch `codex/015-e3-content-cms` xếp trên head đó: V7 additive, CMS một unit/một MCQ revision, provenance từng thành phần, kiểm Editor/Publisher khác tác giả, pair published, draft isolation và published immutability. Có OpenAPI sinh từ controller và DTO web. `JALISH_LEARNING_LOCAL_PUBLISH_ENABLED` mặc định false; fixture chỉ ở test PostgreSQL, không seed hoặc learner GET/attempt/progress.
 
 Local targeted PostgreSQL sau guard cuối 3/3, full backend 26/26 trước guard refinement cuối; `npm test` 13/13 và `tsc --noEmit` đạt. Secret scan staged và 38 link docs đạt. Xem `evals.md` cho lệnh/giới hạn. Chờ CI của SHA mới, PR draft và review độc lập. Bước code kế tiếp sau Content CMS là learner GET gắn Auth/profile rồi attempt/progress theo 2A/3A trong PR riêng; không tự bắt đầu học thử.
+
+
+## Learner GET trên branch riêng — 06/12/2026
+
+Branch `codex/016-e3-learner-get` xếp trên PR #12 head `1c871a5`. Thêm V8 logical activity identity, learner GET chỉ đọc published unit Self-introduction, Auth principal + profile đã lưu `en → ja`, response trước submit chỉ prompt/options và attribution công khai, progress khởi tạo `not_started/0/persisted:false`. OpenAPI, DTO web và test PostgreSQL đi cùng. Local publish mặc định khóa, không seed nội dung thật; không có POST attempt/progress hoặc UI kết nối. Test fixture published không phải học liệu đã qua Publisher review.
+
+Full backend sau thay đổi Java/test cuối: `mvn -q test` exit 0, 27/27; `npm test` exit 0, 13/13; `npx tsc --noEmit -p tsconfig.json` exit 0. V8 upgrade có dữ liệu V7 và các case Auth/profile/published/archive/error/response schema trong PostgreSQL thật đã kiểm. Xem `evals.md` để biết lỗi OpenAPI phát hiện và sửa. Secret gate staged exit 0; CI/SHA của PR mới ghi sau push; chưa có review độc lập. `apps/web/dist/` và `artifacts/` untracked được giữ nguyên.
+
+PR nhỏ kế tiếp: POST attempt/progress theo ADR 0006 2A/3A; xác định owner từ JWT, `attemptId` idempotent và payload binding, `baseVersion`, 410 khi revision thu hồi, replay của attempt đã commit, rollback/race PostgreSQL. Cập nhật GET để trả progress đã commit của đúng learner; client/UI chỉ kết nối sau contract và eval. Reviewer độc lập và Publisher khác tác giả vẫn là gate trước merge hoặc học thử.

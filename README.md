@@ -30,7 +30,7 @@ Repo có baseline ADLC, một **prototype/local demo slice** cho unit N5 `Self-i
    Với task giao diện, đọc thêm [hướng dẫn UI/UX cho Codex](docs/uiux/ai-uiux-guide.md).
 2. Đọc ADR và workstream tương ứng với task hiện tại. Với demo N5, dùng [ADR local demo](docs/adr/0002-local-demo-slice.md) và [workstream 001](workstreams/001-n5-slice/intent.md); với Auth/Content, dùng ADR 0004/0005 và workstream 004/005. Copy UI đang là đề xuất thử nghiệm, chưa chốt cho sản phẩm chính thức.
 3. Mỗi task tạo một branch/PR riêng; cập nhật tài liệu, code và test trong cùng thay đổi. Chỉ đánh dấu xong khi có bằng chứng đạt eval.
-4. Auth/Content đã có workstream; Learning, Review, Progress và Release theo backlog E3–E6 của đặc tả vẫn cần lát cắt riêng.
+4. Auth/Content và E3 Self-introduction đã có workstream. E3 tách Content CMS, learner GET, POST attempt/progress và web tích hợp thành các PR draft xếp tầng; Review và Release vẫn cần lát cắt riêng. Learner GET chỉ đọc nội dung published khi local publish được bật; không có học liệu published trong catalog mặc định.
 
 ## Cấu trúc
 

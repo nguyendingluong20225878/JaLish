@@ -12,6 +12,7 @@ public interface AuthService {
     boolean active(UUID user);
     void requireActive(UUID user);
     void requireRole(UUID user,String role);
+    void requireLearningProfile(UUID user,String knownLanguage,String targetLanguage);
     Profile me(UUID user);
     Profile updateMe(UUID user,ProfileUpdate input);
     record Session(String accessToken,String refreshToken) { @Override public String toString() { return "Session[redacted]"; } }
