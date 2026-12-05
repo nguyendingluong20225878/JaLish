@@ -83,3 +83,32 @@ Chủ dự án xác nhận làm Content owner và triển khai kỹ thuật cho 
 | PowerShell `Test-Path -LiteralPath` cho liên kết tương đối trong 10 file thay đổi | 0 | 41/41 đường dẫn tồn tại; chưa kiểm anchors/URL ngoài. |
 
 Các dòng lịch sử ở trên phản ánh gate cũ tại thời điểm ghi. Gate mới có hiệu lực theo ADR 0006; chưa có reviewer độc lập hoặc nội dung published.
+
+## PR draft Content CMS — bằng chứng local 05/12/2026
+
+Branch `codex/015-e3-content-cms` từ PR #11 head `28244e9ed016b5439d231596413b8ab5d06f4525`. Test fixture tạo trong PostgreSQL nhúng của test; code/migration **không seed** unit hoặc asset vào DB thật. Không đăng ký learner GET/attempt/progress; query `published()` nội bộ chỉ dùng để kiểm pointer/draft isolation. `JALISH_LEARNING_LOCAL_PUBLISH_ENABLED` mặc định false; chỉ test đặt true.
+
+| Lệnh/kiểm | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `mvn -B '-Dtest=LearningContentPostgresTest,FoundationMigrationTest' test` (lần đầu) | 1 | Migration V7/restart đạt; test mới thất bại vì assertion tìm chuỗi `explanation` trong JSON bắt cả khóa attribution `componentKey=explanation`. Sửa assertion kiểm trường `explanationEn`, không đổi hành vi API. |
+| Cùng lệnh với Maven 3.9.9 ngoài repo sau sửa assertion | 0 | 3/3 tests, PostgreSQL nhúng 17.11: migration fresh/restart, Content CMS draft/review/publish, self-approval guard, provenance, published pair, rollback, publish race, OpenAPI paths. |
+| `mvn -B test` trước lượt siết guard cuối | 0 | 26/26 tests backend, gồm ArchUnit và Auth/Content cũ. Thay đổi sau đó ở guard migration và bỏ learner GET chỉ được xác nhận bằng targeted run kế tiếp và CI SHA mới; không coi run này là full test của diff cuối. |
+| `npm test` tại `apps/web` | 0 | 13/13 tests; không phải UI E3 tích hợp. |
+| `npx tsc --noEmit -p tsconfig.json` tại `apps/web` | 0 | Client DTO typecheck; không ghi đè `apps/web/dist/`. |
+| `docker info --format '{{.ServerVersion}}'` | 1 | Docker daemon local không có. Maven 3.9.9 cài ngoài repo; local Java 23 biên dịch `release 21`, PostgreSQL nhúng 17.11. CI cần kiểm stack của runner trên SHA mới. |
+
+Reviewer Content/Publisher và reviewer kỹ thuật độc lập vẫn chưa xác nhận; các test chỉ kiểm ràng buộc kỹ thuật, không chấm đúng nghĩa hay quyền thực tế. Cần ghi CI đúng SHA sau push; không lấy CI PR #11 thay thế.
+
+### Kiểm sau khi siết guard và giới hạn PR CMS
+
+| Lệnh/kiểm trên diff cuối trước commit | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `mvn -B '-Dtest=LearningContentPostgresTest,FoundationMigrationTest' test` với Maven 3.9.9 ngoài repo | 0 | 3/3 tests; V7 fresh/restart, guard provenance/pair, no-self-approval, rollback, publish race và OpenAPI request schema. PostgreSQL nhúng 17.11. |
+| `npx tsc --noEmit -p tsconfig.json` tại `apps/web` | 0 | DTO CMS hợp lệ; không ghi đè dist untracked. |
+| `git diff --cached --check` | 0 | Không có whitespace error trong 15 file staged. |
+| `node evals/check-repo-secrets.mjs` sau stage | 0 | Quét file Git tracked gồm migration/test/DTO mới; không phải review bảo mật. |
+| PowerShell `Test-Path -LiteralPath` cho liên kết tương đối trong 6 tài liệu PR code | 0 | 38/38 đường dẫn tồn tại; không kiểm anchors/URL ngoài. |
+
+Không chạy `npm run build` local vì sẽ ghi đè `apps/web/dist/` chưa theo dõi; CI frontend của SHA mới phải xác nhận build. `npm test` 13/13 ở lần trước không chạy lại sau khi chỉ bỏ helper learner GET chưa dùng; TypeScript check đã chạy sau thay đổi đó. Full backend 26/26 là trước guard cuối; CI của SHA mới cần chạy lại toàn bộ.
+
+Sau khi mở [PR #12 draft](https://github.com/nguyendingluong20225878/JaLish/pull/12), bổ sung các negative case: nguồn `external` bị chặn, draft không thể đặt làm current revision, CMS review không Auth trả 401, publish flag mặc định false bị chặn. Chạy lại `mvn -B '-Dtest=LearningContentPostgresTest,FoundationMigrationTest' test` với PostgreSQL nhúng 17.11: **exit 0, 3/3 tests**, không có failure/error. Hai review độc lập vẫn mở; test fixture published chỉ tồn tại trong DB tạm của test.

@@ -43,7 +43,7 @@ class FoundationMigrationTest {
                 statement.executeUpdate("INSERT INTO app_users(id,normalized_email,password_hash) VALUES ('"+legacyId+"','legacy@example.invalid','fixture')");
                 statement.executeUpdate("INSERT INTO user_profiles(user_id,english_level,japanese_level) VALUES ('"+legacyId+"','unknown','N6')");
             }
-            assertEquals(1, flyway(url).migrate().migrationsExecuted, "V6 must upgrade without rewriting legacy data");
+            assertEquals(2, flyway(url).migrate().migrationsExecuted, "V6 and V7 must upgrade without rewriting legacy data");
             assertEquals(1, count(url, "SELECT count(*) FROM user_profiles WHERE english_level='unknown' AND japanese_level='N6'"));
             assertEquals(0, flyway(url).migrate().migrationsExecuted, "Restart must not reapply V6");
             assertTrue(flyway(url).validateWithResult().validationSuccessful);
