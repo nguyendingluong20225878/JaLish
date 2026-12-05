@@ -30,3 +30,12 @@ Endpoint/migration E3, xuất bản unit/học liệu, toàn N5, audio/FSRS, dep
 - Attempt mới trên revision thu hồi `410` và không ghi gì; `baseVersion` lệch `409 STALE_PROGRESS`; hai attempt mới cạnh tranh cùng version chỉ một commit; lỗi giữa các ghi rollback attempt, answer và progress.
 - Mỗi attempt mới commit tăng `progress.version` đúng 1; retry không tăng thêm. Practice không đánh dấu unit hoàn thành hay mastery. GET trả progress đã commit của đúng learner.
 - Migration additive, OpenAPI, client DTO, đặc tả và test PostgreSQL thật đi cùng PR. Không có UI học, FSRS, học liệu thật hoặc mở publish; local publish vẫn mặc định khóa.
+
+
+## Acceptance criteria — PR draft UI học kết nối API sau PR POST
+
+- Account có profile `en → ja` dẫn tới `/learn`. Trang chỉ hiển thị unit/activity lấy từ learner GET. Khi API trả 404 thì hiện "No reviewed unit yet", không có nội dung mẫu và không mở publish.
+- Có đủ các trạng thái loading, 401, 403, 404, lỗi/offline khi tải, activity, submitting, unconfirmed, 409, 410, result và review. Trước ACK không hiện đáp án, explanation hay chữ "saved".
+- `attemptId` và payload đã nộp được giữ qua reload (sessionStorage, gắn user ID, không có token/email); retry dùng đúng ID và payload đó. Lựa chọn bị khóa khi submitting/unconfirmed. Dữ liệu retry bị xóa khi ACK, sign-out, bỏ lượt, hoặc gặp 409/410/400/404.
+- Sau 409/410: learner GET rồi trả lời lại với ID mới; client không tự gửi lại đáp án cũ. Sau 200 hiện `in_progress`, nói rõ không phải hoàn thành unit hay mastery.
+- Bằng chứng tách rõ: test component và ảnh/bàn phím dùng fixture với response giả; contract backend kiểm trên PostgreSQL thật. Auth/browser E2E thật là gate riêng.
