@@ -17,4 +17,4 @@
 | Browser viewport 320/768/1280 CSS px | đã xem | Activity `scrollWidth` 305/753/1265 < viewport; ảnh `artifacts/e3-prototype/activity-{320,768,1280}.jpg`, `unconfirmed-320.jpg`, `result-768.jpg`. Ảnh trong `artifacts/` untracked, không đưa vào PR. |
 | Zoom/text scale 200%, screen reader thực, usability 3–5 người | chưa kiểm | Browser automation không điều khiển zoom đáng tin; AX snapshot không thay thế screen reader. Cần người review thực hiện. |
 
-Đây là prototype offline với ACK mô phỏng; không chứng minh API, Auth, PostgreSQL, quyền hay học liệu được duyệt. Không đánh dấu test của demo là bằng chứng learner/Auth thật. CI SHA mới chờ push.
+Đây là prototype offline với ACK mô phỏng; không chứng minh API, Auth, PostgreSQL, quyền hay học liệu được duyệt. Không đánh dấu test của demo là bằng chứng learner/Auth thật. [PR #11 draft](https://github.com/nguyendingluong20225878/JaLish/pull/11) xếp trên PR #10. CI của head mới phải được kiểm sau commit tài liệu này; không lấy CI của base PR thay thế.
