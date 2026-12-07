@@ -16,6 +16,8 @@ test('plain English and plain Japanese stay a single run', () => {
   expect(splitJapaneseRuns('No Japanese here.')).toEqual([{ text: 'No Japanese here.', ja: false }]);
   expect(splitJapaneseRuns('私は学生です。')).toEqual([{ text: '私は学生です。', ja: true }]);
   expect(splitJapaneseRuns('')).toEqual([]);
+  expect(splitJapaneseRuns('Name 𠮷田 here')).toEqual([
+    { text: 'Name ', ja: false }, { text: '𠮷田', ja: true }, { text: ' here', ja: false }]);
 });
 
 test('each Japanese run is marked lang="ja" for screen readers', () => {

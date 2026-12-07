@@ -138,7 +138,7 @@ export function SelfIntroductionPractice() {
       <p role="alert">{view.code === 'DIRECTION_UNAVAILABLE'
         ? 'This unit is for learning Japanese through English. Your saved profile uses another direction.'
         : view.code === 'PROFILE_INCOMPLETE'
-          ? 'Save your learning profile with English → 日本語 before starting this unit.'
+          ? <>Save your learning profile with English → <span lang="ja">日本語</span> before starting this unit.</>
           : 'This account cannot open learner units.'}</p>
       <p><a href="/account">Open Account</a></p>
     </>}
