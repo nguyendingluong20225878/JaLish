@@ -74,3 +74,106 @@ Head trước lượt: `4333cb1`, chưa có PR, nên chưa có CI. Lượt này 
 - Browser E2E với Auth thật, ảnh 320/768/1280, a11y.
 
 Không đưa FSRS, học liệu thật hay mở publish vào PR UI. Tất cả PR giữ draft; không merge, deploy hay mời học thử.
+
+
+## UI học `/learn` — 06/12/2026
+
+Branch `codex/018-e3-learning-ui` từ nhánh POST `8018296`. Nhánh POST **vẫn chưa có PR draft hoặc CI**; đây là gate mở, nên PR UI không kết luận tích hợp đạt. Đã thêm:
+- `SelfIntroductionPractice` cho route `/learn`, link từ Account khi profile `en → ja`, nav "Learn";
+- bản ghi retry trong sessionStorage gắn user, bị xóa khi sign-out/ACK/bỏ lượt/409/410;
+- `learning.css` chỉ dùng token có sẵn;
+- trang dev-only `learn-fixture.html`;
+- 14 test component mới, và state inventory trong `spec.md`.
+
+Đã sửa lỗi CSS radio bị đẩy lên một dòng ở 320 px và copy "You chose …。." thừa dấu chấm. Kết quả: web 27/27, tsc, build ra thư mục tạm, kiểm Chrome 34 ảnh và bàn phím, contract backend 18/18 (xem `evals.md`).
+
+**Còn mở:**
+1. Mở PR draft cho nhánh POST và nhánh UI, rồi ghi CI đúng SHA.
+2. Auth/browser E2E thật trên môi trường thử riêng (không dùng volume Compose đang chạy), cần nội dung được Publisher duyệt hoặc fixture chỉ trong DB thử.
+3. Kiểm screen reader thật, zoom chữ 200% thật, 3–5 người học.
+4. Chủ dự án chốt ADR 0007 và cách xử lý trường lạ `userId`; chưa được duyệt.
+5. Reviewer Publisher và kỹ thuật độc lập vẫn là gate trước merge hoặc học thử.
+
+Không merge, deploy, mở publish hay mời học thử.
+
+## Browser E2E cô lập và sửa retry khi unit bị thu hồi — 07/12/2026
+
+Tiếp tục `codex/018-e3-learning-ui` tại `0f1e853f11f19fae450c41056502c751d2f71e2f`, xếp trên POST `80182969a10e38da3b7c52ef8f2e354c40438979`. Remote của POST và UI đúng quan hệ với learner GET #13. GitHub REST trả 0 PR và 0 workflow/check run cho từng head. **Gate PR/CI vẫn mở.** Diff UI và tài liệu chỉ nằm ở worktree local của nhánh UI.
+
+Chrome đã chạy register → email verify → login → profile `en → ja` → learner GET → POST → result/review với Spring, PostgreSQL 17.11 và SMTP cục bộ. Hai tài khoản Editor/Publisher tổng hợp riêng thao tác fixture qua CMS. Quyền chỉ gán trong DB thử. Một attempt mới tăng version và thêm một row attempt/answer. Mất ACK hoặc reload rồi retry đúng ID/payload giữ nguyên bộ ba. 409/410 yêu cầu “Reload the unit” để GET mới rồi bắt đầu với radio chưa chọn. Có bằng chứng trực tiếp cho 401/403/404, GET/POST 503 và rollback COMMIT.
+
+Sửa `SelfIntroductionPractice` để xác thực và khôi phục lượt chờ của đúng user trước learner GET. Browser tái hiện lỗi cũ khi unit archive lúc ACK chưa đến. Sau sửa, retry nhận 200 từ snapshot đã commit và progress giữ `6/6/6`. Gắn `lang="ja"` cho tên ngôn ngữ đích trong màn học. Web 27/27, build, audit, service worker, backend 37/37 và các gate liên quan exit 0. [Evals](evals.md#chrome-auth-api-và-postgresql-cô-lập--07122026) có lệnh, exit code, ảnh 320/768/1280 CSS px, Chrome page zoom 200% và phạm vi đã kiểm qua fixture/backend.
+
+Tiến trình thử đã dừng, xác minh không còn listener ở các cổng thử. Compose của người dùng, `apps/web/dist/` và `artifacts/` giữ nguyên. Thư mục tạm còn trên đĩa do chính sách thực thi chặn lệnh dọn đệ quy.
+
+**Còn mở** gồm hai PR draft xếp tầng và CI của đúng SHA sau khi có PR, screen reader thực, usability 3–5 người, [ADR 0007](../../docs/adr/0007-learning-history-retention.md), quyết định trường lạ `userId`, Publisher học liệu thật và reviewer kỹ thuật độc lập.
+
+## Bàn giao diff UI và hai PR draft — 07/12/2026
+
+Diff UI giữ thứ tự Auth → khôi phục lượt chờ của đúng user → learner GET khi cần unit hiện tại. Hai test reload kiểm ACK, ID/payload và bản ghi của user khác. Web 28/28, backend 37/37 trên PostgreSQL nhúng, build, audit, service worker và các gate repo đạt với giới hạn ghi trong [evals](evals.md#rà-diff-trước-khi-push-ui--07122026). Chrome E2E dùng Auth, Spring và PostgreSQL thật. Học liệu và Publisher đều tổng hợp trong DB thử. Publisher học liệu và reviewer kỹ thuật độc lập vẫn cần ký review.
+
+Tại lần kiểm trước push, hai nhánh chưa có PR hoặc run CI. Môi trường thiếu công cụ có quyền tạo draft PR. Mở POST trước rồi UI, chọn **Create draft pull request** ở mỗi trang so sánh.
+
+### POST draft
+
+Base `codex/016-e3-learner-get` · head `codex/017-e3-attempt-progress` (`80182969a10e38da3b7c52ef8f2e354c40438979`). [Mở compare POST](https://github.com/nguyendingluong20225878/JaLish/compare/codex/016-e3-learner-get...codex/017-e3-attempt-progress?expand=1)
+
+**Tiêu đề** `feat(e3): add idempotent practice attempts and progress`
+
+Thêm POST attempt cho một MCQ và migration V9 additive. Chủ attempt lấy từ Auth principal. Attempt mới kiểm `baseVersion` và ghi attempt, answer, progress trong một transaction. Retry đúng ID/payload replay kết quả đã commit, kể cả sau thu hồi. Attempt mới trên revision thu hồi trả 410. GET đọc progress đã commit của đúng learner và giữ đáp án ngoài response trước submit. OpenAPI và DTO đi cùng thay đổi. Backend 37/37 trên PostgreSQL nhúng, gồm ownership, race, version, replay và rollback kể cả lỗi lúc COMMIT. Khi rollback ứng dụng, giữ schema additive và lịch sử đã ghi. Chờ CI của PR, quyết định xử lý trường lạ `userId`, ADR 0007 và review kỹ thuật độc lập.
+
+### UI draft
+
+Base `codex/017-e3-attempt-progress` · head `codex/018-e3-learning-ui`. [Mở compare UI](https://github.com/nguyendingluong20225878/JaLish/compare/codex/017-e3-attempt-progress...codex/018-e3-learning-ui?expand=1)
+
+**Tiêu đề** `feat(e3): connect learner practice and recover unconfirmed attempts`
+
+Nối Account → `/learn` → MCQ → kết quả/review theo contract POST. Sau mất ACK và reload, Auth xác định user trước khi UI khôi phục bản ghi chờ, kể cả khi unit vừa thu hồi. Retry gửi đúng `attemptId` và payload. Đáp án, giải thích và trạng thái đã lưu chỉ hiện sau ACK. Chrome với Auth/Spring/PostgreSQL cô lập xác nhận retry sau archive trả 200 và bộ đếm giữ `6/6/6`. Test component (API mock) kiểm thứ tự khôi phục, chờ ACK và bản ghi của tài khoản khác. Web 28/28 và build đạt. Chờ CI của PR, screen reader thực, thử với 3–5 người học và review độc lập.
+
+Khi cả hai PR đã mở, ghi URL, head SHA, run ID và kết luận theo từng job vào đây và `evals.md`. Giữ draft đến khi qua các gate. ADR 0007 và lựa chọn xử lý `userId` lạ cần chủ dự án quyết định. Thử với người học diễn ra sau các gate phát hành theo ADR 0006.
+
+## Trạng thái trước khi mở PR — 07/12/2026
+
+Hai URL nhận được vẫn là trang compare. `git ls-remote origin` exit 0 xác nhận POST ở `80182969a10e38da3b7c52ef8f2e354c40438979` và UI ở `dd43607658574588702bc2953d4a3ea834243032`. Truy vấn PR, Actions và Checks công khai bằng PowerShell exit 0, HTTP 200. GitHub trả 0 PR và 0 run/check cho hai nhánh ở các SHA này. Lần đọc REST tiếp theo chạm giới hạn lượt đọc (exit 1). Kiểm lại qua Git vẫn chỉ thấy PR #1–#13 (exit 0). Cả hai chưa có PR URL, run ID hoặc kết quả bốn job. Trang compare POST dùng base `codex/016-e3-learner-get`. Trang compare UI dùng base `codex/017-e3-attempt-progress`. Trình duyệt kết nối chưa khả dụng. Xem [evals.md](evals.md) cho lệnh, kết quả và giới hạn.
+
+- **POST** có bằng chứng kỹ thuật local trên PostgreSQL cho ownership, idempotency, `baseVersion`, race, 410 và rollback, gồm lỗi tại COMMIT. Gate CI và review độc lập vẫn mở.
+- **UI** có test component và Chrome E2E với Auth, Spring và PostgreSQL cô lập cho hành trình E3, gồm khôi phục sau mất ACK và thu hồi unit. Gate CI, screen reader và review độc lập vẫn mở.
+
+## Hai draft PR có CI đạt — 07/12/2026
+
+| PR | Base · SHA | Head · SHA | CI tại head |
+|---|---|---|---|
+| [POST #14](https://github.com/nguyendingluong20225878/JaLish/pull/14) · Draft | `codex/016-e3-learner-get` · `8a83279ea31d0ef11e67481ae5e9e6533712cef9` | `codex/017-e3-attempt-progress` · `80182969a10e38da3b7c52ef8f2e354c40438979` | [Run 47807967507](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47807967507) · 4/4 |
+| [UI #15](https://github.com/nguyendingluong20225878/JaLish/pull/15) · Draft | `codex/017-e3-attempt-progress` · `80182969a10e38da3b7c52ef8f2e354c40438979` | `codex/018-e3-learning-ui` · `dd43607658574588702bc2953d4a3ea834243032` | [Run 47808044094](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47808044094) · 4/4 |
+
+Cả hai run hoàn tất với `credential-gate`, `backend`, `frontend` và `compose-smoke` đều `success`. GitHub REST qua `Invoke-WebRequest` exit 0, HTTP 200 cho PR, run và job. `git ls-remote origin` exit 0 xác nhận branch ref và PR ref. Chi tiết lệnh, job ID, cảnh báo deprecation và giới hạn ở [evals.md](evals.md#ci-đã-xác-minh-trên-hai-draft-pr--07122026). Tại lần đối chiếu 18:24, các SHA trong bảng là head hiện hành và hai file ghi kết quả còn ở worktree local. GitHub CI và Chrome E2E trước đó cung cấp bằng chứng kỹ thuật cho hai head đã ghi.
+
+| Gate | POST | UI |
+|---|---|---|
+| [ADR 0007](../../docs/adr/0007-learning-history-retention.md) | Proposed. Chờ thời hạn lưu giữ và cách xóa hoặc ẩn danh learning history. | Phụ thuộc quyết định về learning history trước khi learner thật ghi attempt. |
+| Trường lạ `userId` | Chờ chọn bỏ qua hoặc trả `400`. Server hiện lấy chủ attempt từ Auth principal. | Chờ contract POST chốt. Request UI chỉ gửi sáu trường đã đặc tả. |
+| Screen reader thực | Áp dụng ở PR UI. | Còn mở. Bằng chứng hiện có là bàn phím và cây accessibility trong Chrome. |
+| Thử với 3–5 người học | Gate chung của E3 trước khi đánh giá lát cắt với người học. | Chưa có kết quả thử. Chỉ thực hiện sau các gate cho phép học thử. |
+| Publisher duyệt học liệu thật | Chờ Publisher có năng lực EN/JA và khác tác giả xác nhận. | Chờ cùng hồ sơ duyệt cho học liệu mà UI sẽ hiển thị. |
+| Reviewer kỹ thuật độc lập | Chờ ký xác nhận Auth/ownership, idempotency, `baseVersion`, race, 410 và rollback. | Chờ ký xác nhận luồng Auth, cách ly tài khoản, khôi phục attempt và ranh giới hiển thị sau ACK. |
+
+Publisher tổng hợp trong DB thử chỉ kiểm luồng CMS với fixture. Việc duyệt học liệu thật và review kỹ thuật độc lập vẫn mở theo T002/T003. CI và kiểm fixture cũng chưa xác nhận screen reader hoặc kết quả thử với người học.
+
+### Quyết định cần chủ dự án chốt
+
+| Quyết định | Lựa chọn | Khuyến nghị kỹ thuật |
+|---|---|---|
+| ADR 0007 | **A** tách danh tính, giữ UUID tombstone và snapshot. **B** xóa attempt, answer, progress sau hạn qua đường vận hành có quyền và audit. **C** tách danh tính khi xóa tài khoản và xóa attempt quá hạn theo lịch. | Ưu tiên **A** nếu chính sách thị trường cho phép giữ dữ liệu đã tách và kiểm chứng được UUID, request hash cùng backup không còn truy ngược danh tính. Cân nhắc **B** nếu phải xóa bản ghi. Chọn **C** khi có yêu cầu hạn lưu cho cả tài khoản đang hoạt động. Dùng 30 ngày trong system spec làm mốc đề xuất để xác nhận, giữ cửa sổ idempotency tối thiểu 30 ngày. |
+| Trường lạ `userId` trong POST | **A** tiếp tục bỏ qua trường dư. **B** trả `400 INVALID_ATTEMPT` cho mọi trường ngoài sáu trường đã đặc tả, riêng endpoint attempt. Cả hai lấy owner từ Auth principal. | Ưu tiên **B** trước pilot. UI hiện gửi đúng sáu trường và phản hồi rõ giúp phát hiện client gửi sai. Nếu chọn B, đồng bộ OpenAPI `additionalProperties: false`, DTO, spec và test PostgreSQL để xác nhận request bị từ chối không ghi dữ liệu, đồng thời giữ coverage replay và ownership. |
+
+Với ADR 0007, cần chốt thị trường áp dụng, người chịu trách nhiệm, thời hạn cho tài khoản đang hoạt động và sau yêu cầu xóa, dữ liệu tổng hợp được giữ, quyền thao tác, audit và xử lý backup. Sau khi có quyết định, thiết kế đường export/xóa trong workstream riêng và kiểm trên PostgreSQL. ADR vẫn Proposed.
+
+### Lát cắt N5 kế tiếp
+
+Chuẩn bị một revision Self-introduction JA←EN ở trạng thái draft cho đúng một mục tiêu tự giới thiệu và một MCQ theo một sense. Ghi tác giả, nguồn và quyền cho ví dụ, prompt, đáp án, từng distractor và giải thích. Chuẩn bị cùng [checklist reviewer](review-checklist.md) để Publisher khác tác giả và reviewer kỹ thuật độc lập có thể review đúng revision/SHA. Kiểm screen reader thực cho đường nộp, chờ ACK và retry trên môi trường cô lập. Các nội dung này giữ ở phạm vi chuẩn bị trước học thử.
+
+## UI trên base POST strict request — 07/12/2026
+
+[PR #15](https://github.com/nguyendingluong20225878/JaLish/pull/15) được rebase trong worktree riêng lên POST `ce474de0aef957b19e0d7bc13a784b0991b3405f`, đã đạt [run 47815083372](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47815083372) 4/4. So sánh với head UI cũ `ad0389d` xác nhận toàn bộ mã web giữ nguyên và request vẫn gửi sáu trường. Web 28/28, backend 38/38 và build local đạt. [Lệnh và giới hạn](evals.md#ui-xếp-lại-trên-post-strict-request--07122026)
+
+Worktree `codex/019-e3-self-introduction-content-draft` vẫn ở `ad0389d` với packet và ADR đang sửa local. Đồng bộ nó với head UI mới ở lượt content sau. Giữ hai PR Draft. Publisher, reviewer kỹ thuật độc lập, screen reader thực và thử với người học còn mở.

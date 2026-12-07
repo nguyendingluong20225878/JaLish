@@ -64,6 +64,26 @@ Phần này cụ thể hóa contract ở trên cho PR POST. Các điểm **(cầ
 - **Progress:** mỗi attempt mới commit tăng `version` đúng 1 và đặt `state=in_progress`; không có `completed` hay mastery trong PR này. GET đọc progress đã commit của principal: chưa có hàng → `not_started/0/persisted:false`, có hàng → `in_progress/version/persisted:true`.
 - **Lưu giữ:** V9 dùng FK không cascade tới `app_users` và trigger cấm UPDATE/DELETE attempt/answer. Chủ dự án ưu tiên xóa có kiểm soát khi đủ điều kiện, theo hướng B. Giữ UUID và `request_hash` sau khi tách email có thể vẫn cho phép liên kết lại. Thị trường, thời hạn giữ, backup và kết quả replay sau xóa còn mở trong [ADR 0007 Proposed](../../docs/adr/0007-learning-history-retention.md).
 
+## UI học kết nối API — PR draft sau POST (06/12/2026)
+
+Route `/learn` (Workspace) dùng `authApi.me()` để xác định user hiện tại. Nếu có bản ghi retry của user này, UI khôi phục màn chờ xác nhận trước learner GET vì POST vẫn có thể replay kết quả đã commit khi unit đã thu hồi. Khi bắt đầu lượt mới, UI gọi learner GET. POST attempt dùng `authApi.authenticated` (bearer trong bộ nhớ, refresh bằng cookie HttpOnly, CSRF header). Account chỉ hiện link khi profile là `en → ja`.
+
+| State | Trigger | Hiển thị/hành động |
+|---|---|---|
+| loading | mở trang hoặc tải lại | `status` "Loading…" |
+| signed-out | 401 (refresh lỗi) | link Account; giữ bản ghi retry gắn user |
+| profile-needed | 403 `PROFILE_INCOMPLETE`/`DIRECTION_UNAVAILABLE`/`FORBIDDEN` | giải thích + link Account |
+| unavailable | 404 khi GET | "No reviewed unit yet"; không có nội dung mẫu |
+| load-error/offline | 503 hoặc mất mạng khi GET | thử lại; không gọi là empty |
+| unit → activity | GET 200 | objective, progress thật (`Not started` / `In progress · N saved practice attempts`); MCQ fieldset/radio |
+| offline trước submit | `navigator.onLine=false` | giữ lựa chọn, không gửi, không tạo bản ghi retry |
+| submitting | POST đang chạy | khóa radio; lưu bản ghi retry **trước** khi gửi; không hiện đáp án |
+| unconfirmed | 503, lỗi mạng, mất phản hồi, hoặc reload khi user hiện tại còn bản ghi | khóa; "Retry to check" cùng ID/payload, kể cả khi unit hiện đã thu hồi; "Discard this attempt" xóa bản ghi ở browser rồi tải unit hiện tại |
+| conflict/retired/changed | 409 / 410 / 400 hoặc 404 khi POST | xóa bản ghi, "Reload the unit" → GET → trả lời lại với ID mới |
+| result → review | 200 | đúng/sai bằng chữ và ký hiệu, đáp án đúng, explanation, "Practice saved by the server · In progress… not unit completion or mastery"; review đọc lại snapshot đã chấm |
+
+Bản ghi retry nằm ở `sessionStorage` `jalish.learning.pendingAttempt` (schema 1): user ID, activity ID, prompt/options đã chấm và request sáu trường; không có token hay email. Bản ghi bị xóa khi ACK, sign-out (kể cả khi logout lỗi), bỏ lượt hoặc 409/410/400/404. Bản ghi của user khác bị bỏ. Đóng tab sẽ mất bản ghi; khi đó GET sẽ cho biết lần nộp đã commit hay chưa qua `progress.version`. Focus chuyển tới tiêu đề mỗi khi đổi state; thông báo dùng `status`/`alert`; chữ Nhật đánh dấu `lang="ja"`.
+
 ## Gate thử nghiệm và phát hành
 
 Chủ dự án là Content owner và lập trình viên cho lát cắt N5 đầu; có thể code API/schema E3 trong PR draft với PostgreSQL thật và fixture **chỉ trong test**. PR #11 vẫn chỉ có prototype/contract. Nội dung thật tự biên soạn JA←EN phải ghi tác giả, nguồn tham khảo, quyền sử dụng từng prompt/option/distractor/explanation; [ba repo tham khảo](../../docs/research/reference-repos-audit.md) chỉ cho pattern, không tự cấp quyền sao chép asset. Không đưa fixture lên learner catalog. Trước merge hoặc mời người dùng học thử cần Publisher khác tác giả duyệt nội dung và reviewer kỹ thuật độc lập kiểm Auth/ownership, idempotency, `baseVersion`, race, rollback; chưa có hai xác nhận này. Xem [checklist](review-checklist.md).

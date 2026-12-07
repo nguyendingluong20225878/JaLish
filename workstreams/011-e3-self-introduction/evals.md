@@ -197,3 +197,158 @@ Kết quả rà:
 - **Lưu giữ:** V9 chưa có đường xóa (FK không cascade + trigger bất biến). Đã viết [ADR 0007 Proposed](../../docs/adr/0007-learning-history-retention.md); chưa chọn thời hạn, chưa xóa dữ liệu.
 
 Giới hạn: vẫn chưa có CI cho head mới; chưa có Compose smoke/migration restart local (stack demo của người dùng đang chạy); không có Auth/browser E2E hay UI. Revision 2 dựng bằng SQL, chưa qua API CMS vì API đó chưa có.
+
+
+## PR draft UI học `/learn` — bằng chứng working tree 06/12/2026
+
+Đầu lượt: `codex/017-e3-attempt-progress` ở `80182969a10e38da3b7c52ef8f2e354c40438979`, trùng `origin`; một worktree; chỉ `apps/web/dist/` và `artifacts/` untracked. GitHub API công khai: **0 PR và 0 check run** cho SHA này. **Gate mở:** nhánh POST chưa có PR draft hay CI, nên PR UI này không kết luận tích hợp đã đạt. Branch UI `codex/018-e3-learning-ui` tạo từ đúng SHA đó. Diff không đụng `backend/`.
+
+**Hai loại bằng chứng, không gộp:**
+- (1) *Fixture*: test component vitest/jsdom với response giả, và kiểm Chrome headless qua CDP trên trang dev `learn-fixture.html` (response giả, banner "UI fixture"). Không phải Auth end-to-end.
+- (2) *API/PostgreSQL thật*: test contract backend có sẵn của GET/POST.
+
+| Lệnh/kiểm | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `npm test` tại `apps/web` (lần đầu sau khi thêm test) | 1 | 25/27: hai assertion `radio.disabled` sai vì input trong `<fieldset disabled>` không tự có thuộc tính `disabled`. Đã thêm `disabled` cho từng radio. |
+| `npm test` / `npx vitest run` (nhiều lần ngay sau đó) | 1 | Mọi suite, kể cả suite không đụng tới, báo "Vitest failed to find the current suite/runner" lúc load. Không có tiến trình vitest nào sót lại; package không đổi từ 19/11. Đã chuyển `node_modules/.vitest-cache` sang scratchpad nhưng lần chạy ngay sau vẫn lỗi; các lần sau tự hết. **Chưa xác định nguyên nhân**; nghi do môi trường, không do code. |
+| `npm test` (ba lần liên tiếp, gồm lần sau thay đổi cuối) | 0 | 5 files, **27/27**: 14 test mới cho `SelfIntroductionPractice` (404 không có nội dung; 401/403/503; chưa ACK thì chưa hiện đáp án/explanation/"saved"; mất ACK → khóa và retry cùng ID/payload ba lần; reload khôi phục đúng user và bỏ bản ghi user khác; 409 stale/reused và 410 → GET lại, không gửi lại, ID mới, baseVersion mới; offline trước submit không gửi; bỏ lượt xóa bản ghi; storage không có token/email) và Workspace sign-out xóa bản ghi retry. Dùng fixture. |
+| `npx tsc --noEmit -p tsconfig.json` | 0 | Typecheck gồm trang fixture. |
+| `npx vite build --outDir <scratchpad>/web-dist-ui --emptyOutDir` | 0 | Build production ra thư mục tạm, không ghi đè `apps/web/dist/`. Trong output không có trang fixture hay chuỗi "UI fixture". |
+| `node <scratchpad>/learn-ui-check.mjs` (Chrome 64-bit headless, CDP, Vite dev `127.0.0.1:5199`) lần 1–2 | 1 | Lỗi ở script: lần 1, bản ghi `hang` còn lại khiến reload hiện đúng "Not confirmed yet" (hành vi đúng) nên script không tìm thấy nút; lần 2, reload chạy đua với bước chờ. Đã sửa script để xóa sessionStorage trước khi điều hướng, và thêm kiểm reload. |
+| Cùng script, lần 3 | 0 | Ảnh `activity-320` cho thấy **lỗi CSS thật**: trong `<form>`, rule `.workspace-panel form label/input` làm radio chiếm cả dòng, căn giữa và chữ đậm. Đã sửa bằng selector cụ thể hơn trong `learning.css`. |
+| Cùng script sau sửa CSS và copy (lần cuối) | 0 | 34 ảnh ở `artifacts/e3-learning-ui/` (untracked, không đưa vào PR): unit/activity/result/review ở 320/768/1280 và 1280@200% (640 CSS px, DPR 2); submitting/unconfirmed/409/410 ở 320 và 1280@200%; 404/401/403/503 ở 320 và 1280; reload-restored. **Không có tràn ngang** (`scrollWidth ≤ innerWidth` ở mọi ảnh). Trước submit/ACK không có đáp án/explanation/"saved"; submitting/unconfirmed khóa radio; `status`/`alert` đúng. Reload khi đang submitting: cùng `attemptId` và payload, radio đã chọn và bị khóa, storage không có token/email/`@`. |
+| Bàn phím trong Chrome thật (CDP `Input.dispatchKeyEvent`) | 0 | Focus nằm ở H1 khi load. Tab tới "Start practice", Enter → focus H1 activity. Tab tới radio, ArrowDown đổi lựa chọn, Space giữ. Tab tới Submit, Enter → focus H1 "Not quite". Outline focus `solid 3px` trên control và option. |
+| `mvn -B -q '-Dtest=LearningAttemptPostgresTest,LearningContentPostgresTest,FoundationMigrationTest,ArchitectureTest' test` | 0 | Contract backend trên PostgreSQL nhúng 17.11: Attempt 10/10, Content 1/1, Migration 3/3, Architecture 4/4. Backend không đổi so với nhánh POST. |
+
+Đã xem ảnh activity-320 (trước và sau sửa), unconfirmed-320, result-768, review-1280@200% và unavailable-320. Lần đầu chụp unavailable, font web chưa tải xong nên dùng font dự phòng; đó là thời điểm tải font, không phải lỗi layout.
+
+**Giới hạn:** chưa có Auth/browser E2E thật (đăng nhập, refresh cookie, CSRF, POST tới Spring/PostgreSQL), vì nhánh POST chưa có CI, catalog mặc định khóa publish và stack Compose của người dùng không được restart hoặc áp migration. Zoom 200% chỉ là mô phỏng bằng viewport/DPR, chưa phải zoom chữ của trình duyệt. Chưa thử screen reader thật hay 3–5 người học. Đóng tab sẽ mất bản ghi retry (sessionStorage). Không có ảnh chụp với API thật.
+
+## Chrome, Auth, API và PostgreSQL cô lập — 07/12/2026
+
+### Hai nhánh PR và CI
+
+`git status --short`, `git branch --show-current`, `git worktree list`, `git log -12 --oneline --decorate` và `git ls-remote --heads origin ...` đều exit 0. Một worktree trên `codex/018-e3-learning-ui` tại head bàn giao, khớp remote. Lúc bắt đầu chỉ có `apps/web/dist/` và `artifacts/` untracked. Hai thư mục được giữ nguyên.
+
+| Lát cắt | Base dự kiến xác nhận qua Git | Head | PR / CI tại đúng head |
+|---|---|---|---|
+| POST | `codex/016-e3-learner-get` · `8a83279ea31d0ef11e67481ae5e9e6533712cef9` (PR #13 open/draft) | `codex/017-e3-attempt-progress` · `80182969a10e38da3b7c52ef8f2e354c40438979` | 0 PR, 0 workflow run, 0 check run, 0 commit status |
+| UI | `codex/017-e3-attempt-progress` · `80182969a10e38da3b7c52ef8f2e354c40438979` | `codex/018-e3-learning-ui` · `0f1e853f11f19fae450c41056502c751d2f71e2f` | 0 PR, 0 workflow run, 0 check run, 0 commit status |
+
+GitHub REST công khai trả HTTP 200 cho `pulls?state=all&head=...`, `actions/runs?head_sha=...`, `commits/{sha}/check-runs` và `commits/{sha}/status`, kể cả lần kiểm lại sau browser eval. GitHub trả `pending` với danh sách commit status rỗng. Gate PR/CI mở cho cả hai nhánh. Bằng chứng cuối áp dụng cho diff UI local trên `0f1e853`. Git blob code `489c184883eb076ba6736532f77c325591519b4c`, blob test `d3f3be96d53c70892fbf227ef69c196e7794a17c`. Head và remote giữ nguyên.
+
+### Môi trường và lệnh kiểm
+
+- `docker context show` exit 0 (`desktop-linux`). `docker compose ls --all`, `docker ps -a`, `docker volume ls` và `docker network ls` exit 1 vì pipe Docker Engine không hoạt động. `infra/compose.yaml` khai báo web `5173`, Mailpit `8025`, DB nội bộ `5432` và logical volume `jalish_demo_db`. Môi trường thử dùng tiến trình native loopback với data directory mới dưới `%TEMP%\jalish-e3-browser-0f1e853-e076801f`, độc lập với project, volume và cấu hình Compose có sẵn.
+- `python stack.py` (qua `recreate.ps1` khi dựng lại) exit 0. Kiểm `Get-NetTCPConnection -State Listen` và bind thử các cổng trước khi khởi động. Lượt cuối dùng PostgreSQL `56281`, Spring `56282`, Vite `56283`, SMTP `56284`, inbox trong bộ nhớ `56285`, tất cả ở `127.0.0.1`. PostgreSQL 17.11 (Zonky Windows), DB `jalish_e3_e076801f`. Đối chiếu `SHOW data_directory` trước khi migrate hay ghi fixture. Flyway áp dụng V1–V9 và catalog ban đầu trống. Backend chạy Maven 3.9.9 và JDK 23 với target Java 21. Compose của người dùng giữ nguyên. Sau khi dừng, kiểm lại toàn bộ cổng thử và thấy 0 listener. Chính sách thực thi chặn lệnh dọn đệ quy thư mục tạm. Thư mục còn trên đĩa, file cấu hình kết nối sinh riêng đã được bỏ.
+- Hai tài khoản tổng hợp `@example.invalid` riêng cho Editor và Publisher đi qua Auth và CMS HTTP để tạo/gửi duyệt/approve/publish fixture. Quyền chỉ gán trong DB cô lập. Learner là tài khoản tổng hợp thứ ba. SMTP chỉ nhận thư cục bộ. Fixture revision 2 dùng SQL qua guard V7/V8 vì CMS chưa có API tạo revision 2. Các bước này kiểm đường kỹ thuật publish/thu hồi fixture.
+
+| Lệnh | Exit | Kết quả |
+|---|---:|---|
+| `mvn -o -B -q -f <scratch>/source/backend/pom.xml -Pimage -Dmaven.test.skip=true package` | 0 | Jar mới từ `git archive HEAD backend`. Lượt đầu `-DskipTests` exit 1 vì profile `image` bỏ test dependencies nhưng vẫn biên dịch test. Đổi lệnh rồi build lại. |
+| `node <scratch>/browser.mjs` trước sửa UI | 1 | Tái hiện mất đường retry khi POST đã commit, browser thiếu ACK, unit bị archive rồi reload. UI đi vào trạng thái empty qua GET 404 dù bản ghi retry còn. Các lần dựng harness trước đó cũng phát hiện lỗi script ở Account reload, câu SQL đếm answer, CSRF của CMS và relay 409. Không dùng các lần đó làm bằng chứng đạt. |
+| `node <scratch>/browser.mjs` sau sửa UI và kiểm ảnh cuối | 0 | Chrome 158 headless với profile tạm, Spring và PostgreSQL thật. Lượt cuối bắt đầu từ catalog trống. |
+| `mvn -o -B -q -f <scratch>/source/backend/pom.xml test` | 0 | 37/37 trên PostgreSQL nhúng 17.11, gồm Attempt 10, Content 1, Migration 3, Architecture 4. Contract kiểm thêm ownership, CSRF, race `baseVersion`, replay và rollback. Không dùng URL test DB kế thừa. |
+| `npm ci --prefer-offline --no-audit`, `npm test`, `node evals/service-worker-cache.mjs`, `npm run build`, `npm audit --audit-level=moderate` | 0 mỗi lệnh | Bản sao web có diff UI cuối. 27/27, service worker gate và TypeScript/Vite build đạt, audit báo 0 lỗ hổng. Output build ở bản sao tạm. |
+| `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs`, `node evals/check-compose-required-env.mjs`, `git diff --check codex/017-e3-attempt-progress` | 0 mỗi lệnh | Secret tests 5/5, scan file tracked, Compose kiểm biến bắt buộc ở CLI và whitespace đạt. Compose smoke/migration restart còn mở trong CI. |
+
+### Kết quả đối chiếu browser và DB
+
+Bộ ba trong bảng là `(progress.version, số attempt, số answer)` của learner. Khi chưa có progress row, giá trị đầu là 0.
+
+| Kiểm trong Chrome với backend thật | Kết quả |
+|---|---|
+| Auth, Account và GET 401/403/404 | Register 202 → SMTP → verify 200 → login 200 → refresh cookie và profile PUT 200 `en → ja` → link Account vào `/learn`. Learner GET chưa đăng nhập trả 401. UI nhận refresh 401 và hướng dẫn đăng nhập. GET trả 403 `PROFILE_INCOMPLETE` trước lưu profile, 404 `UNIT_UNAVAILABLE` trước publish fixture. Bộ ba `0/0/0`. |
+| GET 503 rồi 200 | Đổi tên bảng learning trong DB thử để gây lỗi đọc thật, phục hồi bảng rồi chọn “Try again”. GET 200 có `no-store`, progress 0 và không có trường đáp án đúng/giải thích. |
+| Submit đầu và result/review | POST 200 có ACK. Bộ ba `0/0/0 → 1/1/1`. Đáp án, giải thích và trạng thái lưu xuất hiện ở result/review sau ACK. |
+| Reload khi chờ ACK | Chrome giữ lại phản hồi POST 200 từ Spring sau commit. DB đạt `2/2/2`. Khi chờ, UI khóa radio và chưa hiện đáp án/giải thích/thông báo đã lưu. Reload hiển thị “Not confirmed yet”. Retry gửi đúng ID và cả payload, replay 200 giống response ban đầu, DB giữ `2/2/2`. |
+| Mất phản hồi khi tab vẫn mở | Sau POST thực và commit, Chrome chặn phản hồi với lỗi kết nối. UI báo chưa xác nhận. Retry đúng payload trả 200 và giữ `3/3/3`. |
+| POST 503 và rollback | Constraint trigger deferred chỉ trong test DB huỷ COMMIT. Spring trả 503 `DEPENDENCY_UNAVAILABLE`. UI chờ xác nhận, DB giữ `3/3/3`. Bỏ trigger rồi retry đúng ID/payload. Commit một lần thành `4/4/4`. |
+| 409 stale và 410 retired | Một POST khác commit version 5. Request browser cũ nhận 409 `STALE_PROGRESS`. Revision 2 làm request trên revision 1 nhận 410 `CONTENT_RETIRED`. Cả hai hiển thị alert. Nút “Reload the unit” GET version/revision mới, bỏ chọn radio, không tự POST. Khi learner chọn và nộp trên revision 2, request có ID mới và baseVersion 5. |
+| Reload sau archive khi ACK thất lạc | Backend đã commit lượt revision 2 (`6/6/6`). Sau archive + reload, UI xác thực rồi phục hồi bản ghi chờ của đúng user trước learner GET. Retry cùng ID/payload trả 200 và giữ `6/6/6`. “Practise again” tiếp theo gọi GET, nhận 404 và hiện catalog trống. |
+
+**Ảnh và accessibility.** 23 PNG và `browser-final.log` ở `%USERPROFILE%/.codex/visualizations/2026/12/07/01a25002-c6cd-7fc0-b0d8-e2119d4d3d50/jalish-e3-2026-12-07/`, mã harness ở thư mục con `harness/`. Xem `screens/activity-320.png`, `result-768.png`, `review-1280.png`, `410-retired.png`, `unconfirmed-archived-unit.png` và `activity-browser-zoom-200.png`. Unit/activity/result/review đều chụp ở 320/768/1280 CSS px. Đã kiểm bề rộng document và panel. Đặt **page zoom 200%** qua Chrome Appearance, cùng cửa sổ vật lý 1280 px, viewport thực 1262 → 631 CSS px, visual viewport scale 1. Ảnh CDP lấy toàn bộ bề mặt 1262 × 1304 px, thấy nút submit có focus và không tràn ngang. Đã kiểm Tab/Enter, radio ArrowDown/Space, focus H1/radio/submit, tên group/radio tiếng Nhật trong cây accessibility, `lang="ja"`, `status` và `alert`. UI vẫn dùng các token/component hiện có.
+
+**Giới hạn.** `DIRECTION_UNAVAILABLE`, nhánh `409 IDEMPOTENCY_KEY_REUSED`, bỏ lượt và offline trước click submit có bằng chứng UI bằng fixture/component test. Chưa chạy các biến thể UI đó qua browser với API thật trong lượt này. Contract backend riêng kiểm lỗi quyền/hướng, ID/payload, ownership và concurrency. Accessibility dùng DOM/cây AX và bàn phím Chrome. Còn thiếu screen reader thực và thử với 3–5 người học. Retry record còn giới hạn theo tab. ADR 0007 vẫn Proposed, quyết định trường lạ `userId`, Publisher học liệu thật và reviewer kỹ thuật độc lập đều còn mở.
+
+## Rà diff trước khi push UI — 07/12/2026
+
+Rà đúng bảy file tracked trên nhánh UI, từ head `0f1e853f11f19fae450c41056502c751d2f71e2f`. Mã chạy giữ blob `489c184883eb076ba6736532f77c325591519b4c` của lần Chrome E2E ở trên. Đã đối chiếu `browser-final.log` và xem lại ảnh chờ ACK sau archive ở 320 CSS px và activity ở page zoom 200%. Bài test component mở rộng giữ Auth/ACK ở trạng thái chờ để kiểm thứ tự xác thực, bỏ qua learner GET khi còn lượt chờ của đúng user, giữ nguyên ID/payload, và chỉ hiện kết quả khi có ACK. Test riêng xác nhận bản ghi của user khác bị bỏ, learner GET vẫn chạy và UI không gửi lại POST của người đó.
+
+| Lệnh | Exit | Kết quả và phạm vi |
+|---|---:|---|
+| `npm test` tại `apps/web` | 0 | 28/28 trong 5 file. Test component dùng jsdom và API mock, gồm reload sau thu hồi, ACK và ownership của bản ghi retry. |
+| `npm run build -- --outDir <thư mục tạm mới>` | 1 | Sandbox chặn esbuild đọc cấu hình với config loader mặc định. |
+| `npm run build -- --configLoader runner --outDir <thư mục tạm mới>` | 0 | TypeScript và Vite production build đạt. Không ghi vào `apps/web/dist/`. |
+| `node evals/service-worker-cache.mjs` tại `apps/web` | 0 | Kiểm cache offline shell bằng harness của repo. |
+| `mvn -o -B -q -f <bản sao tạm>/backend/pom.xml test` | 1 | Maven trong sandbox không đọc được dependency Spring Boot từ cache mặc định. |
+| `mvn -o -B -q -Dmaven.repo.local=<cache cục bộ> -f <bản sao tạm>/backend/pom.xml test` | 0 | 37/37, gồm 10 test attempt. Backend trùng head POST `80182969a10e38da3b7c52ef8f2e354c40438979`. Maven 3.9.9, Java 23 target 21, PostgreSQL nhúng 17.11. Kiểm ownership, idempotency, `baseVersion`, race, replay, response trước submit và rollback, gồm lỗi tại COMMIT. Bỏ `JALISH_TEST_DB_URL` trong tiến trình test để dùng DB cô lập. |
+| `npm audit --audit-level=moderate --fetch-retries=0` | 1 | Lượt sandbox không kết nối được registry. |
+| `npm audit --audit-level=moderate --fetch-retries=0 --cache ../../.npm-cache` với quyền mạng | 0 | Registry báo 0 lỗ hổng cho lockfile hiện tại. |
+| `node --test evals/check-repo-secrets.test.mjs` và `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | 5/5 gate tests, scan file Git tracked. |
+| `node evals/check-compose-required-env.mjs` | 1 trong sandbox, 0 ngoài sandbox | Compose CLI cần truy cập bản cài của người dùng. Lần chạy sau xác nhận hành vi với key thiếu và key tổng hợp qua `config --quiet`. Không khởi container. |
+| `git diff --check codex/017-e3-attempt-progress` và `git diff --cached --check` | 0 mỗi lệnh | Kiểm whitespace theo base UI và theo index. |
+
+Compose smoke và migration restart của workflow vẫn cần runner CI. Chrome E2E ở mục trên dùng Spring, PostgreSQL và Auth thật, với học liệu và tài khoản tổng hợp trong DB thử. Trang `/learn-fixture.html` và test component mô phỏng response. Tài khoản Publisher tổng hợp chỉ xác nhận đường đi kỹ thuật qua CMS. Review học liệu độc lập vẫn mở.
+
+GitHub REST công khai trước push trả 0 PR, 0 workflow run và 0 check run cho POST `80182969a10e38da3b7c52ef8f2e354c40438979` và head UI cũ `0f1e853f11f19fae450c41056502c751d2f71e2f`. Commit status tổng hợp là `pending` với danh sách status rỗng. Chưa có URL PR hoặc run ID để ghi. Khi có PR, đối chiếu `base.ref`, `head.sha`, trạng thái draft và bốn job `credential-gate`, `backend`, `frontend`, `compose-smoke` của đúng run. Ghi PR URL, head SHA, run ID, kết quả và giới hạn vào mục này và `handoff.md`.
+
+## Đối chiếu trước khi mở draft PR — 07/12/2026
+
+Kiểm GitHub công khai lúc 18:02 (UTC+7). Hai URL nhận được dẫn tới trang compare. GitHub REST liệt kê PR đến #13, draft learner GET. Các nhánh POST và UI có đúng SHA yêu cầu trên origin. Git xác nhận quan hệ xếp tầng. Vẫn thiếu PR để xác nhận `base.ref` thực tế, trạng thái draft và CI.
+
+| Lát cắt | Base theo compare | Head trên origin | PR URL / run ID | `credential-gate` | `backend` | `frontend` | `compose-smoke` |
+|---|---|---|---|---|---|---|---|
+| POST | `codex/016-e3-learner-get` | `codex/017-e3-attempt-progress` · `80182969a10e38da3b7c52ef8f2e354c40438979` | Chưa có / chưa có | Chưa có run | Chưa có run | Chưa có run | Chưa có run |
+| UI | `codex/017-e3-attempt-progress` | `codex/018-e3-learning-ui` · `dd43607658574588702bc2953d4a3ea834243032` | Chưa có / chưa có | Chưa có run | Chưa có run | Chưa có run | Chưa có run |
+
+| Lệnh hoặc truy vấn | Exit / HTTP | Kết quả và giới hạn |
+|---|---|---|
+| `git status --short`, `git branch --show-current`, `git worktree list`, `git log -12 --oneline --decorate` | 0 mỗi lệnh | Một worktree UI ở `dd43607`. Lúc bắt đầu chỉ có `apps/web/dist/` và `artifacts/` untracked. |
+| `git ls-remote origin` với ba ref nhánh và `refs/pull/1[3456789]/head` | 0 | Ba SHA của origin khớp local. Trong phạm vi PR được kiểm chỉ có ref #13. |
+| `git merge-base --is-ancestor <base> <head>` và `git rev-list --left-right --count <base>...<head>` cho từng cặp | 0 mỗi lệnh | POST hơn GET 3 commit. UI hơn POST 2 commit. Cả hai base đều là tổ tiên của head. |
+| `Invoke-RestMethod` với `pulls?state=all&head=<owner:branch>` | 0 / 200 cho mỗi nhánh | 0 PR cho head branch POST và UI của repo. |
+| `Invoke-WebRequest` với `pulls?state=all` và `pulls/{number}` | 0 / 200 cho danh sách và #13, 404 cho #14 và #15 | Đối chiếu danh sách toàn repo và PR learner GET đang draft. |
+| `Invoke-WebRequest` với `actions/runs?head_sha=<sha>&event=pull_request` và `commits/<sha>/check-runs` | 0 / 200 cho cả hai truy vấn ở mỗi SHA | Mỗi SHA có 0 workflow run và 0 check run. Chưa có job log để chẩn đoán hay kết luận CI. |
+| Truy vấn lại bằng `Invoke-RestMethod`, rồi `git ls-remote origin 'refs/pull/*/head'` | 1 và 0 | REST công khai chạm giới hạn lượt đọc. Git vẫn chỉ thấy các PR #1–#13 và không có PR ref trỏ tới hai SHA cần kiểm. |
+| `git diff --check` và `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Kiểm diff tài liệu và scan file Git tracked. |
+
+Bằng chứng kỹ thuật đã có cho POST là 37/37 backend tests trên PostgreSQL nhúng 17.11, gồm 10 test attempt. UI có 28/28 web tests và Chrome E2E trước đó với Auth, Spring và PostgreSQL cô lập. Test component và trang fixture UI mô phỏng response. E2E dùng tài khoản Publisher tổng hợp để đi qua luồng CMS trong DB thử. Duyệt học liệu cần Publisher thật. Lượt này chỉ cập nhật tài liệu và không chạy lại browser E2E, chụp ảnh, can thiệp Compose hay sửa code. Bảng gate cho từng PR nằm trong [handoff.md](handoff.md).
+
+## CI đã xác minh trên hai draft PR — 07/12/2026
+
+Đối chiếu lúc 18:24 (UTC+7). GitHub REST trả `state=open` và `draft=true` trên cả hai PR. Các SHA của base/head khớp ref trên `origin`. Hai run `demo-slice` là attempt 1, event `pull_request`, liên kết với đúng số PR và head SHA. Mỗi job đều có cùng `head_sha` với run và kết luận `completed/success`.
+
+| PR | Base · SHA | Head · SHA | Run ID và kết quả |
+|---|---|---|---|
+| [POST #14](https://github.com/nguyendingluong20225878/JaLish/pull/14) | `codex/016-e3-learner-get` · `8a83279ea31d0ef11e67481ae5e9e6533712cef9` | `codex/017-e3-attempt-progress` · `80182969a10e38da3b7c52ef8f2e354c40438979` | [47807967507](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47807967507) · 4/4 |
+| [UI #15](https://github.com/nguyendingluong20225878/JaLish/pull/15) | `codex/017-e3-attempt-progress` · `80182969a10e38da3b7c52ef8f2e354c40438979` | `codex/018-e3-learning-ui` · `dd43607658574588702bc2953d4a3ea834243032` | [47808044094](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47808044094) · 4/4 |
+
+| Job | POST #14 | UI #15 | Phạm vi bước đã đạt trên runner |
+|---|---|---|---|
+| `credential-gate` | success · `146590706386` | success · `146590972325` | Secret gate và test của gate, Compose required-env, whitespace theo base PR. |
+| `backend` | success · `146590826993` | success · `146591098506` | `mvn -B test` với Java 21 và PostgreSQL 17.12. |
+| `frontend` | success · `146590826916` | success · `146591098507` | `npm ci`, audit, web test, service worker cache và production build. |
+| `compose-smoke` | success · `146590826922` | success · `146591098548` | Compose build, demo/auth smoke, structured logs, migration restart, readiness và DB outage contract. |
+
+| Lệnh hoặc truy vấn | Exit / HTTP | Kết quả |
+|---|---|---|
+| `git status --short`, `git branch --show-current`, `git worktree list`, `git log -12 --oneline --decorate` | 0 mỗi lệnh | Worktree UI tại `dd43607`. Hai diff tài liệu local đã được rà, cùng hai thư mục untracked có từ trước. |
+| `git ls-remote origin` với ba branch ref và `refs/pull/14/head`, `refs/pull/15/head` | 0 | Xác nhận các SHA hiện hành của base và head. |
+| `Invoke-WebRequest` với `pulls/{number}`, `actions/runs?head_sha=<sha>&event=pull_request` và `actions/runs/{run_id}/attempts/1/jobs` | 0 / 200 | Đọc trạng thái Draft, run của từng PR, job ID và kết luận từng bước. |
+| `git diff --check`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Gate local cho phần cập nhật tài liệu. |
+
+Hai run có cảnh báo deprecation về action dùng Node.js 20 và `actions/setup-java@v4`. Cả bốn job của mỗi run vẫn đạt. Tại lần đối chiếu 18:24, phần tài liệu ghi kết quả còn ở worktree local. CI trong bảng áp dụng cho các head đã ghi. Compose chạy ở runner CI riêng và dùng smoke scripts của repo. Browser E2E với Auth/Spring/PostgreSQL cô lập, fixture UI mô phỏng response và review học liệu là các nguồn bằng chứng riêng. Lượt đối chiếu này không chạy lại E2E. Publisher tổng hợp chỉ kiểm workflow CMS trong DB thử. Screen reader thực, Publisher khác tác giả, reviewer kỹ thuật độc lập và thử với 3–5 người học còn mở.
+
+## UI xếp lại trên POST strict request — 07/12/2026
+
+POST [run 47815083372](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47815083372) đạt 4/4 ở `ce474de0aef957b19e0d7bc13a784b0991b3405f`. Xác minh origin trước rebase: head UI cũ `ad0389d0752d8dc224c8118a9b6da4f05b614635`, base POST mới `ce474de0aef957b19e0d7bc13a784b0991b3405f`. Rebase ba commit UI trong worktree riêng, không có conflict. `git range-diff` xác nhận các patch UI được giữ, với ngữ cảnh lưu giữ trong spec cập nhật theo base. `git diff --exit-code ad0389d HEAD -- apps/web` và `git diff --exit-code ce474de HEAD -- backend` đều exit 0. Payload UI vẫn gồm sáu trường.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git ls-remote --heads origin`, `git rebase --onto ce474de 8018296`, `git merge-base --is-ancestor ce474de HEAD`, `git range-diff` hai dải commit | 0 mỗi lệnh | Đúng nhánh, đúng base POST đã qua CI. Worktree content giữ mốc cũ. |
+| `npm ci --prefer-offline --no-audit`, `npm test`, `node evals/service-worker-cache.mjs`, `npm run build -- --configLoader runner --outDir <dist trong worktree UI>`, `npm audit --audit-level=moderate` | 0 mỗi lệnh | Web 28/28, service worker và build đạt, audit báo 0 lỗ hổng. Dist build nằm trong worktree UI riêng. |
+| `mvn -o -B -q -Dmaven.repo.local=<cache cục bộ> test` trong `backend/` | 0 | Backend 38/38 với PostgreSQL nhúng 17.11. |
+| `git diff --check`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace và scoped secret gate. |
+
+Lượt này kiểm hợp đồng và build sau rebase. Chưa chạy lại E2E hay kiểm screen reader. Các gate Publisher, reviewer độc lập và thử với 3–5 người học vẫn mở.
