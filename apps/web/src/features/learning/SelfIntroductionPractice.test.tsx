@@ -175,6 +175,8 @@ test.each([
   [409, 'STALE_PROGRESS', 'Your progress changed'],
   [409, 'IDEMPOTENCY_KEY_REUSED', 'Your progress changed'],
   [410, 'CONTENT_RETIRED', 'This question has changed'],
+  [400, 'INVALID_ATTEMPT', 'Your progress changed'],
+  [404, 'ACTIVITY_UNAVAILABLE', 'Your progress changed'],
 ])('%i %s reloads the unit and asks for a new answer without resending the old one', async (status, code, heading) => {
   const load = vi.spyOn(learningUnitApi, 'selfIntroduction').mockResolvedValueOnce(unit(1)).mockResolvedValue(unit(2));
   const submit = vi.spyOn(learningUnitApi, 'submitAttempt').mockRejectedValueOnce(new AuthApiError(code, status));
@@ -194,6 +196,36 @@ test.each([
   expect(await screen.findByRole('heading', { name: 'Correct' })).toBeTruthy();
   expect(submit.mock.calls[1][1].attemptId).not.toBe(submit.mock.calls[0][1].attemptId);
   expect(submit.mock.calls[1][1].baseVersion).toBe(2);
+});
+
+test.each([
+  [401, 'UNAUTHORIZED', 'Sign in to practise'],
+  [403, 'PROFILE_INCOMPLETE', 'Your learning profile is needed'],
+])('POST %i %s shows its own state and keeps the pending attempt for a retry after sign-in', async (status, code, heading) => {
+  vi.spyOn(learningUnitApi, 'selfIntroduction').mockResolvedValue(unit());
+  const submit = vi.spyOn(learningUnitApi, 'submitAttempt').mockRejectedValueOnce(new AuthApiError(code, status));
+  await openActivity();
+  fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }));
+  expect(await screen.findByRole('heading', { name: heading })).toBeTruthy();
+  expect(submit).toHaveBeenCalledTimes(1);
+  expect(stored()).toContain(submit.mock.calls[0][1].attemptId);
+  expect(document.body.textContent).not.toMatch(/Correct answer|Use は|saved by the server/);
+});
+
+test('Japanese inside English unit copy and credits is marked lang="ja"', async () => {
+  const mixed = unit();
+  mixed.titleEn = 'Self-introduction 自己紹介';
+  mixed.objectiveEn = 'Say です politely.';
+  mixed.activity.prompt = 'Which sentence uses 学生?';
+  mixed.activity.attribution = [{ componentKey: 'prompt', text: 'JaLish 編集部' }];
+  vi.spyOn(learningUnitApi, 'selfIntroduction').mockResolvedValue(mixed);
+  render(<SelfIntroductionPractice />);
+  await screen.findByRole('button', { name: 'Start practice' });
+  const marked = () => [...document.querySelectorAll('[lang="ja"]')].map(node => node.textContent);
+  expect(marked()).toEqual(expect.arrayContaining(['自己紹介', 'です']));
+  fireEvent.click(screen.getByRole('button', { name: 'Start practice' }));
+  await screen.findByRole('button', { name: 'Submit answer' });
+  expect(marked()).toEqual(expect.arrayContaining(['自己紹介', '学生', '編集部']));
 });
 
 test('offline before submit keeps the choice and sends nothing', async () => {

@@ -156,26 +156,26 @@ export function SelfIntroductionPractice() {
     </>}
 
     {view.kind === 'unit' && unit && <>
-      <Heading focusKey="unit">{unit.titleEn}</Heading>
-      <p className="learn-objective">{unit.objectiveEn}</p>
+      <Heading focusKey="unit"><MixedLanguageText text={unit.titleEn} /></Heading>
+      <p className="learn-objective"><MixedLanguageText text={unit.objectiveEn} /></p>
       <p className="learn-progress">{progressText}</p>
       <div className="workspace-actions"><button onClick={() => setView({ kind: 'activity', offlineNotice: false })}>Start practice</button></div>
     </>}
 
     {view.kind === 'activity' && unit && <form onSubmit={event => { event.preventDefault(); submit(); }}>
-      <Heading focusKey="activity">{unit.titleEn}</Heading>
-      <p className="learn-prompt" id="learn-prompt">{unit.activity.prompt}</p>
+      <Heading focusKey="activity"><MixedLanguageText text={unit.titleEn} /></Heading>
+      <p className="learn-prompt" id="learn-prompt"><MixedLanguageText text={unit.activity.prompt} /></p>
       <OptionList legend="Choose one answer" options={unit.activity.options} selected={selected}
         disabled={false} onSelect={setSelected} />
       {view.offlineNotice && <p role="alert" className="learn-notice">You are offline. Your choice is kept; submit again when you are back online.</p>}
       <div className="workspace-actions"><button type="submit" disabled={!selected}>Submit answer</button></div>
       {unit.activity.attribution.length > 0 && <details className="learn-credits"><summary>Credits</summary>
-        <ul>{unit.activity.attribution.map(item => <li key={item.componentKey}>{item.text}</li>)}</ul></details>}
+        <ul>{unit.activity.attribution.map(item => <li key={item.componentKey}><MixedLanguageText text={item.text} /></li>)}</ul></details>}
     </form>}
 
     {(view.kind === 'submitting' || view.kind === 'unconfirmed') && <>
       <Heading focusKey={view.kind}>{view.kind === 'submitting' ? 'Saving your answer' : 'Not confirmed yet'}</Heading>
-      <p className="learn-prompt">{view.pending.prompt}</p>
+      <p className="learn-prompt"><MixedLanguageText text={view.pending.prompt} /></p>
       <OptionList legend="Your submitted answer" options={view.pending.options}
         selected={view.pending.request.selectedOptionId} disabled />
       {view.kind === 'submitting'
@@ -220,7 +220,7 @@ export function SelfIntroductionPractice() {
       </>;
       return <>
         <Heading focusKey="review">Review</Heading>
-        <p className="learn-prompt">{pending.prompt}</p>
+        <p className="learn-prompt"><MixedLanguageText text={pending.prompt} /></p>
         <ul className="learn-review">{pending.options.map(option => <li key={option.id}>
           <span lang="ja" className="learn-ja">{option.text}</span>
           {option.id === result.correctOptionId && <strong> Correct answer</strong>}
