@@ -131,3 +131,43 @@ Base `codex/017-e3-attempt-progress` · head `codex/018-e3-learning-ui`. [Mở c
 Nối Account → `/learn` → MCQ → kết quả/review theo contract POST. Sau mất ACK và reload, Auth xác định user trước khi UI khôi phục bản ghi chờ, kể cả khi unit vừa thu hồi. Retry gửi đúng `attemptId` và payload. Đáp án, giải thích và trạng thái đã lưu chỉ hiện sau ACK. Chrome với Auth/Spring/PostgreSQL cô lập xác nhận retry sau archive trả 200 và bộ đếm giữ `6/6/6`. Test component (API mock) kiểm thứ tự khôi phục, chờ ACK và bản ghi của tài khoản khác. Web 28/28 và build đạt. Chờ CI của PR, screen reader thực, thử với 3–5 người học và review độc lập.
 
 Khi cả hai PR đã mở, ghi URL, head SHA, run ID và kết luận theo từng job vào đây và `evals.md`. Giữ draft đến khi qua các gate. ADR 0007 và lựa chọn xử lý `userId` lạ cần chủ dự án quyết định. Thử với người học diễn ra sau các gate phát hành theo ADR 0006.
+
+## Trạng thái trước khi mở PR — 07/12/2026
+
+Hai URL nhận được vẫn là trang compare. `git ls-remote origin` exit 0 xác nhận POST ở `80182969a10e38da3b7c52ef8f2e354c40438979` và UI ở `dd43607658574588702bc2953d4a3ea834243032`. Truy vấn PR, Actions và Checks công khai bằng PowerShell exit 0, HTTP 200. GitHub trả 0 PR và 0 run/check cho hai nhánh ở các SHA này. Lần đọc REST tiếp theo chạm giới hạn lượt đọc (exit 1). Kiểm lại qua Git vẫn chỉ thấy PR #1–#13 (exit 0). Cả hai chưa có PR URL, run ID hoặc kết quả bốn job. Trang compare POST dùng base `codex/016-e3-learner-get`. Trang compare UI dùng base `codex/017-e3-attempt-progress`. Trình duyệt kết nối chưa khả dụng. Xem [evals.md](evals.md) cho lệnh, kết quả và giới hạn.
+
+- **POST** có bằng chứng kỹ thuật local trên PostgreSQL cho ownership, idempotency, `baseVersion`, race, 410 và rollback, gồm lỗi tại COMMIT. Gate CI và review độc lập vẫn mở.
+- **UI** có test component và Chrome E2E với Auth, Spring và PostgreSQL cô lập cho hành trình E3, gồm khôi phục sau mất ACK và thu hồi unit. Gate CI, screen reader và review độc lập vẫn mở.
+
+## Hai draft PR có CI đạt — 07/12/2026
+
+| PR | Base · SHA | Head · SHA | CI tại head |
+|---|---|---|---|
+| [POST #14](https://github.com/nguyendingluong20225878/JaLish/pull/14) · Draft | `codex/016-e3-learner-get` · `8a83279ea31d0ef11e67481ae5e9e6533712cef9` | `codex/017-e3-attempt-progress` · `80182969a10e38da3b7c52ef8f2e354c40438979` | [Run 47807967507](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47807967507) · 4/4 |
+| [UI #15](https://github.com/nguyendingluong20225878/JaLish/pull/15) · Draft | `codex/017-e3-attempt-progress` · `80182969a10e38da3b7c52ef8f2e354c40438979` | `codex/018-e3-learning-ui` · `dd43607658574588702bc2953d4a3ea834243032` | [Run 47808044094](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47808044094) · 4/4 |
+
+Cả hai run hoàn tất với `credential-gate`, `backend`, `frontend` và `compose-smoke` đều `success`. GitHub REST qua `Invoke-WebRequest` exit 0, HTTP 200 cho PR, run và job. `git ls-remote origin` exit 0 xác nhận branch ref và PR ref. Chi tiết lệnh, job ID, cảnh báo deprecation và giới hạn ở [evals.md](evals.md#ci-đã-xác-minh-trên-hai-draft-pr--07122026). Tại lần đối chiếu 18:24, các SHA trong bảng là head hiện hành và hai file ghi kết quả còn ở worktree local. GitHub CI và Chrome E2E trước đó cung cấp bằng chứng kỹ thuật cho hai head đã ghi.
+
+| Gate | POST | UI |
+|---|---|---|
+| [ADR 0007](../../docs/adr/0007-learning-history-retention.md) | Proposed. Chờ thời hạn lưu giữ và cách xóa hoặc ẩn danh learning history. | Phụ thuộc quyết định về learning history trước khi learner thật ghi attempt. |
+| Trường lạ `userId` | Chờ chọn bỏ qua hoặc trả `400`. Server hiện lấy chủ attempt từ Auth principal. | Chờ contract POST chốt. Request UI chỉ gửi sáu trường đã đặc tả. |
+| Screen reader thực | Áp dụng ở PR UI. | Còn mở. Bằng chứng hiện có là bàn phím và cây accessibility trong Chrome. |
+| Thử với 3–5 người học | Gate chung của E3 trước khi đánh giá lát cắt với người học. | Chưa có kết quả thử. Chỉ thực hiện sau các gate cho phép học thử. |
+| Publisher duyệt học liệu thật | Chờ Publisher có năng lực EN/JA và khác tác giả xác nhận. | Chờ cùng hồ sơ duyệt cho học liệu mà UI sẽ hiển thị. |
+| Reviewer kỹ thuật độc lập | Chờ ký xác nhận Auth/ownership, idempotency, `baseVersion`, race, 410 và rollback. | Chờ ký xác nhận luồng Auth, cách ly tài khoản, khôi phục attempt và ranh giới hiển thị sau ACK. |
+
+Publisher tổng hợp trong DB thử chỉ kiểm luồng CMS với fixture. Việc duyệt học liệu thật và review kỹ thuật độc lập vẫn mở theo T002/T003. CI và kiểm fixture cũng chưa xác nhận screen reader hoặc kết quả thử với người học.
+
+### Quyết định cần chủ dự án chốt
+
+| Quyết định | Lựa chọn | Khuyến nghị kỹ thuật |
+|---|---|---|
+| ADR 0007 | **A** tách danh tính, giữ UUID tombstone và snapshot. **B** xóa attempt, answer, progress sau hạn qua đường vận hành có quyền và audit. **C** tách danh tính khi xóa tài khoản và xóa attempt quá hạn theo lịch. | Ưu tiên **A** nếu chính sách thị trường cho phép giữ dữ liệu đã tách và kiểm chứng được UUID, request hash cùng backup không còn truy ngược danh tính. Cân nhắc **B** nếu phải xóa bản ghi. Chọn **C** khi có yêu cầu hạn lưu cho cả tài khoản đang hoạt động. Dùng 30 ngày trong system spec làm mốc đề xuất để xác nhận, giữ cửa sổ idempotency tối thiểu 30 ngày. |
+| Trường lạ `userId` trong POST | **A** tiếp tục bỏ qua trường dư. **B** trả `400 INVALID_ATTEMPT` cho mọi trường ngoài sáu trường đã đặc tả, riêng endpoint attempt. Cả hai lấy owner từ Auth principal. | Ưu tiên **B** trước pilot. UI hiện gửi đúng sáu trường và phản hồi rõ giúp phát hiện client gửi sai. Nếu chọn B, đồng bộ OpenAPI `additionalProperties: false`, DTO, spec và test PostgreSQL để xác nhận request bị từ chối không ghi dữ liệu, đồng thời giữ coverage replay và ownership. |
+
+Với ADR 0007, cần chốt thị trường áp dụng, người chịu trách nhiệm, thời hạn cho tài khoản đang hoạt động và sau yêu cầu xóa, dữ liệu tổng hợp được giữ, quyền thao tác, audit và xử lý backup. Sau khi có quyết định, thiết kế đường export/xóa trong workstream riêng và kiểm trên PostgreSQL. ADR vẫn Proposed.
+
+### Lát cắt N5 kế tiếp
+
+Chuẩn bị một revision Self-introduction JA←EN ở trạng thái draft cho đúng một mục tiêu tự giới thiệu và một MCQ theo một sense. Ghi tác giả, nguồn và quyền cho ví dụ, prompt, đáp án, từng distractor và giải thích. Chuẩn bị cùng [checklist reviewer](review-checklist.md) để Publisher khác tác giả và reviewer kỹ thuật độc lập có thể review đúng revision/SHA. Kiểm screen reader thực cho đường nộp, chờ ACK và retry trên môi trường cô lập. Các nội dung này giữ ở phạm vi chuẩn bị trước học thử.

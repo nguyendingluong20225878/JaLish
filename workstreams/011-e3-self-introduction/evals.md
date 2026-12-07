@@ -292,3 +292,50 @@ Rà đúng bảy file tracked trên nhánh UI, từ head `0f1e853f11f19fae450c41
 Compose smoke và migration restart của workflow vẫn cần runner CI. Chrome E2E ở mục trên dùng Spring, PostgreSQL và Auth thật, với học liệu và tài khoản tổng hợp trong DB thử. Trang `/learn-fixture.html` và test component mô phỏng response. Tài khoản Publisher tổng hợp chỉ xác nhận đường đi kỹ thuật qua CMS. Review học liệu độc lập vẫn mở.
 
 GitHub REST công khai trước push trả 0 PR, 0 workflow run và 0 check run cho POST `80182969a10e38da3b7c52ef8f2e354c40438979` và head UI cũ `0f1e853f11f19fae450c41056502c751d2f71e2f`. Commit status tổng hợp là `pending` với danh sách status rỗng. Chưa có URL PR hoặc run ID để ghi. Khi có PR, đối chiếu `base.ref`, `head.sha`, trạng thái draft và bốn job `credential-gate`, `backend`, `frontend`, `compose-smoke` của đúng run. Ghi PR URL, head SHA, run ID, kết quả và giới hạn vào mục này và `handoff.md`.
+
+## Đối chiếu trước khi mở draft PR — 07/12/2026
+
+Kiểm GitHub công khai lúc 18:02 (UTC+7). Hai URL nhận được dẫn tới trang compare. GitHub REST liệt kê PR đến #13, draft learner GET. Các nhánh POST và UI có đúng SHA yêu cầu trên origin. Git xác nhận quan hệ xếp tầng. Vẫn thiếu PR để xác nhận `base.ref` thực tế, trạng thái draft và CI.
+
+| Lát cắt | Base theo compare | Head trên origin | PR URL / run ID | `credential-gate` | `backend` | `frontend` | `compose-smoke` |
+|---|---|---|---|---|---|---|---|
+| POST | `codex/016-e3-learner-get` | `codex/017-e3-attempt-progress` · `80182969a10e38da3b7c52ef8f2e354c40438979` | Chưa có / chưa có | Chưa có run | Chưa có run | Chưa có run | Chưa có run |
+| UI | `codex/017-e3-attempt-progress` | `codex/018-e3-learning-ui` · `dd43607658574588702bc2953d4a3ea834243032` | Chưa có / chưa có | Chưa có run | Chưa có run | Chưa có run | Chưa có run |
+
+| Lệnh hoặc truy vấn | Exit / HTTP | Kết quả và giới hạn |
+|---|---|---|
+| `git status --short`, `git branch --show-current`, `git worktree list`, `git log -12 --oneline --decorate` | 0 mỗi lệnh | Một worktree UI ở `dd43607`. Lúc bắt đầu chỉ có `apps/web/dist/` và `artifacts/` untracked. |
+| `git ls-remote origin` với ba ref nhánh và `refs/pull/1[3456789]/head` | 0 | Ba SHA của origin khớp local. Trong phạm vi PR được kiểm chỉ có ref #13. |
+| `git merge-base --is-ancestor <base> <head>` và `git rev-list --left-right --count <base>...<head>` cho từng cặp | 0 mỗi lệnh | POST hơn GET 3 commit. UI hơn POST 2 commit. Cả hai base đều là tổ tiên của head. |
+| `Invoke-RestMethod` với `pulls?state=all&head=<owner:branch>` | 0 / 200 cho mỗi nhánh | 0 PR cho head branch POST và UI của repo. |
+| `Invoke-WebRequest` với `pulls?state=all` và `pulls/{number}` | 0 / 200 cho danh sách và #13, 404 cho #14 và #15 | Đối chiếu danh sách toàn repo và PR learner GET đang draft. |
+| `Invoke-WebRequest` với `actions/runs?head_sha=<sha>&event=pull_request` và `commits/<sha>/check-runs` | 0 / 200 cho cả hai truy vấn ở mỗi SHA | Mỗi SHA có 0 workflow run và 0 check run. Chưa có job log để chẩn đoán hay kết luận CI. |
+| Truy vấn lại bằng `Invoke-RestMethod`, rồi `git ls-remote origin 'refs/pull/*/head'` | 1 và 0 | REST công khai chạm giới hạn lượt đọc. Git vẫn chỉ thấy các PR #1–#13 và không có PR ref trỏ tới hai SHA cần kiểm. |
+| `git diff --check` và `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Kiểm diff tài liệu và scan file Git tracked. |
+
+Bằng chứng kỹ thuật đã có cho POST là 37/37 backend tests trên PostgreSQL nhúng 17.11, gồm 10 test attempt. UI có 28/28 web tests và Chrome E2E trước đó với Auth, Spring và PostgreSQL cô lập. Test component và trang fixture UI mô phỏng response. E2E dùng tài khoản Publisher tổng hợp để đi qua luồng CMS trong DB thử. Duyệt học liệu cần Publisher thật. Lượt này chỉ cập nhật tài liệu và không chạy lại browser E2E, chụp ảnh, can thiệp Compose hay sửa code. Bảng gate cho từng PR nằm trong [handoff.md](handoff.md).
+
+## CI đã xác minh trên hai draft PR — 07/12/2026
+
+Đối chiếu lúc 18:24 (UTC+7). GitHub REST trả `state=open` và `draft=true` trên cả hai PR. Các SHA của base/head khớp ref trên `origin`. Hai run `demo-slice` là attempt 1, event `pull_request`, liên kết với đúng số PR và head SHA. Mỗi job đều có cùng `head_sha` với run và kết luận `completed/success`.
+
+| PR | Base · SHA | Head · SHA | Run ID và kết quả |
+|---|---|---|---|
+| [POST #14](https://github.com/nguyendingluong20225878/JaLish/pull/14) | `codex/016-e3-learner-get` · `8a83279ea31d0ef11e67481ae5e9e6533712cef9` | `codex/017-e3-attempt-progress` · `80182969a10e38da3b7c52ef8f2e354c40438979` | [47807967507](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47807967507) · 4/4 |
+| [UI #15](https://github.com/nguyendingluong20225878/JaLish/pull/15) | `codex/017-e3-attempt-progress` · `80182969a10e38da3b7c52ef8f2e354c40438979` | `codex/018-e3-learning-ui` · `dd43607658574588702bc2953d4a3ea834243032` | [47808044094](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47808044094) · 4/4 |
+
+| Job | POST #14 | UI #15 | Phạm vi bước đã đạt trên runner |
+|---|---|---|---|
+| `credential-gate` | success · `146590706386` | success · `146590972325` | Secret gate và test của gate, Compose required-env, whitespace theo base PR. |
+| `backend` | success · `146590826993` | success · `146591098506` | `mvn -B test` với Java 21 và PostgreSQL 17.12. |
+| `frontend` | success · `146590826916` | success · `146591098507` | `npm ci`, audit, web test, service worker cache và production build. |
+| `compose-smoke` | success · `146590826922` | success · `146591098548` | Compose build, demo/auth smoke, structured logs, migration restart, readiness và DB outage contract. |
+
+| Lệnh hoặc truy vấn | Exit / HTTP | Kết quả |
+|---|---|---|
+| `git status --short`, `git branch --show-current`, `git worktree list`, `git log -12 --oneline --decorate` | 0 mỗi lệnh | Worktree UI tại `dd43607`. Hai diff tài liệu local đã được rà, cùng hai thư mục untracked có từ trước. |
+| `git ls-remote origin` với ba branch ref và `refs/pull/14/head`, `refs/pull/15/head` | 0 | Xác nhận các SHA hiện hành của base và head. |
+| `Invoke-WebRequest` với `pulls/{number}`, `actions/runs?head_sha=<sha>&event=pull_request` và `actions/runs/{run_id}/attempts/1/jobs` | 0 / 200 | Đọc trạng thái Draft, run của từng PR, job ID và kết luận từng bước. |
+| `git diff --check`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Gate local cho phần cập nhật tài liệu. |
+
+Hai run có cảnh báo deprecation về action dùng Node.js 20 và `actions/setup-java@v4`. Cả bốn job của mỗi run vẫn đạt. Tại lần đối chiếu 18:24, phần tài liệu ghi kết quả còn ở worktree local. CI trong bảng áp dụng cho các head đã ghi. Compose chạy ở runner CI riêng và dùng smoke scripts của repo. Browser E2E với Auth/Spring/PostgreSQL cô lập, fixture UI mô phỏng response và review học liệu là các nguồn bằng chứng riêng. Lượt đối chiếu này không chạy lại E2E. Publisher tổng hợp chỉ kiểm workflow CMS trong DB thử. Screen reader thực, Publisher khác tác giả, reviewer kỹ thuật độc lập và thử với 3–5 người học còn mở.
