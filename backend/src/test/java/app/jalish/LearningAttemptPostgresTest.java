@@ -255,6 +255,9 @@ class LearningAttemptPostgresTest {
         var missing=payload(v4(),f.correctOptionId(),0);missing.remove("selectedOptionId");
         expect(submit(bearer,missing),400,"INVALID_ATTEMPT");
         expect(send(bearer,f.activityId().toString(),"{\"attemptId\":"),400,"INVALID_JSON");
+        expect(send(bearer,f.activityId().toString(),"[]"),400,"INVALID_JSON");
+        var invalidField=payload(v4(),f.correctOptionId(),0);invalidField.put("attemptId","not-a-uuid");
+        expect(submit(bearer,invalidField),400,"INVALID_JSON");
         expect(send(bearer,"not-a-uuid",JSON.writeValueAsString(body)),400,"INVALID_JSON");
         expect(send(bearer,v4().toString(),JSON.writeValueAsString(body)),404,"ACTIVITY_UNAVAILABLE");
         var wrongRevision=payload(v4(),f.correctOptionId(),0);wrongRevision.put("activityRevisionId",v4());
@@ -270,6 +273,35 @@ class LearningAttemptPostgresTest {
         for (UUID user:List.of(learner,editor,noProfile,reverse,unverified)) {
             assertEquals(0,attempts(user));assertEquals(0,progressRows(user));
         }
+    }
+
+    @Test void extraAttemptFieldsAreRejectedBeforeWritingOrReplaying() throws Exception {
+        Fixture f=fixture();
+        UUID learner=learner(),other=learner();
+        String bearer=token(learner);
+        var request=payload(v4(),f.correctOptionId(),0);
+
+        var withUserId=new LinkedHashMap<>(request);
+        withUserId.put("userId",other);
+        var withExtra=new LinkedHashMap<>(request);
+        withExtra.put("clientNote",null);
+        for (var invalid:List.of(withUserId,withExtra)) {
+            expect(submit(bearer,invalid),400,"INVALID_ATTEMPT");
+            for (UUID user:List.of(learner,other)) {
+                assertEquals(0,attempts(user));
+                assertEquals(0,answers(user));
+                assertEquals(0,progressRows(user));
+            }
+        }
+
+        JsonNode committed=expect(submit(bearer,request),200,null);
+        expect(submit(bearer,withUserId),400,"INVALID_ATTEMPT");
+        expect(submit(bearer,withExtra),400,"INVALID_ATTEMPT");
+        assertEquals(committed,expect(submit(bearer,request),200,null));
+        assertEquals(1,attempts(learner));
+        assertEquals(1,answers(learner));
+        assertEquals(1,progressRows(learner));
+        assertEquals(1,version(learner));
     }
 
     @Test void lostAckRetryReplaysAndStaleOrReusedKeysAreRejected(CapturedOutput output) throws Exception {
@@ -353,9 +385,7 @@ class LearningAttemptPostgresTest {
         assertEquals("not_started",bobView.path("progress").path("state").asText());
         assertFalse(bobView.path("progress").path("persisted").asBoolean());
 
-        // A userId in the body cannot redirect the write: it is ignored and the principal owns the attempt.
-        var spoofed=payload(v4(),f.wrongOptionId(),0);spoofed.put("userId",alice);
-        expect(submit(bobToken,spoofed),200,null);
+        expect(submit(bobToken,payload(v4(),f.wrongOptionId(),0)),200,null);
         assertEquals(1,attempts(alice));assertEquals(1,attempts(bob));
         // Same attemptId and payload as Alice: Bob's key space is separate, so it is a new, stale attempt for Bob.
         expect(submit(bobToken,payload(shared,f.correctOptionId(),0)),409,"STALE_PROGRESS");
@@ -606,6 +636,10 @@ class LearningAttemptPostgresTest {
         Set<String> fields=new HashSet<>();
         request.path("properties").fieldNames().forEachRemaining(fields::add);
         assertEquals(Set.of("attemptId","unitRevisionId","activityRevisionId","pairRevisionId","selectedOptionId","baseVersion"),fields);
+        assertEquals(JSON.getNodeFactory().booleanNode(false),request.path("additionalProperties"));
+        Set<String> required=new HashSet<>();
+        request.path("required").forEach(field->required.add(field.asText()));
+        assertEquals(fields,required);
         String resultRef=operation.path("responses").path("200").path("content").path("application/json").path("schema").path("$ref").asText();
         JsonNode result=schemas.path(resultRef.substring(resultRef.lastIndexOf('/')+1));
         for (String field:List.of("attemptId","unitRevisionId","activityRevisionId","correct","correctOptionId","explanationEn","progress"))

@@ -25,7 +25,7 @@ Endpoint/migration E3, xuất bản unit/học liệu, toàn N5, audio/FSRS, dep
 
 ## Acceptance criteria — PR draft POST attempt/progress sau PR #13
 
-- `POST /api/v1/learning/activities/{activityId}/attempts` chấm một MCQ cho learner lấy từ Auth principal; request không có `userId` và trường này nếu gửi kèm không đổi chủ attempt. Kết quả, đáp án đúng và explanation chỉ trả sau commit.
+- `POST /api/v1/learning/activities/{activityId}/attempts` chấm một MCQ cho learner lấy từ Auth principal. Trường ngoài sáu trường đã đặc tả, gồm `userId`, trả `400 INVALID_ATTEMPT` và không ghi attempt, answer hoặc progress. Kết quả, đáp án đúng và explanation chỉ trả sau commit.
 - Cùng learner, cùng `attemptId` và payload trả lại response đã commit, kể cả khi progress đã tăng hoặc revision bị thu hồi; khác payload `409 IDEMPOTENCY_KEY_REUSED`. Learner khác dùng cùng `attemptId` không đọc hoặc replay được attempt đó.
 - Attempt mới trên revision thu hồi `410` và không ghi gì; `baseVersion` lệch `409 STALE_PROGRESS`; hai attempt mới cạnh tranh cùng version chỉ một commit; lỗi giữa các ghi rollback attempt, answer và progress.
 - Mỗi attempt mới commit tăng `progress.version` đúng 1; retry không tăng thêm. Practice không đánh dấu unit hoàn thành hay mastery. GET trả progress đã commit của đúng learner.

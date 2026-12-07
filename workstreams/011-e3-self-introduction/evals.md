@@ -1,5 +1,17 @@
 # Evals — E3 Self-introduction
 
+## POST attempt từ chối trường lạ — 07/12/2026
+
+Chủ dự án chốt request có đúng sáu trường. `userId` và mọi trường dư, gồm giá trị `null`, trả `400 INVALID_ATTEMPT` trước khi ghi hoặc replay. Quy tắc nằm ở endpoint attempt. Chủ attempt lấy từ Auth principal. OpenAPI khai báo cả sáu trường bắt buộc và `additionalProperties: false`. DTO web đã dùng sáu trường nên giữ cùng shape.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git worktree add .tools/e3-post-strict codex/017-e3-attempt-progress` | 0 | Worktree riêng từ `80182969a10e38da3b7c52ef8f2e354c40438979`, khớp PR #14 trước sửa. Worktree content 019 không tham gia. |
+| `mvn -o -B -q -Dmaven.repo.local=<cache cục bộ> test` trong `backend/` | 0 | 38/38 test, gồm 11 test attempt. Maven 3.9.9 và PostgreSQL nhúng 17.11 trong worktree riêng. Không dùng `JALISH_TEST_DB_URL` kế thừa. |
+| `git diff --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 secret gate test và scan Git tracked. |
+
+PostgreSQL kiểm `userId` và trường lạ khác không ghi attempt, answer hoặc progress ngay cả khi cùng ID đã commit. Request đúng sáu trường vẫn commit/replay. Full suite giữ coverage Auth/ownership, `baseVersion`, race, 410, rollback giữa các ghi và lỗi lúc COMMIT. OpenAPI test kiểm danh sách trường bắt buộc và `additionalProperties: false`. Reviewer độc lập vẫn cần review trước merge hoặc học thử.
+
 ## Kế hoạch trước code
 
 - Prototype: bấm qua unit/activity/submit/result/review; states loading/empty/offline/stale/unconfirmed; không fetch backend hoặc lộ đáp án trước submit. Screenshot 320/768/1280 và 200% text/zoom khi công cụ cho phép; Tab/Enter/Space, focus, label/status.

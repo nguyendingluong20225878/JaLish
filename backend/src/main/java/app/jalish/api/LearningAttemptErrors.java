@@ -2,6 +2,7 @@ package app.jalish.api;
 
 import app.jalish.application.AuthProblem;
 import app.jalish.application.LearningDependencyUnavailable;
+import com.fasterxml.jackson.core.JsonProcessingException;
 import jakarta.servlet.http.HttpServletRequest;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.ResponseEntity;
@@ -21,7 +22,8 @@ public class LearningAttemptErrors {
     public ResponseEntity<ApiErrorResponse> known(AuthProblem problem,HttpServletRequest request) {
         return error(problem.status(),problem.code(),problem.code(),request);
     }
-    @ExceptionHandler({HttpMessageNotReadableException.class,MethodArgumentTypeMismatchException.class})
+    @ExceptionHandler({HttpMessageNotReadableException.class,MethodArgumentTypeMismatchException.class,
+        JsonProcessingException.class})
     public ResponseEntity<ApiErrorResponse> malformed(HttpServletRequest request) {
         return error(400,"INVALID_JSON","Check the request fields.",request);
     }

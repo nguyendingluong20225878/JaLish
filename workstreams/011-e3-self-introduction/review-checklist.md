@@ -19,6 +19,6 @@
 ## Dữ liệu cá nhân — trước khi learner thật ghi attempt
 
 - [ ] [ADR 0007](../../docs/adr/0007-learning-history-retention.md) chuyển từ Proposed sang Accepted, có người chịu trách nhiệm, thị trường/luật áp dụng, thời hạn giữ và cách xóa hoặc ẩn danh learning history. Đường export/xóa có test PostgreSQL.
-- [ ] Chủ dự án chốt trường lạ (`userId`) ở POST attempt: bỏ qua hay `400`; xem mục "Trường lạ" trong `spec.md`.
+- [ ] Reviewer xác nhận quyết định đã chốt cho POST attempt: `userId` và trường lạ khác trả `400 INVALID_ATTEMPT` trước khi ghi hoặc replay. Kiểm schema và test PostgreSQL theo mục “Trường lạ” trong `spec.md`.
 
 Quyết định và code của chủ dự án không thay thế hai review độc lập. Được code với fixture test/PostgreSQL trong PR draft; T002/T003 còn mở cho tới khi có bằng chứng tương ứng.

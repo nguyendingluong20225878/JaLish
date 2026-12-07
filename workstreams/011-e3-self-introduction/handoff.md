@@ -1,5 +1,11 @@
 # Handoff — E3
 
+## POST strict request — 07/12/2026
+
+[PR #14](https://github.com/nguyendingluong20225878/JaLish/pull/14) triển khai quyết định đã chốt: trường ngoài sáu trường, kể cả `userId`, trả `400 INVALID_ATTEMPT` trước khi ghi hoặc replay. Auth principal xác định chủ attempt. OpenAPI đóng schema request và DTO web đã khớp. Full local backend 38/38 trên PostgreSQL nhúng. [Chi tiết kiểm](evals.md#post-attempt-từ-chối-trường-lạ--07122026)
+
+ADR 0007 vẫn Proposed. Chủ dự án ưu tiên hướng B khi đủ điều kiện. Phạm vi PR này là validation và contract POST. Review kỹ thuật, Publisher khác tác giả và các gate học thử còn mở.
+
 Branch `codex/014-e3-self-introduction-plan`, [PR #11 draft](https://github.com/nguyendingluong20225878/JaLish/pull/11) xếp trên PR #10. PR này chỉ chuẩn bị prototype/contract; chưa có API/schema/activity E3 hoặc học liệu published. Chủ dự án đã chốt 1A/2A/3A và cho phép code thử trong PR draft; gate Publisher khác tác giả và Auth/kiến trúc reviewer độc lập chuyển sang **trước merge hoặc mời learner học thử**, chưa đạt. Xem `evals.md` cho lệnh và giới hạn.
 
 Đã tạo prototype dev-only bấm được, kiểm AX/keyboard và screenshot ở 320/768/1280; đã sửa ví dụ làm lộ đáp án và khóa state lab khi submit chưa xác nhận. Build/tests web đạt. Docker daemon trước đây không có nên không có Auth/PG E2E local; zoom 200%, screen reader thật và kiểm người học vẫn mở. PR code đầu tiên được mở draft với PostgreSQL test; xem `plan.md`.
