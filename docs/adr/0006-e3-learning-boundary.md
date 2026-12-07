@@ -2,6 +2,7 @@
 
 - Ngày đề xuất: 04/12/2026; ngày quyết định: 05/12/2026
 - Trạng thái: Accepted cho lựa chọn sản phẩm 1A/2A/3A; gate thử nghiệm điều chỉnh ngày 05/12/2026. **Được code API/schema E3 trong PR draft với fixture test và PostgreSQL thật**. Chưa đạt gate merge hoặc mời learner học thử.
+- Bổ sung 07/12/2026: [ADR 0008](0008-ai-content-review-internal-stage.md) cho phép AI review độc lập cộng chữ ký Content owner thay gate Publisher **chỉ ở giai đoạn nội bộ** (merge tài liệu nội dung, nhập DB thử). Publisher người thật khác tác giả vẫn bắt buộc trước khi mời learner thật hoặc publish ở môi trường có learner thật.
 
 ## Vấn đề
 

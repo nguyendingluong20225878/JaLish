@@ -6,4 +6,4 @@ Các ADR còn phải xác nhận theo §13 của [đặc tả](../spec/system-sp
 
 Đang đề xuất: [ADR 0007 — learning history retention/xóa](0007-learning-history-retention.md) (Proposed, chặn học thử E3).
 
-Đang đề xuất: [ADR 0008 — AI review độc lập thay Publisher ở giai đoạn nội bộ](0008-ai-content-review-internal-stage.md) (Proposed; ADR 0006 giữ nguyên tới khi Accepted).
+Đã chốt: [ADR 0008 — AI review độc lập thay Publisher ở giai đoạn nội bộ](0008-ai-content-review-internal-stage.md) (Accepted 07/12/2026; Publisher người thật vẫn bắt buộc trước learner thật).

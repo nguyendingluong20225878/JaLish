@@ -1,6 +1,6 @@
 # Prompt AI review độc lập — packet N5 Self-introduction
 
-Dùng theo [ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) (**Proposed**). Kết quả là “AI review”, không phải duyệt Publisher. Chỉ dùng kết quả làm bằng chứng gate sau khi ADR 0008 được Accepted.
+Dùng theo [ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) (**Accepted** 07/12/2026). Kết quả là “AI review”, không phải duyệt Publisher. Kết quả chỉ mở gate giai đoạn nội bộ (merge tài liệu nội dung, nhập DB thử), không mở learner thật.
 
 ## Cách chạy
 

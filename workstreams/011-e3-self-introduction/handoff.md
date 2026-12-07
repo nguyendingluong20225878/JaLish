@@ -252,3 +252,7 @@ Content owner `nguyendingluong20225878` xác nhận quyền cho tám thành ph�
 [ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) (**Proposed**) đề xuất cho giai đoạn nội bộ: AI review trong phiên độc lập, Content owner xử lý từng phát hiện và ký. Bước này đủ để merge tài liệu nội dung và nhập DB thử với tài khoản thử được gắn nhãn. Không mời learner thật hay publish ở môi trường có learner thật trước khi có Publisher người thật. Không dùng tài khoản thứ hai để approve nội dung thật. [Prompt và mẫu ký](ai-review-prompt.md) dùng packet blob `e87ff0a` tại `8bf3756`.
 
 **Bước kế tiếp.** (1) Chủ dự án duyệt ADR 0008 và chuyển Accepted nếu đồng ý. (2) Chạy prompt trong một phiên mới, tốt nhất là model khác, rồi dán kết quả vào PR #16. (3) Content owner xử lý từng mục và ký theo mẫu. Gate T003, screen reader và ADR 0007 không đổi.
+
+## ADR 0008 Accepted — 07/12/2026
+
+[ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) đã Accepted; ADR 0006 có chú thích bổ sung. Bước kế tiếp: chạy [prompt AI review](ai-review-prompt.md) trong phiên mới (ưu tiên model khác), dán kết quả vào PR #16, Content owner xử lý từng mục và ký. Sau đó mới merge tài liệu hoặc nhập DB thử. Không mời learner thật trước khi có Publisher người thật.

@@ -1,7 +1,7 @@
 # ADR 0008 — AI review độc lập thay Publisher ở giai đoạn nội bộ
 
 - Ngày đề xuất: 07/12/2026
-- Trạng thái: **Proposed**. Chờ chủ dự án `nguyendingluong20225878` chấp thuận. Cho tới khi Accepted, [ADR 0006](0006-e3-learning-boundary.md) giữ nguyên.
+- Trạng thái: **Accepted** ngày 07/12/2026. Người chịu trách nhiệm: chủ dự án `nguyendingluong20225878`, chấp thuận trong phiên làm việc với agent. Bổ sung gate duyệt nội dung của [ADR 0006](0006-e3-learning-boundary.md) cho giai đoạn nội bộ; các phần khác của ADR 0006 giữ nguyên.
 - Liên quan: [ADR 0006](0006-e3-learning-boundary.md), [operating model](../adlc/operating-model.md), [packet N5](../../workstreams/011-e3-self-introduction/self-introduction-n5-r1-packet.md), [prompt AI review](../../workstreams/011-e3-self-introduction/ai-review-prompt.md).
 
 ## Bối cảnh
@@ -40,6 +40,6 @@ Chỉ đổi quy trình; không có migration hay đổi code. Rollback: chuyể
 
 ## Kế hoạch
 
-1. Chủ dự án duyệt ADR này. Nếu chấp thuận, chuyển Accepted, ghi người chịu trách nhiệm và ngày, rồi thêm chú thích ở ADR 0006 trỏ tới ADR này.
+1. Đã xong 07/12/2026: chủ dự án chấp thuận; ADR 0006 có chú thích trỏ tới ADR này.
 2. Chạy AI review cho packet N5 trên PR #16 theo [prompt](../../workstreams/011-e3-self-introduction/ai-review-prompt.md), ghi kết quả vào PR và `evals.md`.
 3. Khi có Publisher người thật, họ duyệt bổ sung trước khi mời learner thật.

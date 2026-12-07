@@ -535,3 +535,11 @@ Chủ dự án chưa có Publisher người thật. Chủ dự án đã cân nh�
 | `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
 
 Chưa chạy AI review. Phiên agent này đã soạn nháp packet, nên không phải người duyệt độc lập theo ADR 0008. ADR 0008 chưa Accepted; Publisher, screen reader thực, reviewer kỹ thuật và ADR 0007 vẫn mở. Không tạo CMS revision, không publish, không merge.
+
+## ADR 0008 Accepted — 07/12/2026
+
+Chủ dự án `nguyendingluong20225878` chấp thuận [ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) trong phiên làm việc với agent. ADR 0008 chuyển sang Accepted. ADR 0006 thêm chú thích bổ sung gate, phần còn lại giữ nguyên. Chỉ mục ADR và [prompt](ai-review-prompt.md) được cập nhật theo. Chưa chạy AI review, nên gate duyệt nội dung của packet N5 vẫn mở. Publisher người thật vẫn bắt buộc trước learner thật. Screen reader thực, T003 và ADR 0007 không đổi.
+
+| Lệnh | Exit | Kết quả |
+|---|---:|---|
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
