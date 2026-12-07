@@ -238,3 +238,11 @@ Lưu ý contract cho người điền CMS: attribution của unit hiện ra tron
 Content owner `nguyendingluong20225878` xác nhận quyền cho tám thành phần của [packet](self-introduction-n5-r1-packet.md), không có ngoại lệ. Lời xác nhận nguyên văn nằm ở phiếu §5. Nhánh `codex/020-e3-self-introduction-content` xếp trên head UI #15 `a3f2af0` và mang packet cùng các cập nhật ADR 0007/evals/handoff trước đây ở 019. Nhánh 019 local giữ nguyên tại `ad0389d` và không push. [Lệnh và giới hạn](evals.md#xác-nhận-quyền-packet-n5-và-đồng-bộ-lên-ui-15--07122026)
 
 **Gate còn mở trước khi nhập CMS hoặc mời learner.** Publisher EN/JA khác tác giả duyệt riêng pair rồi unit, rà lemma/loại/định nghĩa sense JA theo §3 vì màn review CMS không hiển thị các trường này; bước Notice hoặc unit học trước; screen reader thực; reviewer kỹ thuật độc lập; ADR 0007. Không tạo CMS revision, không bật publish, không seed. Giữ #14, #15 và PR content ở Draft.
+
+## PR Draft content #16 — 07/12/2026
+
+[PR #16](https://github.com/nguyendingluong20225878/JaLish/pull/16) Draft xếp trên #15: head `05c3336` đạt [run 47833244775](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47833244775) 4/4. Content owner đã xác nhận quyền ở packet §5; Publisher độc lập chưa duyệt. [Chi tiết](evals.md#ci-của-pr-draft-content-16--07122026)
+
+**Gate còn mở.** Publisher EN/JA khác tác giả duyệt riêng pair rồi unit trên đúng SHA của #16, gồm lemma/loại/định nghĩa sense JA ở packet §3; bước Notice hoặc unit học trước; screen reader thực; reviewer kỹ thuật độc lập (T003); ADR 0007 Accepted; thử với 3–5 người học. Giữ #14, #15, #16 Draft; không tạo CMS revision, publish, merge hay mời learner.
+
+**Bước nhỏ kế tiếp.** Mời Publisher EN/JA khác tác giả rà packet trên #16 theo checklist §6 và ghi kết quả (người duyệt, ngày, SHA) vào PR. Chỉ sau khi pair được duyệt mới tạo pair draft trong CMS ở môi trường được phép.

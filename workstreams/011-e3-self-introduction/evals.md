@@ -507,3 +507,18 @@ Không đổi code nên không chạy backend, web hay browser test. CI chỉ ch
 | `node evals/check-repo-secrets.mjs` | 0 | Credential gate đạt cho file tracked, gồm packet đã stage. |
 | `node evals/check-compose-required-env.mjs` | 0 | Compose yêu cầu `JALISH_OUTBOX_KEY`; không đổi Compose. |
 | `git hash-object workstreams/011-e3-self-introduction/self-introduction-n5-r1-packet.md` | 0 | Blob packet commit: `e87ff0a51d19b3bed59ec87992ccf17ebde33d03`. |
+
+## CI của PR Draft content #16 — 07/12/2026
+
+[PR #16](https://github.com/nguyendingluong20225878/JaLish/pull/16) Draft, open, chưa merge. Head `codex/020-e3-self-introduction-content` `05c33364a4408c62402991df9a94a0cb55383130`; base `codex/018-e3-learning-ui` `a3f2af0ce14adadcada15ab961e56869fc866f64` (head #15). #14 `ce474de` và #15 `a3f2af0` vẫn Draft.
+
+| PR | Head | Run | `credential-gate` | `backend` | `frontend` | `compose-smoke` |
+|---|---|---|---|---|---|---|
+| [#16 Draft](https://github.com/nguyendingluong20225878/JaLish/pull/16) | `05c33364a4408c62402991df9a94a0cb55383130` | [47833244775](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47833244775) · attempt 1 · event `pull_request` · 4/4 | success · `146677340277` | success · `146677454533` | success · `146677454970` | success · `146677455849` |
+
+| Lệnh | Exit | Kết quả |
+|---|---:|---|
+| `curl` GitHub REST `pulls/16`, `pulls/14`, `pulls/15` | 0 | Draft, base/head như trên. |
+| `curl` `actions/runs?head_sha=05c3336…`, `actions/runs/47833244775`, `…/jobs` | 0 | Một run `pull_request` gắn #16; bốn job báo đúng head `05c3336`, kết thúc 13:43 UTC. |
+
+CI chỉ xác nhận gate kỹ thuật trên SHA đã ghi: credential gate, backend, frontend và Compose smoke. CI không duyệt nội dung, quyền, mức N5 hay accessibility. Commit ghi mục này tạo SHA mới và cần CI riêng, được ghi trong mô tả PR/handoff lượt sau. Content owner đã xác nhận quyền ở packet §5. Publisher EN/JA khác tác giả chưa duyệt. Không có CMS revision, không publish, không merge, không mời người học thử.
