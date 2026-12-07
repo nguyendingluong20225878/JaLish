@@ -260,3 +260,7 @@ Content owner `nguyendingluong20225878` xác nhận quyền cho tám thành ph�
 ## AI review lần 1 và xác nhận lại pair — 07/12/2026
 
 [AI review](ai-review-2026-12-07-e87ff0a.md) trên blob `e87ff0a`: Pair và Unit **Cần sửa**, không có lỗi nghĩa. Agent tự báo trùng model soạn nháp nên độc lập yếu. Content owner đổi `contextJapanese` (về mức N5) và usage note, giữ feedback và bộ option (chấp nhận giới hạn gợi ý đáp án), rồi xác nhận lại quyền cho hai trường pair trên blob `6e4463a`. Bước kế tiếp: chạy lại AI review trên SHA mới, tốt nhất ở model của nhà cung cấp khác, rồi Content owner ký kết luận theo mẫu trong [prompt](ai-review-prompt.md). [Chi tiết](evals.md#ai-review-lần-1-và-xác-nhận-lại-pair--07122026)
+
+## AI review lần 2 và xác nhận lại pair lần 3 — 07/12/2026
+
+[AI review lần 2](ai-review-2026-12-07-b7c26cc.md) (agent tự báo Sonnet 5.5) trên blob `b7c26cc`: Pair **Cần sửa** vì `contextJapanese` vượt mức N5; Unit **Cần sửa nhẹ**. Content owner đổi `contextJapanese` thành `はじめての人に、名前を言います。`, đổi `englishDefinition` sang “Used to…”, sửa Notice (thêm dòng về さん, vẫn là đề xuất cho lát cắt sau), rồi xác nhận lại quyền cho pair trên blob `a27d353` (packet §5). Bước kế tiếp: AI review lần 3 trên SHA mới, tốt nhất ở model của nhà cung cấp khác; sau đó Content owner ký kết luận theo mẫu trong [prompt](ai-review-prompt.md). [Chi tiết](evals.md#ai-review-lần-2-và-xác-nhận-lại-pair-lần-3--07122026)

@@ -560,3 +560,18 @@ Quyết định của Content owner: đổi `contextJapanese` thành `はじめ�
 | `git hash-object <packet>` | 0 | Blob commit: `b7c26cc8c0c81be8538dfa0888aaa40d323ed3e3`. |
 
 Còn mở: AI review lại trên SHA mới (ADR 0008), Content owner ký kết luận, Publisher người thật trước learner thật, screen reader thực, T003, ADR 0007. Không tạo CMS revision, không publish, không merge.
+
+## AI review lần 2 và xác nhận lại pair lần 3 — 07/12/2026
+
+[AI review lần 2](ai-review-2026-12-07-b7c26cc.md) chạy trên blob `b7c26cc` (commit `78c7426`) trong phiên agent riêng; agent tự báo **Sonnet 5.5**, khác model soạn nháp nhưng cùng nhà cung cấp. Kết quả: Pair **Cần sửa** (A7: `contextJapanese` dùng た-form và thể thông thường + とき, vượt mức N5), Unit/MCQ **Cần sửa nhẹ** (giới hạn gợi ý đáp án đã được chấp nhận; thêm điểm “politely” và tên Mina cố định).
+
+Quyết định của Content owner (theo đề xuất của agent): `contextJapanese` → `はじめての人に、名前を言います。` (chỉ thể ます, bỏ khung câu Irodori L3-1); `englishDefinition` → “Used to tell someone your own name, …”; nhãn Notice “You ask whether the other person is Ken.” và thêm dòng “You don't add さん to your own name.”; tiêu đề packet ghi “N5 đề xuất”; bổ sung hai giới hạn. Giữ feedback và bộ option. Content owner trả lời câu hỏi xác nhận lại lần 3 trên blob `a27d353273920aea5da58b736586cf712c83d47b` bằng “tôi chốt, bạn hoàn thành giúp tôi”, không nêu ngoại lệ. Câu trả lời ngắn, không nhắc lại từng ý; agent ghi nguyên văn kèm câu hỏi ở packet §5 để Publisher tự đánh giá.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git hash-object <packet>` trước khi ghi xác nhận | 0 | `a27d353273920aea5da58b736586cf712c83d47b`, blob đã đưa cho Content owner. |
+| Script thay chuỗi có `assert count == 1` cho từng chỗ | 0 | Sau xác nhận chỉ đổi đoạn trạng thái, `sourceKind`/`sourceVersion`/căn cứ quyền của pair, hàng provenance pair và phiếu lần 3. |
+| `node <scratchpad>/check-packet.mjs <worktree>` | 0 | `contextJapanese` thể ます, không còn 会った/とき/初/対/相/伝/場; `englishDefinition` mới; Notice có dòng さん; 7 hàng unit giữ xác nhận lần 1; pair xác nhận lần 3; `sourceVersion` = `packet-blob:a27d353…`; không còn nhãn chờ; 0 secret finding. |
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
+
+Còn mở: AI review lần 3 trên SHA mới (ADR 0008, có thể giới hạn ở các trường vừa đổi), Content owner ký kết luận, Publisher người thật trước learner thật, screen reader thực, T003, ADR 0007. Không tạo CMS revision, không publish, không merge.
