@@ -81,6 +81,8 @@ test('answer, explanation and saved state appear only after the server ACK', asy
   resolve(ack(request));
   expect(await screen.findByRole('heading', { name: 'Not quite' })).toBeTruthy();
   expect(document.body.textContent).toContain('Correct answer: 私は学生です。');
+  const japaneseInExplanation = () => [...document.querySelectorAll('[lang="ja"]')].map(node => node.textContent);
+  expect(japaneseInExplanation()).toEqual(expect.arrayContaining(['は', 'です']));
   expect(document.body.textContent).toContain('In progress');
   expect(document.body.textContent).toContain('not unit completion or mastery');
   expect(document.body.textContent).not.toMatch(/completed|mastered/i);
@@ -88,6 +90,7 @@ test('answer, explanation and saved state appear only after the server ACK', asy
   fireEvent.click(screen.getByRole('button', { name: 'Review this question' }));
   expect(await screen.findByRole('heading', { name: 'Review' })).toBeTruthy();
   expect(screen.getByText('Your answer', { exact: false })).toBeTruthy();
+  expect(japaneseInExplanation()).toEqual(expect.arrayContaining(['は', 'です']));
 });
 
 test('lost ACK keeps the answer locked and retries the same attemptId and payload', async () => {
