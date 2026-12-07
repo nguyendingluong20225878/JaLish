@@ -5,7 +5,7 @@
 - [ ] T003 — Reviewer kỹ thuật độc lập xác nhận Auth/ownership, idempotency, `baseVersion`, race, 410 và rollback trên PostgreSQL trước merge/học thử.
 - [ ] T004 — **In progress** trên `codex/015-e3-content-cms`: PR draft Content CMS riêng cho một unit/activity revision; migration, OpenAPI, client DTO và PostgreSQL tests cùng PR; fixture chỉ trong test. Không đánh dấu Done trước CI và review.
 - [ ] T005a — **In progress**: PR draft learner GET riêng trên #12, Auth/profile `en → ja`, published-only, logical activity ID, no-answer response, progress khởi tạo chưa lưu; OpenAPI/client DTO/PG tests.
-- [ ] T005b — Sau GET: PR POST attempt/progress theo 2A/3A với PG ownership/idempotency/baseVersion/race/410/rollback tests.
+- [ ] T005b — **In progress** trên `codex/017-e3-attempt-progress` (xếp trên PR #13 `8a83279`): POST attempt/progress theo 2A/3A, V9, GET đọc progress đã commit, OpenAPI/client DTO, PG tests ownership/idempotency/baseVersion/race/410/rollback. Chưa Done: cần CI của SHA mới và reviewer kỹ thuật độc lập (T003).
 - [ ] T006 — Sau POST: nối Auth Account đến unit, browser E2E và review độc lập trong PR tiếp theo.
 
 Chủ dự án đã quyết định 1A/2A/3A và được code thử trong PR draft; đây không phải bằng chứng T002/T003 đạt. Chưa có học liệu published cho learner. Hoàn thiện N5 theo gate nội dung rồi lần lượt N4 → N3 → N2, biên soạn/duyệt nội dung riêng từng level. Không đánh dấu task Done khi chưa có eval và reviewer theo operating model.

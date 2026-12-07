@@ -2,6 +2,7 @@ package app.jalish.infrastructure;
 
 import app.jalish.application.AuthProblem;
 import app.jalish.application.AuthService;
+import app.jalish.application.LearningAttemptService;
 import app.jalish.application.LearningContentService;
 import app.jalish.application.LearningDependencyUnavailable;
 import app.jalish.application.LearningUnitService;
@@ -17,11 +18,12 @@ import org.springframework.transaction.annotation.Transactional;
 public class JdbcLearningUnitService implements LearningUnitService {
     private final AuthService auth;
     private final LearningContentService content;
+    private final LearningAttemptService attempts;
     private final boolean localPublishEnabled;
 
-    public JdbcLearningUnitService(AuthService auth,LearningContentService content,
+    public JdbcLearningUnitService(AuthService auth,LearningContentService content,LearningAttemptService attempts,
             @Value("${jalish.learning.local-publish-enabled:false}") boolean localPublishEnabled) {
-        this.auth=auth;this.content=content;this.localPublishEnabled=localPublishEnabled;
+        this.auth=auth;this.content=content;this.attempts=attempts;this.localPublishEnabled=localPublishEnabled;
     }
 
     @Override @Transactional(readOnly=true)
@@ -40,9 +42,15 @@ public class JdbcLearningUnitService implements LearningUnitService {
             return new Unit(published.unitId(),published.unitRevisionId(),published.titleEn(),
                     published.objectiveEn(),new Activity(published.activityId(),published.activityRevisionId(),
                     "single_choice",1,published.promptEn(),options,published.pairRevisionId(),attribution),
-                    new Progress("not_started",0,false));
+                    progress(learner,published.unitId()));
         } catch (DataAccessException error) {
             throw new LearningDependencyUnavailable(error);
         }
+    }
+
+    /** Only this learner's committed progress; never another user's row or an uncommitted placeholder. */
+    private Progress progress(UUID learner,UUID unitId) {
+        var committed=attempts.progress(learner,unitId);
+        return new Progress(committed.state(),committed.version(),committed.persisted());
     }
 }

@@ -3,7 +3,10 @@ package app.jalish.application;
 import java.util.List;
 import java.util.UUID;
 
-/** Pre-submit read contract. Progress is an unpersisted initial value until the attempt slice exists. */
+/**
+ * Pre-submit read contract: no answer, rubric or explanation. Progress is the learner's committed
+ * practice progress, or {@code not_started/0/persisted=false} before the first committed attempt.
+ */
 public interface LearningUnitService {
     Unit get(UUID learner);
 

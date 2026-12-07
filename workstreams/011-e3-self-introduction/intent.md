@@ -22,3 +22,11 @@ Endpoint/migration E3, xuất bản unit/học liệu, toàn N5, audio/FSRS, dep
 - Chưa có attempt: `progress` là `not_started`, version `0`, `persisted=false` (giá trị khởi tạo của contract, chưa ghi DB). Response và OpenAPI không chứa đáp án, `isCorrect`, rubric, explanation hay provenance nội bộ.
 - Chưa Auth 401; profile chưa lưu hoặc sai hướng 403; không có nội dung published hoặc local publish khóa 404; lỗi DB/Content phụ thuộc 503. Fixture chỉ trong PostgreSQL test, không seed learner catalog thật.
 - PR chỉ có GET, client DTO, migration bổ sung logical activity ID, test và tài liệu; POST attempt/progress và UI kết nối API là PR sau. Các PR tiếp tục draft cho tới review độc lập.
+
+## Acceptance criteria — PR draft POST attempt/progress sau PR #13
+
+- `POST /api/v1/learning/activities/{activityId}/attempts` chấm một MCQ cho learner lấy từ Auth principal. Trường ngoài sáu trường đã đặc tả, gồm `userId`, trả `400 INVALID_ATTEMPT` và không ghi attempt, answer hoặc progress. Kết quả, đáp án đúng và explanation chỉ trả sau commit.
+- Cùng learner, cùng `attemptId` và payload trả lại response đã commit, kể cả khi progress đã tăng hoặc revision bị thu hồi; khác payload `409 IDEMPOTENCY_KEY_REUSED`. Learner khác dùng cùng `attemptId` không đọc hoặc replay được attempt đó.
+- Attempt mới trên revision thu hồi `410` và không ghi gì; `baseVersion` lệch `409 STALE_PROGRESS`; hai attempt mới cạnh tranh cùng version chỉ một commit; lỗi giữa các ghi rollback attempt, answer và progress.
+- Mỗi attempt mới commit tăng `progress.version` đúng 1; retry không tăng thêm. Practice không đánh dấu unit hoàn thành hay mastery. GET trả progress đã commit của đúng learner.
+- Migration additive, OpenAPI, client DTO, đặc tả và test PostgreSQL thật đi cùng PR. Không có UI học, FSRS, học liệu thật hoặc mở publish; local publish vẫn mặc định khóa.

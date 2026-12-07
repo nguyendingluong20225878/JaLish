@@ -1,5 +1,17 @@
 # Evals — E3 Self-introduction
 
+## POST attempt từ chối trường lạ — 07/12/2026
+
+Chủ dự án chốt request có đúng sáu trường. `userId` và mọi trường dư, gồm giá trị `null`, trả `400 INVALID_ATTEMPT` trước khi ghi hoặc replay. Quy tắc nằm ở endpoint attempt. Chủ attempt lấy từ Auth principal. OpenAPI khai báo cả sáu trường bắt buộc và `additionalProperties: false`. DTO web đã dùng sáu trường nên giữ cùng shape.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git worktree add .tools/e3-post-strict codex/017-e3-attempt-progress` | 0 | Worktree riêng từ `80182969a10e38da3b7c52ef8f2e354c40438979`, khớp PR #14 trước sửa. Worktree content 019 không tham gia. |
+| `mvn -o -B -q -Dmaven.repo.local=<cache cục bộ> test` trong `backend/` | 0 | 38/38 test, gồm 11 test attempt. Maven 3.9.9 và PostgreSQL nhúng 17.11 trong worktree riêng. Không dùng `JALISH_TEST_DB_URL` kế thừa. |
+| `git diff --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 secret gate test và scan Git tracked. |
+
+PostgreSQL kiểm `userId` và trường lạ khác không ghi attempt, answer hoặc progress ngay cả khi cùng ID đã commit. Request đúng sáu trường vẫn commit/replay. Full suite giữ coverage Auth/ownership, `baseVersion`, race, 410, rollback giữa các ghi và lỗi lúc COMMIT. OpenAPI test kiểm danh sách trường bắt buộc và `additionalProperties: false`. Reviewer độc lập vẫn cần review trước merge hoặc học thử.
+
 ## Kế hoạch trước code
 
 - Prototype: bấm qua unit/activity/submit/result/review; states loading/empty/offline/stale/unconfirmed; không fetch backend hoặc lộ đáp án trước submit. Screenshot 320/768/1280 và 200% text/zoom khi công cụ cho phép; Tab/Enter/Space, focus, label/status.
@@ -135,3 +147,53 @@ Branch `codex/016-e3-learner-get` từ PR #12 head `1c871a5`; đầu phiên ch�
 | `node evals/check-repo-secrets.mjs` sau stage | 0 | Credential gate đạt trên file Git tracked gồm V8/test/DTO; đây không phải security review toàn diện. |
 
 [PR #13 draft](https://github.com/nguyendingluong20225878/JaLish/pull/13) xếp trên #12; code commit trung gian `f7c3cd0786b070d06437954b47ebfce0ba05443b` có [CI run 47548353574](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47548353574). Sau bổ sung trigger phải kiểm CI của head cuối riêng, không lấy run cũ thay thế. Không chạy build web local vì `apps/web/dist/` untracked phải giữ nguyên; CI frontend sẽ chạy build. Không có browser E2E Auth/learning trong PR này vì chưa có UI kết nối và local catalog mặc định khóa. Reviewer Content/Publisher và Auth/kiến trúc vẫn mở; PR này chưa có học liệu thật được duyệt hoặc published cho learner.
+
+
+## PR draft POST attempt/progress — kế hoạch và bằng chứng working tree 06/12/2026
+
+Đầu phiên: `codex/016-e3-learner-get` ở `8a83279ea31d0ef11e67481ae5e9e6533712cef9` (khớp head PR #13 được bàn giao), một worktree, chỉ `apps/web/dist/` và `artifacts/` untracked; giữ nguyên, không stage. Branch mới `codex/017-e3-attempt-progress` tạo từ đúng SHA đó. Máy không có `gh` CLI; sau khi push đã đọc GitHub REST API công khai (không xác thực): PR #13 open, draft, head `8a83279`, check runs của SHA đó 4/4 `success` (`credential-gate`, `backend`, `frontend`, `compose-smoke`). Chưa có PR cho branch mới, nên chưa có CI của nó.
+
+**Kế hoạch eval trước code:** PostgreSQL thật cho Auth 401/403 và profile/direction, ownership A/B (kể cả `userId` giả trong body), replay cùng ID/payload, mất ACK rồi retry, mismatch ID/payload, stale `baseVersion`, race hai attempt mới cùng version với khóa thật, retry cùng ID chạy song song, 410 không ghi, replay sau thu hồi, rollback khi lỗi giữa ghi attempt/answer và progress, GET progress đúng learner, migration fresh/restart/upgrade V7→V9, OpenAPI request/response, log không chứa option/email/token. Không dùng mock DB cho transaction/race.
+
+Môi trường: Windows 11, Java 23.0.1 biên dịch `release 21`, Maven 3.9.9 ngoài repo, PostgreSQL nhúng 17.11 (zonky) cho test, Node 22 cho web. Test class mới dùng DB riêng: với `JALISH_TEST_DB_URL` (CI) tạo database tạm trên cùng server PostgreSQL 17.12 vì CI dùng chung DB giữa các class và slug unit là duy nhất.
+
+| Lệnh/kiểm trên working tree POST | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `mvn -B -q '-Dtest=LearningAttemptPostgresTest,LearningContentPostgresTest,FoundationMigrationTest,ArchitectureTest' test` lần đầu | 1 | 15/16 đạt. Case gửi `userId` trong body mong 400 nhưng nhận 200 vì Jackson của app bỏ qua trường lạ toàn cục. Đổi contract thành "trường lạ bị bỏ qua, principal vẫn là chủ" và chuyển kiểm sang test ownership; không dùng lần này làm bằng chứng đạt. |
+| `mvn -B -q test` sau sửa | 0 | **35/35**, 0 failure/error trong 7 suite: `LearningAttemptPostgresTest` 8/8, `LearningContentPostgresTest` 1/1, `FoundationMigrationTest` 3/3 (V1–V9 fresh/restart, V5→V9, V7→V9 có draft), `DemoSlicePostgresTest` 17/17, `ArchitectureTest` 4/4, Health 1/1, mail log 1/1. |
+| Mutation: bỏ `FOR UPDATE` trên progress rồi chạy hai test race | 1 (mong đợi) | 2/2 fail: hai attempt mới cùng version ra `[200,503]` thay vì `[200,409]`; retry cùng ID song song ra 503 thay vì replay 200. Unique `(user_id,unit_id,result_version)` vẫn chặn commit đôi. Đã khôi phục code, kiểm còn đúng 1 `FOR UPDATE`. |
+| `npm test` tại `apps/web` | 0 | 4 files, 13/13; chưa có UI kết nối POST. |
+| `npx tsc --noEmit -p tsconfig.json` tại `apps/web` | 0 | DTO GET/POST mới typecheck. |
+| `npx vite build --outDir <scratchpad>/web-dist --emptyOutDir` | 0 | Build production ra thư mục tạm ngoài repo, không ghi đè `apps/web/dist/` untracked. |
+| `node --test evals/check-repo-secrets.test.mjs` | 0 | 5/5. |
+| `node evals/check-repo-secrets.mjs` sau stage 16 file | 0 | Credential gate đạt trên file tracked/staged; không phải security review toàn diện. |
+| `node evals/check-compose-required-env.mjs` | 0 | Compose bắt buộc `JALISH_OUTBOX_KEY`, không khởi container. |
+| `git diff --check`, `git diff --cached --check` | 0 | Không có whitespace error. |
+| `docker info` / `docker compose ps` | 0 | Docker 29.8.0 có mặt; stack demo local của người dùng đang chạy với volume riêng. **Không chạy** `check-migration-restart.ps1`/smoke trên stack này vì sẽ build lại API, áp V9 vào volume và restart dịch vụ người dùng đang dùng. CI `compose-smoke` của PR mới phải chạy gate restart. |
+
+Phạm vi được kiểm trong `LearningAttemptPostgresTest` (PostgreSQL thật, JWT thật qua MockMvc, CSRF cookie/header): 401 thiếu/sai token/email chưa xác minh, 403 thiếu CSRF/role/profile/direction; 400 attemptId không phải v4, baseVersion âm, thiếu trường, JSON hỏng, path không phải UUID, option lạ; 404 activity/revision/pair không khớp; publish flag tắt 404; các case lỗi không ghi attempt/progress. Mất ACK: retry trả JSON y hệt, 1 attempt, version 1; khác option hoặc baseVersion cùng ID 409; stale 0/7 409 không ghi; replay sau khi progress lên 2 vẫn trả version 1. Ownership: B gửi `userId` của A vẫn ghi cho B; B dùng attemptId của A nhận 409 stale/kết quả của chính B, không nhận replay của A; GET mỗi người thấy version riêng. Race: khóa hàng progress bằng kết nối ngoài, chờ `pg_stat_activity` thấy 2 request chờ Lock rồi nhả: một 200, một 409; race version 0 không khóa ngoài: một 200, một 409; retry cùng ID song song: hai 200 cùng body, 1 commit. Thu hồi: archive unit/pair → 410, không ghi, learner mới không có cả hàng progress; replay attempt cũ vẫn 200, khác payload 409. Rollback: trigger lỗi khi UPDATE progress → 503, 0 attempt/answer/progress, GET `persisted:false`; retry cùng ID sau đó commit version 1. DB: UPDATE/DELETE attempt/answer bị chặn, chèn attempt trùng `result_version` bị unique chặn; `demo_*` không đổi. OpenAPI có 200/400/401/403/404/409/410/503, request đúng sáu trường không có `userId`. Log bắt trong test không chứa option ID, email hay access token.
+
+**Giới hạn:** chưa có CI cho SHA mới (CI chỉ chạy trên `pull_request`, cần mở PR draft). Chưa test case revision bị thay bằng revision published mới (cần dựng revision 2 qua CMS; code xử lý 410 theo `current_revision_id`), chưa test commit lỗi sau khi service trả về (chỉ suy từ code: lỗi commit thành 503). Không có Auth/browser E2E hoặc UI học kết nối API; Compose smoke local không chạy như trên. Fixture published chỉ trong DB test tạm, không phải học liệu được Publisher duyệt. Reviewer Publisher và kỹ thuật độc lập (T002/T003) vẫn mở.
+
+
+## Rà điểm contract còn mở của PR POST — 06/12/2026 (lượt 2)
+
+Đầu lượt: branch `codex/017-e3-attempt-progress` ở `4333cb1dc03378c7e8f5b6813e1225d35ec41456`, trùng `origin`; một worktree; chỉ `apps/web/dist/` và `artifacts/` untracked (giữ nguyên). GitHub REST API công khai trả **0 PR** cho branch này nên vẫn chưa có CI. Môi trường không có `gh` hay công cụ GitHub nào được phép dùng, nên PR draft phải được mở thủ công (xem handoff).
+
+| Lệnh/kiểm trên working tree (cha `4333cb1`) | Exit | Kết quả/giới hạn |
+|---|---:|---|
+| `mvn -B -q '-Dtest=LearningAttemptPostgresTest' test` | 0 | 10/10, thêm `supersededRevisionRejectsNewAttemptsButReplaysCommittedOnes` và `commitFailureReturns503AndLeavesNoAttempt`; test mất ACK thêm kiểm GET sau 409 trả version đã commit. |
+| Mutation: thu hẹp `catch` về chỉ `DataAccessException` | 1 (mong đợi) | Test lỗi commit fail: lỗi lúc COMMIT không còn thành 503. |
+| Mutation: bỏ điều kiện `!snapshot.current()` | 1 (mong đợi) | Test superseded fail: attempt mới trên revision 1 không còn 410. Đã khôi phục; `git diff --quiet -- backend/src/main` exit 0. |
+| `mvn -B -q test` sau diff code/test cuối | 0 | **37/37** trong 7 suite (surefire): Attempt 10, Content 1, Migration 3, Demo 17, Architecture 4, Health 1, mail log 1. |
+| `npm test` tại `apps/web` | 0 | 13/13. Diff web chỉ là comment trong DTO. |
+| `npx tsc --noEmit -p tsconfig.json` tại `apps/web` | 0 | DTO typecheck. |
+
+Kết quả rà:
+- **Superseded/archived/ID không khớp:** đã tách thành bảng trong `spec.md`. Revision 2 được dựng bằng SQL trong DB test, đi qua guard V7/V8; với revision 1, 410 không ghi và replay trả nguyên snapshot cũ. Revision 1 trộn activity revision 2 cho ra 404. Option cũ trên revision 2 cho ra 400. GET trả revision 2 cùng `activityId` logical và giữ progress v1; attempt trên revision 2 cho ra v2. Test khôi phục `current_revision_id` sau khi chạy.
+- **Lỗi đúng lúc COMMIT:** constraint trigger `DEFERRABLE INITIALLY DEFERRED` chỉ raise khi COMMIT. Service ném `LearningDependencyUnavailable` với cause là `TransactionException` (chứng minh lỗi đến từ COMMIT), HTTP 503, 0 attempt/answer/progress; retry cùng ID commit v1. Không phát hiện lỗi code nào cần sửa.
+- **`userId` lạ:** giữ hành vi bỏ qua, ghi lựa chọn A/B và đề xuất B; chờ chủ dự án, không đổi API.
+- **Phục hồi 409:** xác nhận GET là đường lấy version mới; ghi quy tắc client trong spec và DTO.
+- **Lưu giữ:** V9 chưa có đường xóa (FK không cascade + trigger bất biến). Đã viết [ADR 0007 Proposed](../../docs/adr/0007-learning-history-retention.md); chưa chọn thời hạn, chưa xóa dữ liệu.
+
+Giới hạn: vẫn chưa có CI cho head mới; chưa có Compose smoke/migration restart local (stack demo của người dùng đang chạy); không có Auth/browser E2E hay UI. Revision 2 dựng bằng SQL, chưa qua API CMS vì API đó chưa có.
