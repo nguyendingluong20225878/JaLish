@@ -522,3 +522,16 @@ Không đổi code nên không chạy backend, web hay browser test. CI chỉ ch
 | `curl` `actions/runs?head_sha=05c3336…`, `actions/runs/47833244775`, `…/jobs` | 0 | Một run `pull_request` gắn #16; bốn job báo đúng head `05c3336`, kết thúc 13:43 UTC. |
 
 CI chỉ xác nhận gate kỹ thuật trên SHA đã ghi: credential gate, backend, frontend và Compose smoke. CI không duyệt nội dung, quyền, mức N5 hay accessibility. Commit ghi mục này tạo SHA mới và cần CI riêng, được ghi trong mô tả PR/handoff lượt sau. Content owner đã xác nhận quyền ở packet §5. Publisher EN/JA khác tác giả chưa duyệt. Không có CMS revision, không publish, không merge, không mời người học thử.
+
+## Đề xuất AI review độc lập thay Publisher ở giai đoạn nội bộ — 07/12/2026
+
+Chủ dự án chưa có Publisher người thật. Chủ dự án đã cân nhắc ba hướng: dùng AI duyệt, bỏ gate, hoặc tạo hồ sơ duyệt giả. Hướng tạo hồ sơ giả bị loại. Chủ dự án đồng ý soạn [ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) ở trạng thái **Proposed**: ở giai đoạn nội bộ, AI review độc lập cộng chữ ký Content owner thay gate duyệt nội dung để merge tài liệu và nhập DB thử. Publisher người thật vẫn bắt buộc trước learner thật. [Prompt AI review](ai-review-prompt.md) yêu cầu chạy trong phiên mới, ưu tiên model khác, tự đánh giá learner copy và pair trước khi đọc lý do biên tập, và trả kết quả theo định dạng cố định. ADR 0006 chưa đổi.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git cat-file -p 8bf3756:<packet> \| git hash-object --stdin` | 0 | Blob `e87ff0a51d19b3bed59ec87992ccf17ebde33d03`, khớp blob ghi trong prompt. |
+| `curl -s -o /dev/null -w "%{http_code}" <raw packet tại 8bf3756>` | 0 | HTTP 200; link trong prompt mở được. |
+| Kiểm liên kết tương đối trong ADR 0008, prompt và ADR README | 0 | Mọi file đích tồn tại. |
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
+
+Chưa chạy AI review. Phiên agent này đã soạn nháp packet, nên không phải người duyệt độc lập theo ADR 0008. ADR 0008 chưa Accepted; Publisher, screen reader thực, reviewer kỹ thuật và ADR 0007 vẫn mở. Không tạo CMS revision, không publish, không merge.

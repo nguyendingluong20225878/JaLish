@@ -5,3 +5,5 @@ Tạo `ADR-NNNN-ten-quyet-dinh.md` khi lựa chọn ảnh hưởng kiến trúc,
 Các ADR còn phải xác nhận theo §13 của [đặc tả](../spec/system-spec.md): sizing và chi phí production, nguồn/giấy phép 500 cặp + audio, retention/xóa dữ liệu theo thị trường phát hành, capacity sau load test. Không đánh dấu đã chốt trước khi có bằng chứng.
 
 Đang đề xuất: [ADR 0007 — learning history retention/xóa](0007-learning-history-retention.md) (Proposed, chặn học thử E3).
+
+Đang đề xuất: [ADR 0008 — AI review độc lập thay Publisher ở giai đoạn nội bộ](0008-ai-content-review-internal-stage.md) (Proposed; ADR 0006 giữ nguyên tới khi Accepted).

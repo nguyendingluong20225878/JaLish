@@ -246,3 +246,9 @@ Content owner `nguyendingluong20225878` xác nhận quyền cho tám thành ph�
 **Gate còn mở.** Publisher EN/JA khác tác giả duyệt riêng pair rồi unit trên đúng SHA của #16, gồm lemma/loại/định nghĩa sense JA ở packet §3; bước Notice hoặc unit học trước; screen reader thực; reviewer kỹ thuật độc lập (T003); ADR 0007 Accepted; thử với 3–5 người học. Giữ #14, #15, #16 Draft; không tạo CMS revision, publish, merge hay mời learner.
 
 **Bước nhỏ kế tiếp.** Mời Publisher EN/JA khác tác giả rà packet trên #16 theo checklist §6 và ghi kết quả (người duyệt, ngày, SHA) vào PR. Chỉ sau khi pair được duyệt mới tạo pair draft trong CMS ở môi trường được phép.
+
+## ADR 0008 Proposed và prompt AI review — 07/12/2026
+
+[ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) (**Proposed**) đề xuất cho giai đoạn nội bộ: AI review trong phiên độc lập, Content owner xử lý từng phát hiện và ký. Bước này đủ để merge tài liệu nội dung và nhập DB thử với tài khoản thử được gắn nhãn. Không mời learner thật hay publish ở môi trường có learner thật trước khi có Publisher người thật. Không dùng tài khoản thứ hai để approve nội dung thật. [Prompt và mẫu ký](ai-review-prompt.md) dùng packet blob `e87ff0a` tại `8bf3756`.
+
+**Bước kế tiếp.** (1) Chủ dự án duyệt ADR 0008 và chuyển Accepted nếu đồng ý. (2) Chạy prompt trong một phiên mới, tốt nhất là model khác, rồi dán kết quả vào PR #16. (3) Content owner xử lý từng mục và ký theo mẫu. Gate T003, screen reader và ADR 0007 không đổi.
