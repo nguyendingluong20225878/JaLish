@@ -66,7 +66,7 @@ Phần này cụ thể hóa contract ở trên cho PR POST. Các điểm **(cầ
 
 ## UI học kết nối API — PR draft sau POST (06/12/2026)
 
-Route `/learn` (Workspace) dùng `authApi.me()` để lấy user ID, gọi learner GET, rồi gọi POST attempt qua `authApi.authenticated` (bearer trong bộ nhớ, refresh bằng cookie HttpOnly, CSRF header). Account chỉ hiện link khi profile là `en → ja`.
+Route `/learn` (Workspace) dùng `authApi.me()` để xác định user hiện tại. Nếu có bản ghi retry của user này, UI khôi phục màn chờ xác nhận trước learner GET vì POST vẫn có thể replay kết quả đã commit khi unit đã thu hồi. Khi bắt đầu lượt mới, UI gọi learner GET. POST attempt dùng `authApi.authenticated` (bearer trong bộ nhớ, refresh bằng cookie HttpOnly, CSRF header). Account chỉ hiện link khi profile là `en → ja`.
 
 | State | Trigger | Hiển thị/hành động |
 |---|---|---|
@@ -78,7 +78,7 @@ Route `/learn` (Workspace) dùng `authApi.me()` để lấy user ID, gọi learn
 | unit → activity | GET 200 | objective, progress thật (`Not started` / `In progress · N saved practice attempts`); MCQ fieldset/radio |
 | offline trước submit | `navigator.onLine=false` | giữ lựa chọn, không gửi, không tạo bản ghi retry |
 | submitting | POST đang chạy | khóa radio; lưu bản ghi retry **trước** khi gửi; không hiện đáp án |
-| unconfirmed | 503, lỗi mạng, mất phản hồi, hoặc reload khi còn bản ghi | khóa; "Retry to check" cùng ID/payload; "Discard this attempt" chỉ xóa bản ghi ở browser |
+| unconfirmed | 503, lỗi mạng, mất phản hồi, hoặc reload khi user hiện tại còn bản ghi | khóa; "Retry to check" cùng ID/payload, kể cả khi unit hiện đã thu hồi; "Discard this attempt" xóa bản ghi ở browser rồi tải unit hiện tại |
 | conflict/retired/changed | 409 / 410 / 400 hoặc 404 khi POST | xóa bản ghi, "Reload the unit" → GET → trả lời lại với ID mới |
 | result → review | 200 | đúng/sai bằng chữ và ký hiệu, đáp án đúng, explanation, "Practice saved by the server · In progress… not unit completion or mastery"; review đọc lại snapshot đã chấm |
 

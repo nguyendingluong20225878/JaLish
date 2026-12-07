@@ -54,11 +54,15 @@ export function SelfIntroductionPractice() {
     setView({ kind: 'loading' }); setSelected('');
     try {
       const profile = await authApi.me();
+      const pending = loadPendingAttempt(profile.id);
+      // The current unit may be unavailable even when the server can replay this attempt.
+      if (pending) {
+        setView({ kind: 'unconfirmed', pending, offline: offline() });
+        return;
+      }
       const loaded = await learningUnitApi.selfIntroduction();
       setUserId(profile.id); setUnit(loaded);
-      const pending = loadPendingAttempt(profile.id);
-      if (pending) { setSelected(pending.request.selectedOptionId); setView({ kind: 'unconfirmed', pending, offline: offline() }); }
-      else setView(next === 'activity' ? { kind: 'activity', offlineNotice: false } : { kind: 'unit' });
+      setView(next === 'activity' ? { kind: 'activity', offlineNotice: false } : { kind: 'unit' });
     } catch (error) {
       if (error instanceof AuthApiError && error.status === 401) setView({ kind: 'signed_out' });
       else if (error instanceof AuthApiError && error.status === 403) setView({ kind: 'profile_needed', code: error.code });
@@ -116,7 +120,7 @@ export function SelfIntroductionPractice() {
     : 'Not started · nothing saved yet';
 
   return <section className="workspace-panel learn" aria-labelledby="learn-title">
-    <p className="learn-direction">English → 日本語 · Practice</p>
+    <p className="learn-direction">English → <span lang="ja">日本語</span> · Practice</p>
     {view.kind === 'loading' && <>
       <Heading focusKey="loading">Loading your unit</Heading>
       <p role="status">Loading the published Self-introduction unit…</p>

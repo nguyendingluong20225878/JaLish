@@ -112,26 +112,59 @@ test('lost ACK keeps the answer locked and retries the same attemptId and payloa
   expect(stored()).toBeNull();
 });
 
-test('a reload restores the unconfirmed attempt of the same user only', async () => {
-  vi.spyOn(learningUnitApi, 'selfIntroduction').mockResolvedValue(unit(1));
+test('a reload restores the pending attempt after authentication and before an unavailable unit GET', async () => {
+  let resolveProfile!: (value: Profile) => void;
+  vi.mocked(authApi.me).mockImplementation(() => new Promise(done => { resolveProfile = done; }));
+  const getUnit = vi.spyOn(learningUnitApi, 'selfIntroduction')
+    .mockRejectedValue(new AuthApiError('UNIT_UNAVAILABLE', 404));
   const request: LearningAttemptRequest = { attemptId: '11111111-1111-4111-8111-111111111111', unitRevisionId: 'ur-1',
     activityRevisionId: 'ar-1', pairRevisionId: 'pr-1', selectedOptionId: 'o-right', baseVersion: 1 };
   savePendingAttempt({ schema: 1, userId: profile.id, activityId: 'a-1', prompt: unit().activity.prompt,
     options: unit().activity.options, request });
-  const submit = vi.spyOn(learningUnitApi, 'submitAttempt').mockImplementation(async (_a, sent) => ack(sent));
+  let resolveAck!: (value: LearningAttemptResult) => void;
+  const submit = vi.spyOn(learningUnitApi, 'submitAttempt')
+    .mockImplementation(() => new Promise(done => { resolveAck = done; }));
   render(<SelfIntroductionPractice />);
+  expect(authApi.me).toHaveBeenCalled();
+  expect(screen.queryByRole('radio')).toBeNull();
+  expect(getUnit).not.toHaveBeenCalled();
+  resolveProfile(profile);
+
   expect(await screen.findByRole('heading', { name: 'Not confirmed yet' })).toBeTruthy();
-  expect((screen.getByRole('radio', { name: '私は学生です。' }) as HTMLInputElement).checked).toBe(true);
+  const selected = screen.getByRole('radio', { name: '私は学生です。' }) as HTMLInputElement;
+  expect(selected.checked).toBe(true);
+  expect(selected.disabled).toBe(true);
+  expect(document.body.textContent).not.toMatch(/Correct answer|Use は|saved by the server/);
+  expect(getUnit).not.toHaveBeenCalled();
   expect(submit).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole('button', { name: 'Retry to check' }));
-  expect(await screen.findByRole('heading', { name: 'Correct' })).toBeTruthy();
+  expect(await screen.findByRole('heading', { name: 'Saving your answer' })).toBeTruthy();
   expect(submit.mock.calls[0]).toEqual(['a-1', request]);
-  expect(stored()).toBeNull();
+  expect(document.body.textContent).not.toMatch(/Correct answer|Use は|saved by the server/);
+  expect(stored()).toContain(request.attemptId);
 
-  savePendingAttempt({ schema: 1, userId: 'another-user', activityId: 'a-1', prompt: 'x', options: [], request });
-  cleanup();
+  resolveAck(ack(request));
+  expect(await screen.findByRole('heading', { name: 'Correct' })).toBeTruthy();
+  expect(document.body.textContent).toContain('Correct answer: 私は学生です。');
+  expect(getUnit).not.toHaveBeenCalled();
+  expect(stored()).toBeNull();
+});
+
+test('a reload discards a different user’s pending attempt and loads the current unit', async () => {
+  const getUnit = vi.spyOn(learningUnitApi, 'selfIntroduction').mockResolvedValue(unit(1));
+  const submit = vi.spyOn(learningUnitApi, 'submitAttempt');
+  savePendingAttempt({
+    schema: 1, userId: 'another-user', activityId: 'a-1', prompt: 'Another learner’s pending question',
+    options: unit().activity.options,
+    request: { attemptId: '11111111-1111-4111-8111-111111111111', unitRevisionId: 'ur-1',
+      activityRevisionId: 'ar-1', pairRevisionId: 'pr-1', selectedOptionId: 'o-right', baseVersion: 1 },
+  });
   render(<SelfIntroductionPractice />);
   expect(await screen.findByRole('button', { name: 'Start practice' })).toBeTruthy();
+  expect(getUnit).toHaveBeenCalledTimes(1);
+  expect(screen.queryByText('Another learner’s pending question')).toBeNull();
+  expect(screen.queryByRole('button', { name: 'Retry to check' })).toBeNull();
+  expect(submit).not.toHaveBeenCalled();
   expect(stored()).toBeNull();
 });
 

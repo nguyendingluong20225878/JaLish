@@ -95,3 +95,39 @@ Branch `codex/018-e3-learning-ui` từ nhánh POST `8018296`. Nhánh POST **vẫ
 5. Reviewer Publisher và kỹ thuật độc lập vẫn là gate trước merge hoặc học thử.
 
 Không merge, deploy, mở publish hay mời học thử.
+
+## Browser E2E cô lập và sửa retry khi unit bị thu hồi — 07/12/2026
+
+Tiếp tục `codex/018-e3-learning-ui` tại `0f1e853f11f19fae450c41056502c751d2f71e2f`, xếp trên POST `80182969a10e38da3b7c52ef8f2e354c40438979`. Remote của POST và UI đúng quan hệ với learner GET #13. GitHub REST trả 0 PR và 0 workflow/check run cho từng head. **Gate PR/CI vẫn mở.** Diff UI và tài liệu chỉ nằm ở worktree local của nhánh UI.
+
+Chrome đã chạy register → email verify → login → profile `en → ja` → learner GET → POST → result/review với Spring, PostgreSQL 17.11 và SMTP cục bộ. Hai tài khoản Editor/Publisher tổng hợp riêng thao tác fixture qua CMS. Quyền chỉ gán trong DB thử. Một attempt mới tăng version và thêm một row attempt/answer. Mất ACK hoặc reload rồi retry đúng ID/payload giữ nguyên bộ ba. 409/410 yêu cầu “Reload the unit” để GET mới rồi bắt đầu với radio chưa chọn. Có bằng chứng trực tiếp cho 401/403/404, GET/POST 503 và rollback COMMIT.
+
+Sửa `SelfIntroductionPractice` để xác thực và khôi phục lượt chờ của đúng user trước learner GET. Browser tái hiện lỗi cũ khi unit archive lúc ACK chưa đến. Sau sửa, retry nhận 200 từ snapshot đã commit và progress giữ `6/6/6`. Gắn `lang="ja"` cho tên ngôn ngữ đích trong màn học. Web 27/27, build, audit, service worker, backend 37/37 và các gate liên quan exit 0. [Evals](evals.md#chrome-auth-api-và-postgresql-cô-lập--07122026) có lệnh, exit code, ảnh 320/768/1280 CSS px, Chrome page zoom 200% và phạm vi đã kiểm qua fixture/backend.
+
+Tiến trình thử đã dừng, xác minh không còn listener ở các cổng thử. Compose của người dùng, `apps/web/dist/` và `artifacts/` giữ nguyên. Thư mục tạm còn trên đĩa do chính sách thực thi chặn lệnh dọn đệ quy.
+
+**Còn mở** gồm hai PR draft xếp tầng và CI của đúng SHA sau khi có PR, screen reader thực, usability 3–5 người, [ADR 0007](../../docs/adr/0007-learning-history-retention.md), quyết định trường lạ `userId`, Publisher học liệu thật và reviewer kỹ thuật độc lập.
+
+## Bàn giao diff UI và hai PR draft — 07/12/2026
+
+Diff UI giữ thứ tự Auth → khôi phục lượt chờ của đúng user → learner GET khi cần unit hiện tại. Hai test reload kiểm ACK, ID/payload và bản ghi của user khác. Web 28/28, backend 37/37 trên PostgreSQL nhúng, build, audit, service worker và các gate repo đạt với giới hạn ghi trong [evals](evals.md#rà-diff-trước-khi-push-ui--07122026). Chrome E2E dùng Auth, Spring và PostgreSQL thật. Học liệu và Publisher đều tổng hợp trong DB thử. Publisher học liệu và reviewer kỹ thuật độc lập vẫn cần ký review.
+
+Tại lần kiểm trước push, hai nhánh chưa có PR hoặc run CI. Môi trường thiếu công cụ có quyền tạo draft PR. Mở POST trước rồi UI, chọn **Create draft pull request** ở mỗi trang so sánh.
+
+### POST draft
+
+Base `codex/016-e3-learner-get` · head `codex/017-e3-attempt-progress` (`80182969a10e38da3b7c52ef8f2e354c40438979`). [Mở compare POST](https://github.com/nguyendingluong20225878/JaLish/compare/codex/016-e3-learner-get...codex/017-e3-attempt-progress?expand=1)
+
+**Tiêu đề** `feat(e3): add idempotent practice attempts and progress`
+
+Thêm POST attempt cho một MCQ và migration V9 additive. Chủ attempt lấy từ Auth principal. Attempt mới kiểm `baseVersion` và ghi attempt, answer, progress trong một transaction. Retry đúng ID/payload replay kết quả đã commit, kể cả sau thu hồi. Attempt mới trên revision thu hồi trả 410. GET đọc progress đã commit của đúng learner và giữ đáp án ngoài response trước submit. OpenAPI và DTO đi cùng thay đổi. Backend 37/37 trên PostgreSQL nhúng, gồm ownership, race, version, replay và rollback kể cả lỗi lúc COMMIT. Khi rollback ứng dụng, giữ schema additive và lịch sử đã ghi. Chờ CI của PR, quyết định xử lý trường lạ `userId`, ADR 0007 và review kỹ thuật độc lập.
+
+### UI draft
+
+Base `codex/017-e3-attempt-progress` · head `codex/018-e3-learning-ui`. [Mở compare UI](https://github.com/nguyendingluong20225878/JaLish/compare/codex/017-e3-attempt-progress...codex/018-e3-learning-ui?expand=1)
+
+**Tiêu đề** `feat(e3): connect learner practice and recover unconfirmed attempts`
+
+Nối Account → `/learn` → MCQ → kết quả/review theo contract POST. Sau mất ACK và reload, Auth xác định user trước khi UI khôi phục bản ghi chờ, kể cả khi unit vừa thu hồi. Retry gửi đúng `attemptId` và payload. Đáp án, giải thích và trạng thái đã lưu chỉ hiện sau ACK. Chrome với Auth/Spring/PostgreSQL cô lập xác nhận retry sau archive trả 200 và bộ đếm giữ `6/6/6`. Test component (API mock) kiểm thứ tự khôi phục, chờ ACK và bản ghi của tài khoản khác. Web 28/28 và build đạt. Chờ CI của PR, screen reader thực, thử với 3–5 người học và review độc lập.
+
+Khi cả hai PR đã mở, ghi URL, head SHA, run ID và kết luận theo từng job vào đây và `evals.md`. Giữ draft đến khi qua các gate. ADR 0007 và lựa chọn xử lý `userId` lạ cần chủ dự án quyết định. Thử với người học diễn ra sau các gate phát hành theo ADR 0006.
