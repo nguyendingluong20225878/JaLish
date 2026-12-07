@@ -256,3 +256,7 @@ Content owner `nguyendingluong20225878` xác nhận quyền cho tám thành ph�
 ## ADR 0008 Accepted — 07/12/2026
 
 [ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) đã Accepted; ADR 0006 có chú thích bổ sung. Bước kế tiếp: chạy [prompt AI review](ai-review-prompt.md) trong phiên mới (ưu tiên model khác), dán kết quả vào PR #16, Content owner xử lý từng mục và ký. Sau đó mới merge tài liệu hoặc nhập DB thử. Không mời learner thật trước khi có Publisher người thật.
+
+## AI review lần 1 và xác nhận lại pair — 07/12/2026
+
+[AI review](ai-review-2026-12-07-e87ff0a.md) trên blob `e87ff0a`: Pair và Unit **Cần sửa**, không có lỗi nghĩa. Agent tự báo trùng model soạn nháp nên độc lập yếu. Content owner đổi `contextJapanese` (về mức N5) và usage note, giữ feedback và bộ option (chấp nhận giới hạn gợi ý đáp án), rồi xác nhận lại quyền cho hai trường pair trên blob `6e4463a`. Bước kế tiếp: chạy lại AI review trên SHA mới, tốt nhất ở model của nhà cung cấp khác, rồi Content owner ký kết luận theo mẫu trong [prompt](ai-review-prompt.md). [Chi tiết](evals.md#ai-review-lần-1-và-xác-nhận-lại-pair--07122026)

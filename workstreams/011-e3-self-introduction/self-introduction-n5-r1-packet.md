@@ -1,6 +1,6 @@
 # Self-introduction N5 — packet revision 1 (bản biên tập cuối chờ Content owner xác nhận)
 
-**Trạng thái.** AI soạn bản nháp đầu ngày 07/12/2026. Chủ dự án đã chọn hướng nội dung: mục tiêu, prompt, ba option, feedback, mô hình pair và bước Notice đề xuất. Bản này đã biên tập theo các lựa chọn đó. **Giá trị đã chọn:** tên hiển thị `nguyendingluong20225878`, attribution `JaLish`, mã nội bộ `JALISH-ORIGINAL`. Ngày 07/12/2026, Content owner `nguyendingluong20225878` xác nhận quyền sử dụng, sửa và phân phối trong JaLish cho mọi thành phần và toàn bộ pair, không có ngoại lệ, sau khi đọc packet blob `2ecd3ca705b6a76f7405b9de6523febaf3254525` ([§5](#5-phiếu-xác-nhận-của-content-owner)). `sourceKind=original` và `rightsBasis` vì vậy được áp cho cả tám thành phần. **Chưa có Publisher duyệt**: Publisher EN/JA khác tác giả vẫn phải duyệt riêng pair rồi unit. Chưa tạo CMS revision và chưa publish. Chưa có pair revision, unit revision hay ID nào trong CMS. Packet không đi vào catalog learner hay DB người dùng. Theo [hướng dẫn Content](../../content/README.md), packet chỉ được commit sau khi nguồn và quyền có xác nhận; điều kiện này đã đạt ngày 07/12/2026.
+**Trạng thái.** AI soạn bản nháp đầu ngày 07/12/2026. Chủ dự án đã chọn hướng nội dung: mục tiêu, prompt, ba option, feedback, mô hình pair và bước Notice đề xuất. Bản này đã biên tập theo các lựa chọn đó. **Giá trị đã chọn:** tên hiển thị `nguyendingluong20225878`, attribution `JaLish`, mã nội bộ `JALISH-ORIGINAL`. Ngày 07/12/2026, Content owner `nguyendingluong20225878` xác nhận quyền sử dụng, sửa và phân phối trong JaLish cho mọi thành phần và toàn bộ pair, không có ngoại lệ, sau khi đọc packet blob `2ecd3ca705b6a76f7405b9de6523febaf3254525` ([§5](#5-phiếu-xác-nhận-của-content-owner)). `sourceKind=original` và `rightsBasis` vì vậy được áp cho cả tám thành phần. Sau [AI review](ai-review-2026-12-07-e87ff0a.md) theo ADR 0008, hai trường của pair (`contextJapanese`, `usageNoteEnglish`) được sửa. Content owner xác nhận lại quyền cho hai trường này ngày 07/12/2026 trên blob `6e4463a7f7dcc3482b0a542201eeafb50babf695`, không có ngoại lệ ([§5](#5-phiếu-xác-nhận-của-content-owner)). Bảy thành phần unit không đổi và giữ xác nhận lần 1. **Chưa có Publisher duyệt**: Publisher EN/JA khác tác giả vẫn phải duyệt riêng pair rồi unit. Chưa tạo CMS revision và chưa publish. Chưa có pair revision, unit revision hay ID nào trong CMS. Packet không đi vào catalog learner hay DB người dùng. Theo [hướng dẫn Content](../../content/README.md), packet chỉ được commit sau khi nguồn và quyền có xác nhận; điều kiện này đã đạt ngày 07/12/2026.
 
 | Mục | Nội dung |
 |---|---|
@@ -30,13 +30,13 @@ Chữ A/B/C chỉ dùng khi biên tập. CMS lưu `option_text` không kèm nhã
 
 **Những gì learner thấy trước ACK.** Learner thấy title, objective, prompt tiếng Anh, ba option tiếng Nhật và chuỗi `attribution` công khai. Trước ACK, response và UI **không** lộ đáp án đúng, `isCorrect`, explanation hay provenance nội bộ (`authorName`, `referenceNote`, `rightsBasis`, `licenseCode`).
 
-**Rà gợi ý đáp án.** Prompt tiếng Anh không nhắc `さん`, `か` hay `こちら` và không mô tả hình thức câu. Ba option cùng dùng tên Mina và cùng kết thúc bằng `です`/`ですか`. “politely” không phân biệt vì cả ba câu đều lịch sự. “give your own name” là hành động giao tiếp cần đo. Giới hạn: độ dài khác nhau (B ngắn nhất), nên learner đoán theo độ dài vẫn có thể chọn đúng. Đây là đặc tính của bộ option đã chốt và được ghi để Publisher cân nhắc.
+**Rà gợi ý đáp án.** Prompt tiếng Anh không nhắc `さん`, `か` hay `こちら` và không mô tả hình thức câu. Ba option cùng dùng tên Mina và cùng kết thúc bằng `です`/`ですか`. “politely” không phân biệt vì cả ba câu đều lịch sự. “give your own name” là hành động giao tiếp cần đo. Giới hạn: có ba gợi ý cùng chỉ về B: (1) B ngắn nhất; (2) B là option duy nhất không có `さん`; (3) display của pair là `ミナです。`, trùng đáp án, và có thể thấy qua endpoint pair public. Learner vì vậy có thể chọn đúng mà không hiểu hành động giao tiếp. **Quyết định 07/12/2026 sau AI review:** Content owner giữ bộ option cho revision này vì mục tiêu là practice nhận diện, và chấp nhận giới hạn trên. Revision sau nên cân nhắc thêm một distractor không có `さん` nhưng sai hành động, ví dụ `ミナですか。`. Publisher cần ghi rõ có chấp nhận giới hạn này hay không.
 
 ### Sau ACK (`explanationEn`)
 
 > “ミナです。” gives your own name politely. “ミナさんですか。” asks whether the other person is Mina. “こちらはミナさんです。” introduces Mina to someone else.
 
-Câu chữ khớp nguyên văn lựa chọn của chủ dự án. Feedback không giải thích việc lược `私は`.
+Câu chữ khớp nguyên văn lựa chọn của chủ dự án. Feedback không giải thích việc lược `私は`. AI review đề xuất ghi C là “introduces another person named Mina to someone else” và thêm quy tắc không gắn `さん` sau tên mình. Content owner quyết định giữ nguyên câu chữ ngày 07/12/2026.
 
 ### Vì sao chỉ B đúng, và A, C là hai lỗi khác nhau
 
@@ -49,6 +49,8 @@ Câu chữ khớp nguyên văn lựa chọn của chủ dự án. Feedback khôn
 Prompt cố định người nói là Mina và hành động là nói tên mình, nên chỉ B đúng. A và C là câu tự nhiên trong tình huống riêng của chúng, nên là distractor hợp lệ chứ không phải câu sai ngữ pháp.
 
 **Giới hạn chẩn đoán.** A và C cùng có `さん`. Learner chỉ cần quy tắc “không gắn `さん` sau tên mình” là loại được cả hai, nên câu hỏi không tách được lỗi về `か` với lỗi về `こちら`. Feedback vẫn giải thích riêng từng câu. Muốn đo riêng hai lỗi thì cần câu hỏi khác ở revision sau.
+
+**Giới hạn khác.** B `ミナです。` là cách tự giới thiệu rút gọn; trong buổi gặp thật thường kèm `はじめまして` hay `よろしくお願いします`. “Politely” ở đây dựa trên `です`; câu hỏi không phân biệt với cách nói khiêm nhường hơn như `ミナと申します`, vốn ngoài phạm vi N5 đề xuất.
 
 ### Ghi chú biên tập (không hiển thị cho learner)
 
@@ -63,7 +65,7 @@ Distractor dùng `さん`, `か` và `こちら`. Learner chưa học các dấu
 
 Đối chiếu: Irodori Starter bài 3 có `[name]です` (L3-3, L3-14), `か` và `さん` (L3-16). `こちらは…さんです` có ở Marugoto Elementary 1 A2, Lesson 14, Can-do 37. Các trang Irodori L3 đã đọc (L3-1–3, L3-14–16) không có `こちら`; chưa rà toàn bài.
 
-**Phương án đã chọn: một bước đọc ngắn “Notice” trước practice.** Đây là đề xuất cho một PR nội dung/UI sau. Lượt này không thêm activity hay schema, vì V7 chỉ cho một activity `single_choice` mỗi unit revision và unit chưa có trường nội dung đầu vào. Câu mẫu dùng tên Ken để MCQ là bài chuyển giao chứ không phải nhận lại đúng câu đã đọc. Nhãn vai giao tiếp viết bằng tiếng Anh:
+**Phương án đã chọn: một bước đọc ngắn “Notice” trước practice.** Đây là đề xuất cho một PR nội dung/UI sau. Lượt này không thêm activity hay schema, vì V7 chỉ cho một activity `single_choice` mỗi unit revision và unit chưa có trường nội dung đầu vào. Câu mẫu dùng tên Ken để MCQ không phải nhận lại đúng câu đã đọc. Mức chuyển giao thấp, vì MCQ chỉ đổi tên Ken thành Mina; đây là practice nhận diện, không phải bài vận dụng. Nhãn vai giao tiếp viết bằng tiếng Anh:
 
 | Câu mẫu | Nhãn vai giao tiếp |
 |---|---|
@@ -91,17 +93,17 @@ Bước này cần contract riêng (trường hoặc activity type, OpenAPI, mig
 | `displayEnglish` | `pair_revisions.display_en` | I'm Mina. |
 | `displayJapanese` | `pair_revisions.display_ja` | ミナです。 |
 | `japaneseReading` | `pair_revisions.reading_ja` | ミナです |
-| `usageNoteEnglish` | `pair_revisions.usage_note_en` | Say your name on its own, without さん. When it is clear that you are talking about yourself, 私は is usually left out. |
+| `usageNoteEnglish` | `pair_revisions.usage_note_en` | Use your name without さん. When it is clear that you are talking about yourself, 私は is often left out. |
 | `contextEnglish` | `pair_revisions.context_en` | Meeting someone for the first time and telling them your name. |
-| `contextJapanese` | `pair_revisions.context_ja` | 初対面の相手に、自分の名前を伝える場面。 |
+| `contextJapanese` | `pair_revisions.context_ja` | はじめて会った人に、名前を言うとき。 |
 | `exampleEnglish` | `example_pairs.english_sentence` | I'm Ken. |
 | `exampleJapanese` | `example_pairs.japanese_sentence` | ケンです。 |
-| `sourceKind` | `content_sources.kind` | `original` · đã xác nhận 07/12/2026 |
+| `sourceKind` | `content_sources.kind` | `original` · đã xác nhận lại 07/12/2026 |
 | `sourceUrl` | `content_sources.source_url` | để trống (chỉ bắt buộc khi `external`) |
 | `sourceAuthor` | `content_sources.author_name` | `nguyendingluong20225878` · giá trị đã chọn |
-| `sourceVersion` | `content_sources.source_version` | SHA commit packet, sau khi được phép commit |
+| `sourceVersion` | `content_sources.source_version` | `packet-blob:6e4463a7f7dcc3482b0a542201eeafb50babf695` (blob được Content owner xác nhận lần cuối, §5) |
 | `licenseCode` | `content_sources.license_code` | `JALISH-ORIGINAL` · giá trị đã chọn |
-| Căn cứ quyền của pair | Không có cột; Publisher xác nhận bằng `rightsConfirmed` khi approve | Content owner đã xác nhận 07/12/2026 (§5). `rightsConfirmed` của Publisher vẫn mở. |
+| Căn cứ quyền của pair | Không có cột; Publisher xác nhận bằng `rightsConfirmed` khi approve | Xác nhận lần 1 ngày 07/12/2026; xác nhận lại cho `contextJapanese` và `usageNoteEnglish` đã sửa cùng ngày trên blob `6e4463a` (§5). `rightsConfirmed` của Publisher vẫn mở. |
 
 Ghi chú:
 
@@ -120,7 +122,7 @@ Ghi chú:
 | Reading | `ミナです` khớp display bỏ dấu câu. Display toàn katakana/kana nên reading trùng chữ. | Giữ, không thêm `。` vào reading. |
 | `[name]` có lộ ra learner không | `detail` và `search` chỉ đọc `display_en`, `display_ja`, `reading_ja`, `definition_en`, `usage_note_en`, `context_en`, `context_ja` và example; search khớp display và definition. `lexemes.lemma` không có trong response public. | Không cần sửa. |
 | Publisher có thấy lemma không | `GET /api/v1/cms/revisions/{id}` (review) cũng không trả lemma, `partOfSpeech` hay định nghĩa sense JA. | Thêm vào checklist §6: Publisher rà ba trường này trong packet/PR. |
-| Tái sử dụng sense | `create` dùng lại lexeme nếu trùng lemma và loại, nhưng luôn tạo **sense mới** cho mỗi pair. “Một sense” vì vậy đúng trong pair này; pair cho tên khác sau này sẽ có sense riêng cùng lexeme. | Ghi giới hạn; không đổi contract trong lượt content. |
+| Tái sử dụng sense | `create` dùng lại lexeme nếu trùng lemma và loại, nhưng luôn tạo **sense mới** cho mỗi pair. “Một sense” vì vậy đúng trong pair này; pair cho tên khác sau này sẽ có sense riêng cùng lexeme, tức nhiều sense trùng nghĩa. | Ghi giới hạn; không đổi contract trong lượt content. **Cần quyết định trước khi tạo pair thứ hai** cho cùng cách nói. |
 | Dấu nháy | `I'm` dùng nháy ASCII `'` ở lemma, display và example. Chuẩn hóa lemma chỉ đổi chữ thường, nên nháy cong `’` sẽ tạo lexeme khác. | Giữ nháy ASCII nhất quán khi nhập. |
 
 ## 4. Provenance theo thành phần CMS
@@ -148,7 +150,7 @@ Trạng thái trong bảng: **giá trị đã chọn** là lựa chọn của ch
 | `option:` A `ミナさんですか。` | AI đề xuất distractor | Drafted with AI assistance. Japan Foundation material (Irodori Starter L3-16) was used only to check usage. No text or assets imported. | như trên | như trên | như trên | `original` · đã xác nhận 07/12/2026 | Câu `rightsBasis` ở trên · đã xác nhận 07/12/2026 |
 | `option:` B `ミナです。` | AI đề xuất đáp án | Drafted with AI assistance. Japan Foundation material (Irodori Starter L3-14) was used only to check usage. No text or assets imported. | như trên | như trên | như trên | `original` · đã xác nhận 07/12/2026 | Câu `rightsBasis` ở trên · đã xác nhận 07/12/2026 |
 | `option:` C `こちらはミナさんです。` | AI đề xuất distractor | Drafted with AI assistance. Japan Foundation material (Marugoto Elementary 1 A2 Can-do 37) was used only to check usage. No text or assets imported. | như trên | như trên | như trên | `original` · đã xác nhận 07/12/2026 | Câu `rightsBasis` ở trên · đã xác nhận 07/12/2026 |
-| Pair (một nguồn chung cho mọi trường) | AI đề xuất theo mô hình chủ dự án chọn | Không có cột trong CMS; ghi trong packet/PR: Drafted with AI assistance. Japan Foundation material (Irodori Starter L3-14 and L3-16) was used only to check usage. No text or assets imported. | `sourceAuthor` `nguyendingluong20225878` · giá trị đã chọn | — (pair không có trường attribution) | `JALISH-ORIGINAL` · giá trị đã chọn | `original` · đã xác nhận 07/12/2026 | Câu `rightsBasis` ở trên · đã xác nhận 07/12/2026; Publisher khác tác giả còn phải xác nhận bằng `rightsConfirmed` khi approve |
+| Pair (một nguồn chung cho mọi trường) | AI đề xuất theo mô hình chủ dự án chọn | Không có cột trong CMS; ghi trong packet/PR: Drafted with AI assistance. Japan Foundation material (Irodori Starter L3-1, L3-14 and L3-16) was used only to check usage. No text or assets imported. | `sourceAuthor` `nguyendingluong20225878` · giá trị đã chọn | — (pair không có trường attribution) | `JALISH-ORIGINAL` · giá trị đã chọn | `original` · đã xác nhận lại 07/12/2026 | Câu `rightsBasis` ở trên · đã xác nhận lại 07/12/2026 trên blob `6e4463a` (§5); Publisher khác tác giả còn phải xác nhận bằng `rightsConfirmed` khi approve |
 
 Mỗi `referenceNote` dưới 2000 ký tự. `referenceNote` chỉ hiện trong review CMS, không trả cho learner. Câu đề xuất tách “nguồn kiểm cách dùng” khỏi “nguồn học liệu được nhập”.
 
@@ -161,7 +163,7 @@ Mỗi `referenceNote` dưới 2000 ký tự. `referenceNote` chỉ hiện trong 
 | `ミナです。`, `ケンです。` | Irodori L3-14 `[name]です` | Khung câu do ngữ pháp quy định; tên và tình huống khác. Không thêm chuỗi `はじめまして。… よろしくお願いします。` để không lặp trình tự hội thoại mẫu của nguồn. |
 | `ミナさんですか。`, `ケンさんですか。` | Irodori L3-16 | Khung câu hỏi cơ bản; không chép ngữ cảnh hay bản dịch. |
 | `こちらはミナさんです。`, `こちらはケンさんです。` | Marugoto E1 A2 Can-do 37 | Khung giới thiệu; bỏ chức danh, khác tên. |
-| `contextJapanese` | Irodori L3-1 câu hỏi mở bài | Viết lại độc lập để không gần cách diễn đạt của nguồn. |
+| `contextJapanese` `はじめて会った人に、名前を言うとき。` | Irodori L3-1 câu hỏi mở bài | Bản cũ dùng kanji vượt N5. Bản mới ở mức N5 và dùng cụm phổ biến “はじめて会う人に…とき” giống câu mở bài của nguồn. Phần còn lại khác: nguồn hỏi về tự giới thiệu, packet mô tả việc nói tên. Đây là trùng cụm thông dụng, không phải chép câu; Publisher cần xem. |
 | Usage note về `さん` và `私は` | Irodori L3-14, L3-16 | Trùng sự kiện ngữ pháp; câu chữ viết độc lập. |
 
 Nguồn kiểm cách dùng (đã mở và đọc trang ngày 07/12/2026; không nhập câu mẫu, bản dịch, audio hay asset): [Irodori Starter bài 3](https://www.irodori.jpf.go.jp/assets/data/starter/pdf/X_L03.pdf) L3-1–3, L3-14–16 · [Marugoto Elementary 1 A2, Activities/Lesson review](https://marugoto.jpf.go.jp/assets/docs/download/elementary1_a/MarugotoElementary1ActivitiesLessonReview_EN.pdf) trang 5, Can-do 37. Marugoto chỉ dùng để đối chiếu cách nói. Hai nguồn không chứng nhận mức N5. Ba repo trong [báo cáo tham khảo](../../docs/research/reference-repos-audit.md) chỉ đóng góp cấu trúc luồng.
@@ -185,7 +187,30 @@ Nguồn kiểm cách dùng (đã mở và đọc trang ngày 07/12/2026; không 
 | Ngoại lệ (thành phần, lý do) | Không có |
 | Thành phần được áp `sourceKind=original` và `rightsBasis` | Cả tám: `title`, `objective`, `prompt`, `explanation`, option A, option B, option C, toàn bộ pair |
 
-Agent ghi lại xác nhận trên, không xác nhận thay. Sau lần ghi này, packet chỉ thay đổi ở trạng thái và phiếu xác nhận. Learner copy, giá trị pair và `referenceNote` giữ nguyên so với blob đã đọc. Content owner xác nhận quyền, nhưng **không** thay cho Publisher EN/JA khác tác giả: Publisher vẫn duyệt riêng pair rồi unit theo §6. Chưa tạo CMS revision, chưa publish.
+Agent ghi lại xác nhận trên, không xác nhận thay. Ngay sau lần ghi này, packet chỉ đổi trạng thái và phiếu xác nhận; learner copy, giá trị pair và `referenceNote` giữ nguyên so với blob đã đọc (kiểm lại bằng cách dựng lại blob `2ecd3ca` và so với `e87ff0a`). Content owner xác nhận quyền, nhưng **không** thay cho Publisher EN/JA khác tác giả: Publisher vẫn duyệt riêng pair rồi unit theo §6. Chưa tạo CMS revision, chưa publish.
+
+### Xác nhận lại sau AI review (lần 2)
+
+[AI review](ai-review-2026-12-07-e87ff0a.md) trên blob `e87ff0a` đề xuất sửa. Content owner quyết định ngày 07/12/2026: (1) đổi `contextJapanese`; (2) đổi `usageNoteEnglish`; (3) giữ feedback; (4) giữ bộ option và chấp nhận giới hạn gợi ý đáp án. Ngoài hai trường của pair, các thay đổi chỉ là ghi chú biên tập, giới hạn và `referenceNote`/`sourceVersion` nội bộ.
+
+| Trường pair đã sửa | Trước | Sau |
+|---|---|---|
+| `contextJapanese` | 初対面の相手に、自分の名前を伝える場面。 | はじめて会った人に、名前を言うとき。 |
+| `usageNoteEnglish` | Say your name on its own, without さん. When it is clear that you are talking about yourself, 私は is usually left out. | Use your name without さん. When it is clear that you are talking about yourself, 私は is often left out. |
+
+**Câu hỏi xác nhận lại:**
+
+> Sau khi đọc hai trường đã sửa của pair, bạn có xác nhận mình có quyền sử dụng, sửa và phân phối trong JaLish cho `contextJapanese` và `usageNoteEnglish` mới, không nhập văn bản/asset từ nguồn ngoài, và giữ `nguyendingluong20225878`, `JALISH-ORIGINAL` cho pair không? Nếu có ngoại lệ, nêu rõ.
+
+| Mục | Ghi nhận |
+|---|---|
+| Lời xác nhận lại nguyên văn | “Tôi đã đọc hai trường đã sửa của pair (blob 6e4463a) và xác nhận có quyền sử dụng, sửa và phân phối trong JaLish cho contextJapanese và usageNoteEnglish mới; không nhập văn bản/asset từ nguồn ngoài; giữ nguyendingluong20225878 và JALISH-ORIGINAL cho pair. Không có ngoại lệ.” |
+| Người xác nhận | Content owner, tên hiển thị `nguyendingluong20225878`; lời xác nhận gửi trong phiên làm việc với agent |
+| Ngày | 07/12/2026 |
+| Blob packet đã đọc (dùng cho `sourceVersion`) | `6e4463a7f7dcc3482b0a542201eeafb50babf695` |
+| Ngoại lệ | Không có |
+
+Agent ghi lại xác nhận, không xác nhận thay. Sau lần ghi này, packet chỉ đổi trạng thái quyền của pair, giá trị `sourceVersion` (metadata nguồn) và phiếu này. Nội dung pair, learner copy và `referenceNote` giữ nguyên so với blob `6e4463a`.
 
 ## 6. Checklist Publisher độc lập (pair và unit duyệt riêng)
 

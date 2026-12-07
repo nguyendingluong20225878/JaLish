@@ -543,3 +543,20 @@ Chủ dự án `nguyendingluong20225878` chấp thuận [ADR 0008](../../docs/ad
 | Lệnh | Exit | Kết quả |
 |---|---:|---|
 | `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
+
+## AI review lần 1 và xác nhận lại pair — 07/12/2026
+
+[AI review](ai-review-2026-12-07-e87ff0a.md) chạy theo [ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) trên blob `e87ff0a` (commit `8bf3756`): Pair **Cần sửa**, Unit/MCQ **Cần sửa**; không có lỗi nghĩa. Giới hạn độc lập: đã yêu cầu Fable 5.2 nhưng agent tự báo **Claude Opus 5.5**, trùng model soạn nháp. Agent thấy thông tin môi trường của phiên, không thấy lịch sử soạn nháp. Không mở nguồn tham khảo hay code.
+
+Quyết định của Content owner: đổi `contextJapanese` thành `はじめて会った人に、名前を言うとき。`; đổi usage note thành “Use your name without さん. … 私は is often left out.”; giữ feedback; giữ bộ option và chấp nhận giới hạn gợi ý đáp án. Agent bổ sung giới hạn, Irodori L3-1 vào `referenceNote` của pair, và `sourceVersion` = `packet-blob:6e4463a…`. Content owner xác nhận lại quyền cho hai trường đã sửa trên blob `6e4463a7f7dcc3482b0a542201eeafb50babf695`, không có ngoại lệ (packet §5).
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git cat-file -p e87ff0a… > <scratchpad>/ai-review-input/packet.md`, `git hash-object` | 0 | Đầu vào review đúng blob `e87ff0a`. |
+| Dựng lại blob `2ecd3ca` từ bản sao tạm và `git hash-object` | 0 | Hash khớp `2ecd3ca705b6a76f7405b9de6523febaf3254525`; `git diff --no-index` với `e87ff0a` chỉ đổi trạng thái, hai cột quyền của 8 hàng provenance và phiếu (kiểm từng hàng bằng script). |
+| `git diff --no-index <bản 6e4463a> <packet>` | 1 (có khác biệt, đúng kỳ vọng) | Sau khi ghi xác nhận lại, chỉ đổi trạng thái quyền của pair, `sourceVersion` và phiếu. |
+| `node <scratchpad>/check-packet.mjs <worktree>` | 0 | Learner copy và option không đổi; `contextJapanese` mới không còn 初/対/相/伝/場; usage note mới; 7 hàng unit giữ xác nhận lần 1; pair đã xác nhận lại, `referenceNote` có L3-1; `sourceVersion` cụ thể; không còn nhãn chờ; liên kết; 0 secret finding. |
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
+| `git hash-object <packet>` | 0 | Blob commit: `b7c26cc8c0c81be8538dfa0888aaa40d323ed3e3`. |
+
+Còn mở: AI review lại trên SHA mới (ADR 0008), Content owner ký kết luận, Publisher người thật trước learner thật, screen reader thực, T003, ADR 0007. Không tạo CMS revision, không publish, không merge.
