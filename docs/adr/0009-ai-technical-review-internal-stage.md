@@ -1,14 +1,14 @@
 # ADR 0009 — AI review kỹ thuật độc lập cho T003 ở giai đoạn nội bộ
 
 - Ngày đề xuất: 07/12/2026
-- Trạng thái: **Proposed**. Chờ chủ dự án `nguyendingluong20225878` quyết định. Chưa áp dụng cho PR nào.
+- Trạng thái: **Accepted** ngày 08/12/2026. Người chịu trách nhiệm: chủ dự án `nguyendingluong20225878`, chấp thuận trong phiên làm việc với agent. Áp dụng cho T003 của #14 và #15.
 - Liên quan: [ADR 0008](0008-ai-content-review-internal-stage.md) (mô hình tương tự cho nội dung), [ADR 0006](0006-e3-learning-boundary.md), [operating model](../adlc/operating-model.md), [tasks 011 — T003](../../workstreams/011-e3-self-introduction/tasks.md).
 
 ## Bối cảnh
 
 T003 yêu cầu reviewer kỹ thuật độc lập xác nhận Auth/ownership, idempotency, `baseVersion`, race, 410 và rollback trên PostgreSQL trước khi merge #14 (POST attempt/progress) và #15 (UI học). Dự án chỉ có một người; code của #14/#15 do agent viết theo yêu cầu của người này. Không có reviewer kỹ thuật người thật, nên #14 → #15 → #16 không merge được dù CI đạt. Đây cùng dạng vướng mắc mà ADR 0008 đã giải quyết cho nội dung.
 
-## Quyết định đề xuất
+## Quyết định
 
 Trong **giai đoạn nội bộ** (chưa có learner thật, chưa deploy môi trường có learner thật), T003 được đáp ứng bằng **AI review kỹ thuật độc lập cộng chữ ký của chủ dự án**, với điều kiện:
 
@@ -35,7 +35,7 @@ Trong **giai đoạn nội bộ** (chưa có learner thật, chưa deploy môi t
 
 Chỉ đổi quy trình; không có migration hay đổi code. Rollback: chuyển ADR sang Rejected/Superseded; T003 trở lại yêu cầu reviewer người thật. Code đã merge vẫn ở giai đoạn nội bộ.
 
-## Kế hoạch nếu được chấp thuận
+## Kế hoạch
 
 1. Soạn prompt review kỹ thuật kèm checklist T003, cố định SHA của #14 và #15.
 2. Chạy trong phiên mới, ghi kết quả vào PR và `evals.md`; chủ dự án xử lý và ký.
