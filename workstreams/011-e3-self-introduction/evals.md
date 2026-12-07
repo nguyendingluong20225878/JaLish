@@ -617,3 +617,19 @@ Ghi chú: AI review không thay Publisher người thật trước khi mời lea
 Kết quả: gate duyệt nội dung **giai đoạn nội bộ** theo ADR 0008 đạt cho packet blob `5825a34`. Gate này chỉ cho phép merge tài liệu nội dung và nhập DB thử bằng tài khoản thử có gắn nhãn; không mời learner thật, không publish ở môi trường có learner thật. Mọi sửa nội dung sau blob `5825a34` cần xác nhận quyền lại và AI review mới. Giới hạn độc lập: ba lần review đều do agent Anthropic (Opus 5.5, Sonnet 5.5, Haiku 5.5) trong phiên riêng; chưa có review từ nhà cung cấp khác. Chữ ký chưa được đăng thành comment trên PR #16 vì máy không có `gh`; bản ghi này là nguồn chính.
 
 Còn mở: Publisher người thật trước learner thật; screen reader thực; T003; ADR 0007; bước Notice hoặc unit học trước; thử với 3–5 learner. Chưa merge, chưa nhập DB thử, chưa tạo CMS revision, chưa publish.
+
+## Chạy thử packet N5 qua CMS, learner GET và attempt trên PostgreSQL — 07/12/2026
+
+[`SelfIntroductionPacketPostgresTest`](../../backend/src/test/java/app/jalish/SelfIntroductionPacketPostgresTest.java) đọc giá trị trực tiếp từ bảng §1, §3, §4 của packet (không chép tay), rồi chạy qua guard thật trên database PostgreSQL riêng của test: pair draft → in_review → approved → published; unit create → submit → approve → publish; learner GET; ba attempt A, B, C. Tài khoản editor/publisher là tài khoản thử của test, chỉ tồn tại trong DB tạm, **không phải bằng chứng Publisher** (ADR 0008). Không có DB thử lâu dài, không seed, không bật publish ngoài test.
+
+Kiểm được:
+- CMS nhận đủ dữ liệu packet: `partOfSpeech` `expression` (cột text tự do, V3), `sourceKind` `original`, provenance 7 thành phần, độ dài trong giới hạn V7, nháy cong “ ” trong explanation lưu và trả nguyên văn.
+- `GET /api/v1/pairs/{id}` trả display và `contextJapanese`, không chứa `[name]`.
+- Learner GET: title, objective, prompt và ba option đúng thứ tự A, B, C như packet; 6 attribution (title, objective, prompt, ba option) đều là `JaLish`; không có explanation, `correct`/`isCorrect`, `authorName`, `rightsBasis`, `licenseCode` hay `referenceNote`.
+- ACK: chỉ B đúng; `correctOptionId` là B; `explanationEn` trùng nguyên văn packet ở cả ba lần; progress version 1 → 3.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `mvn -B -o test -Dtest=SelfIntroductionPacketPostgresTest` (Maven 3.9.9 local, PostgreSQL nhúng zonky; Docker không chạy trên máy) | 0 | 1 test, 0 lỗi. CI chạy lại trên service PostgreSQL 17. |
+
+Chưa kiểm: UI thật với dữ liệu này, screen reader, và việc `explanationEn` hiển thị tiếng Nhật thiếu `lang="ja"` (sửa thuộc nhánh UI #15; chưa làm vì worktree #15 được giữ nguyên).
