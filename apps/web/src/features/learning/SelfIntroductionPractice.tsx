@@ -5,6 +5,7 @@ import { learningUnitApi } from './api';
 import type { LearningAttemptResult, SelfIntroductionUnit } from './api';
 import { clearPendingAttempt, loadPendingAttempt, savePendingAttempt } from './pendingAttempt';
 import type { PendingAttempt } from './pendingAttempt';
+import { MixedLanguageText } from './MixedLanguageText';
 import '../../learning.css';
 
 type View =
@@ -213,7 +214,7 @@ export function SelfIntroductionPractice() {
           <span aria-hidden="true">{result.correct ? '✓' : '↻'}</span>
           {result.correct ? ' Your answer is correct.' : ' Your answer is not the expected one.'}</p>
         <p>Correct answer: <span lang="ja" className="learn-ja">{correctText}</span></p>
-        <p>{result.explanationEn}</p>
+        <p><MixedLanguageText text={result.explanationEn} /></p>
         {saved}
         <div className="workspace-actions"><button onClick={() => setView({ kind: 'review', pending, result })}>Review this question</button></div>
       </>;
@@ -226,7 +227,7 @@ export function SelfIntroductionPractice() {
           {option.id === pending.request.selectedOptionId && <em> Your answer</em>}
         </li>)}</ul>
         {chosenText && <p className="learn-small">You chose: <span lang="ja">{chosenText}</span></p>}
-        <p>{result.explanationEn}</p>
+        <p><MixedLanguageText text={result.explanationEn} /></p>
         {saved}
         <div className="workspace-actions"><button onClick={() => void load('activity')}>Practise again</button></div>
       </>;
