@@ -264,3 +264,7 @@ Content owner `nguyendingluong20225878` xác nhận quyền cho tám thành ph�
 ## AI review lần 2 và xác nhận lại pair lần 3 — 07/12/2026
 
 [AI review lần 2](ai-review-2026-12-07-b7c26cc.md) (agent tự báo Sonnet 5.5) trên blob `b7c26cc`: Pair **Cần sửa** vì `contextJapanese` vượt mức N5; Unit **Cần sửa nhẹ**. Content owner đổi `contextJapanese` thành `はじめての人に、名前を言います。`, đổi `englishDefinition` sang “Used to…”, sửa Notice (thêm dòng về さん, vẫn là đề xuất cho lát cắt sau), rồi xác nhận lại quyền cho pair trên blob `a27d353` (packet §5). Bước kế tiếp: AI review lần 3 trên SHA mới, tốt nhất ở model của nhà cung cấp khác; sau đó Content owner ký kết luận theo mẫu trong [prompt](ai-review-prompt.md). [Chi tiết](evals.md#ai-review-lần-2-và-xác-nhận-lại-pair-lần-3--07122026)
+
+## AI review lần 3 — 07/12/2026
+
+[AI review lần 3](ai-review-2026-12-07-e6312e8.md) (Haiku 5.5) trên blob `e6312e8`: không còn lỗi nội dung mới; A7 mức N5 đạt. CI `600aa1e` 4/4 (run 47860667790). **Còn chặn duy nhất ở phía nội dung:** Content owner gửi câu xác nhận quyền nêu rõ phạm vi cho `contextJapanese` và `englishDefinition` (mẫu câu ở packet §5, cùng dạng lần 2). Sau đó: ghi nguyên văn vào §5, đổi trạng thái pair sang đã xác nhận, Content owner ký kết luận theo mẫu trong [prompt](ai-review-prompt.md). Chỉ sau khi ký mới merge tài liệu hoặc nhập DB thử. Publisher người thật, screen reader thực, T003, ADR 0007 vẫn mở. [Chi tiết](evals.md#ai-review-lần-3-và-ci-của-600aa1e--07122026)

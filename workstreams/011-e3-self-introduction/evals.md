@@ -575,3 +575,17 @@ Quyết định của Content owner (theo đề xuất của agent): `contextJap
 | `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
 
 Còn mở: AI review lần 3 trên SHA mới (ADR 0008, có thể giới hạn ở các trường vừa đổi), Content owner ký kết luận, Publisher người thật trước learner thật, screen reader thực, T003, ADR 0007. Không tạo CMS revision, không publish, không merge.
+
+## AI review lần 3 và CI của `600aa1e` — 07/12/2026
+
+[Run 47860667790](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47860667790) trên head `600aa1e` của #16: credential-gate, backend, frontend, compose-smoke đều success.
+
+[AI review lần 3](ai-review-2026-12-07-e6312e8.md) chạy trên blob `e6312e8` (commit `600aa1e`) trong phiên agent riêng; agent tự báo **Haiku 5.5** và tự kiểm blob khớp. Không còn lỗi nội dung mới: A5–A8 đạt, A7 (mức N5) đạt. A3 vẫn Không đạt (gợi ý đáp án, đã được chấp nhận). Content owner giao agent chọn cách xử lý; các mục Cần người quyết được giữ kèm lý do. B4b: câu xác nhận lần 3 chưa nêu rõ phạm vi. Content owner đề nghị agent xác nhận thay; agent từ chối. Packet ghi quyền lần 3 của pair là **chờ câu xác nhận nêu rõ phạm vi**.
+
+| Lệnh | Exit | Kết quả |
+|---|---:|---|
+| `git cat-file -p e6312e8… > <scratchpad>/ai-review-input-3/packet.md`, `git hash-object` | 0 | Đầu vào review đúng blob `e6312e8`. |
+| `node <scratchpad>/check-packet.mjs <worktree>` | 0 | Trạng thái quyền lần 3 của pair ghi chờ ở cả ba chỗ; nội dung learner copy và pair không đổi. |
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
+
+Chưa ký kết luận theo ADR 0008 vì còn B4b. Không nhập DB thử, không tạo CMS revision, không publish, không merge.
