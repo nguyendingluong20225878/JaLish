@@ -600,3 +600,20 @@ Chưa ký kết luận theo ADR 0008 vì còn B4b. Không nhập DB thử, khôn
 | `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
 
 Còn mở: Content owner ký kết luận theo mẫu ADR 0008; Publisher người thật trước learner thật; screen reader thực; T003; ADR 0007. Không tạo CMS revision, không publish, không merge.
+
+## Content owner ký kết luận AI review (ADR 0008) — 07/12/2026
+
+[Run 47864476736](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47864476736) trên `203e2e9`: 4/4 success. Content owner gửi chữ ký kết luận theo mẫu trong [prompt](ai-review-prompt.md), trong phiên làm việc với agent. Nguyên văn:
+
+```text
+AI review: lần 1 ai-review-2026-12-07-e87ff0a.md, lần 2 ai-review-2026-12-07-b7c26cc.md, lần 3 ai-review-2026-12-07-e6312e8.md (PR #16)
+Đã xử lý từng mục Không đạt/Cần người quyết: theo bảng "Xử lý" trong từng file review. Đã sửa contextJapanese, usageNoteEnglish, englishDefinition và Notice. Giữ bộ option và feedback, chấp nhận giới hạn gợi ý đáp án (A3).
+SHA sau xử lý: 203e2e955e0f3f94a5c2c9b569e29ff3e764ae30 (packet blob 5825a34d2585e6132c85353b58432728270e74aa)
+Xác nhận lại quyền cho thành phần đã sửa: có, lần 2 và lần 3 trong packet §5
+Content owner: nguyendingluong20225878 — ngày: 07/12/2026
+Ghi chú: AI review không thay Publisher người thật trước khi mời learner thật.
+```
+
+Kết quả: gate duyệt nội dung **giai đoạn nội bộ** theo ADR 0008 đạt cho packet blob `5825a34`. Gate này chỉ cho phép merge tài liệu nội dung và nhập DB thử bằng tài khoản thử có gắn nhãn; không mời learner thật, không publish ở môi trường có learner thật. Mọi sửa nội dung sau blob `5825a34` cần xác nhận quyền lại và AI review mới. Giới hạn độc lập: ba lần review đều do agent Anthropic (Opus 5.5, Sonnet 5.5, Haiku 5.5) trong phiên riêng; chưa có review từ nhà cung cấp khác. Chữ ký chưa được đăng thành comment trên PR #16 vì máy không có `gh`; bản ghi này là nguồn chính.
+
+Còn mở: Publisher người thật trước learner thật; screen reader thực; T003; ADR 0007; bước Notice hoặc unit học trước; thử với 3–5 learner. Chưa merge, chưa nhập DB thử, chưa tạo CMS revision, chưa publish.

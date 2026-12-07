@@ -272,3 +272,7 @@ Content owner `nguyendingluong20225878` xác nhận quyền cho tám thành ph�
 ## Xác nhận lần 3 hoàn tất — 07/12/2026
 
 Content owner đã xác nhận rõ phạm vi quyền cho `contextJapanese` và `englishDefinition` (packet §5); B4b của [AI review lần 3](ai-review-2026-12-07-e6312e8.md) đã đóng. **Bước kế tiếp:** Content owner ký kết luận theo mẫu trong [prompt](ai-review-prompt.md) trên SHA mới nhất của #16. Sau khi ký mới được merge tài liệu nội dung hoặc nhập DB thử với tài khoản thử gắn nhãn. Publisher người thật, screen reader thực, T003, ADR 0007 vẫn mở. [Chi tiết](evals.md#xác-nhận-lần-3-nêu-rõ-phạm-vi--07122026)
+
+## Gate AI review nội bộ đạt — 07/12/2026
+
+Content owner ký kết luận ADR 0008 cho packet blob `5825a34` (SHA `203e2e9`); nguyên văn ở [evals](evals.md#content-owner-ký-kết-luận-ai-review-adr-0008--07122026). Được phép (khi chủ dự án quyết): merge tài liệu nội dung #16 sau khi #14/#15 vào nhánh đích, hoặc nhập DB thử bằng tài khoản thử gắn nhãn. Sửa nội dung sau blob này phải xác nhận quyền lại và chạy AI review mới. **Bước nhỏ kế tiếp:** dán chữ ký vào comment PR #16; rồi chọn một trong hai — chuẩn bị script nhập DB thử (cần kiểm enum `partOfSpeech` `expression` trong code trước), hoặc rà kỹ thuật #14/#15 (T003). Publisher người thật, screen reader thực, ADR 0007 vẫn mở; giữ #14, #15, #16 Draft.
