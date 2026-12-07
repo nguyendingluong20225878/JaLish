@@ -268,3 +268,7 @@ Content owner `nguyendingluong20225878` xác nhận quyền cho tám thành ph�
 ## AI review lần 3 — 07/12/2026
 
 [AI review lần 3](ai-review-2026-12-07-e6312e8.md) (Haiku 5.5) trên blob `e6312e8`: không còn lỗi nội dung mới; A7 mức N5 đạt. CI `600aa1e` 4/4 (run 47860667790). **Còn chặn duy nhất ở phía nội dung:** Content owner gửi câu xác nhận quyền nêu rõ phạm vi cho `contextJapanese` và `englishDefinition` (mẫu câu ở packet §5, cùng dạng lần 2). Sau đó: ghi nguyên văn vào §5, đổi trạng thái pair sang đã xác nhận, Content owner ký kết luận theo mẫu trong [prompt](ai-review-prompt.md). Chỉ sau khi ký mới merge tài liệu hoặc nhập DB thử. Publisher người thật, screen reader thực, T003, ADR 0007 vẫn mở. [Chi tiết](evals.md#ai-review-lần-3-và-ci-của-600aa1e--07122026)
+
+## Xác nhận lần 3 hoàn tất — 07/12/2026
+
+Content owner đã xác nhận rõ phạm vi quyền cho `contextJapanese` và `englishDefinition` (packet §5); B4b của [AI review lần 3](ai-review-2026-12-07-e6312e8.md) đã đóng. **Bước kế tiếp:** Content owner ký kết luận theo mẫu trong [prompt](ai-review-prompt.md) trên SHA mới nhất của #16. Sau khi ký mới được merge tài liệu nội dung hoặc nhập DB thử với tài khoản thử gắn nhãn. Publisher người thật, screen reader thực, T003, ADR 0007 vẫn mở. [Chi tiết](evals.md#xác-nhận-lần-3-nêu-rõ-phạm-vi--07122026)

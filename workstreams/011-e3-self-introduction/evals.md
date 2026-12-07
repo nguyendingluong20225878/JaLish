@@ -589,3 +589,14 @@ Còn mở: AI review lần 3 trên SHA mới (ADR 0008, có thể giới hạn �
 | `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
 
 Chưa ký kết luận theo ADR 0008 vì còn B4b. Không nhập DB thử, không tạo CMS revision, không publish, không merge.
+
+## Xác nhận lần 3 nêu rõ phạm vi — 07/12/2026
+
+[Run 47863221302](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47863221302) trên `ea5ab85`: 4/4 success. Content owner gửi hai câu bổ sung, cùng phủ mọi ý của câu hỏi lần 3 (đọc hai trường trên blob `a27d353`; quyền sử dụng, sửa, phân phối; không nhập văn bản/asset từ nguồn ngoài; giữ `nguyendingluong20225878`, `JALISH-ORIGINAL`; không có ngoại lệ). Agent ghi nguyên văn ở packet §5, chuyển quyền của pair sang đã xác nhận (lần 1–3) và đóng mục B4b của AI review lần 3. Nội dung learner copy và pair không đổi.
+
+| Lệnh | Exit | Kết quả |
+|---|---:|---|
+| `node <scratchpad>/check-packet.mjs <worktree>` | 0 | Pair xác nhận lần 1–3; phiếu §5 có nguyên văn câu (1)–(3); không còn nhãn chờ. |
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
+
+Còn mở: Content owner ký kết luận theo mẫu ADR 0008; Publisher người thật trước learner thật; screen reader thực; T003; ADR 0007. Không tạo CMS revision, không publish, không merge.
