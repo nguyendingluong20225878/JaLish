@@ -339,3 +339,16 @@ Bằng chứng kỹ thuật đã có cho POST là 37/37 backend tests trên Post
 | `git diff --check`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Gate local cho phần cập nhật tài liệu. |
 
 Hai run có cảnh báo deprecation về action dùng Node.js 20 và `actions/setup-java@v4`. Cả bốn job của mỗi run vẫn đạt. Tại lần đối chiếu 18:24, phần tài liệu ghi kết quả còn ở worktree local. CI trong bảng áp dụng cho các head đã ghi. Compose chạy ở runner CI riêng và dùng smoke scripts của repo. Browser E2E với Auth/Spring/PostgreSQL cô lập, fixture UI mô phỏng response và review học liệu là các nguồn bằng chứng riêng. Lượt đối chiếu này không chạy lại E2E. Publisher tổng hợp chỉ kiểm workflow CMS trong DB thử. Screen reader thực, Publisher khác tác giả, reviewer kỹ thuật độc lập và thử với 3–5 người học còn mở.
+
+## UI xếp lại trên POST strict request — 07/12/2026
+
+POST [run 47815083372](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47815083372) đạt 4/4 ở `ce474de0aef957b19e0d7bc13a784b0991b3405f`. Xác minh origin trước rebase: head UI cũ `ad0389d0752d8dc224c8118a9b6da4f05b614635`, base POST mới `ce474de0aef957b19e0d7bc13a784b0991b3405f`. Rebase ba commit UI trong worktree riêng, không có conflict. `git range-diff` xác nhận các patch UI được giữ, với ngữ cảnh lưu giữ trong spec cập nhật theo base. `git diff --exit-code ad0389d HEAD -- apps/web` và `git diff --exit-code ce474de HEAD -- backend` đều exit 0. Payload UI vẫn gồm sáu trường.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git ls-remote --heads origin`, `git rebase --onto ce474de 8018296`, `git merge-base --is-ancestor ce474de HEAD`, `git range-diff` hai dải commit | 0 mỗi lệnh | Đúng nhánh, đúng base POST đã qua CI. Worktree content giữ mốc cũ. |
+| `npm ci --prefer-offline --no-audit`, `npm test`, `node evals/service-worker-cache.mjs`, `npm run build -- --configLoader runner --outDir <dist trong worktree UI>`, `npm audit --audit-level=moderate` | 0 mỗi lệnh | Web 28/28, service worker và build đạt, audit báo 0 lỗ hổng. Dist build nằm trong worktree UI riêng. |
+| `mvn -o -B -q -Dmaven.repo.local=<cache cục bộ> test` trong `backend/` | 0 | Backend 38/38 với PostgreSQL nhúng 17.11. |
+| `git diff --check`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace và scoped secret gate. |
+
+Lượt này kiểm hợp đồng và build sau rebase. Chưa chạy lại E2E hay kiểm screen reader. Các gate Publisher, reviewer độc lập và thử với 3–5 người học vẫn mở.

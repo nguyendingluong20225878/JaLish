@@ -171,3 +171,9 @@ Với ADR 0007, cần chốt thị trường áp dụng, người chịu trách 
 ### Lát cắt N5 kế tiếp
 
 Chuẩn bị một revision Self-introduction JA←EN ở trạng thái draft cho đúng một mục tiêu tự giới thiệu và một MCQ theo một sense. Ghi tác giả, nguồn và quyền cho ví dụ, prompt, đáp án, từng distractor và giải thích. Chuẩn bị cùng [checklist reviewer](review-checklist.md) để Publisher khác tác giả và reviewer kỹ thuật độc lập có thể review đúng revision/SHA. Kiểm screen reader thực cho đường nộp, chờ ACK và retry trên môi trường cô lập. Các nội dung này giữ ở phạm vi chuẩn bị trước học thử.
+
+## UI trên base POST strict request — 07/12/2026
+
+[PR #15](https://github.com/nguyendingluong20225878/JaLish/pull/15) được rebase trong worktree riêng lên POST `ce474de0aef957b19e0d7bc13a784b0991b3405f`, đã đạt [run 47815083372](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47815083372) 4/4. So sánh với head UI cũ `ad0389d` xác nhận toàn bộ mã web giữ nguyên và request vẫn gửi sáu trường. Web 28/28, backend 38/38 và build local đạt. [Lệnh và giới hạn](evals.md#ui-xếp-lại-trên-post-strict-request--07122026)
+
+Worktree `codex/019-e3-self-introduction-content-draft` vẫn ở `ad0389d` với packet và ADR đang sửa local. Đồng bộ nó với head UI mới ở lượt content sau. Giữ hai PR Draft. Publisher, reviewer kỹ thuật độc lập, screen reader thực và thử với người học còn mở.
