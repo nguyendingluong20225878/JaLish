@@ -1,7 +1,7 @@
 # Tasks — E3
 
 - [ ] T001 — Review brief/prototype/state inventory và screenshot/accessibility với người phụ trách UI.
-- [ ] T002 — Chủ dự án làm Content owner: ghi tác giả, nguồn tham khảo và quyền theo từng thành phần tự biên soạn; Publisher khác tác giả xác nhận nghĩa EN/JA/provenance trước merge/học thử.
+- [ ] T002 — Chủ dự án làm Content owner: ghi tác giả, nguồn tham khảo và quyền theo từng thành phần tự biên soạn; Publisher khác tác giả xác nhận nghĩa EN/JA/provenance trước merge/học thử. Tiến độ 07/12/2026: Content owner đã ghi tác giả hiển thị, nguồn tham khảo và xác nhận quyền cho tám thành phần của [packet N5](self-introduction-n5-r1-packet.md); Publisher độc lập chưa duyệt nên T002 còn mở.
 - [ ] T003 — Reviewer kỹ thuật độc lập xác nhận Auth/ownership, idempotency, `baseVersion`, race, 410 và rollback trên PostgreSQL trước merge/học thử.
 - [ ] T004 — **In progress** trên `codex/015-e3-content-cms`: PR draft Content CMS riêng cho một unit/activity revision; migration, OpenAPI, client DTO và PostgreSQL tests cùng PR; fixture chỉ trong test. Không đánh dấu Done trước CI và review.
 - [ ] T005a — **In progress**: PR draft learner GET riêng trên #12, Auth/profile `en → ja`, published-only, logical activity ID, no-answer response, progress khởi tạo chưa lưu; OpenAPI/client DTO/PG tests.
