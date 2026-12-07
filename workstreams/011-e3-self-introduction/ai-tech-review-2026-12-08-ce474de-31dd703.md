@@ -60,4 +60,87 @@ Tóm tắt:
 | X1 ghi chú sign-out | Giữ, ghi rủi ro: đăng xuất khi đang mất ACK sẽ mất bản ghi chờ; server không ghi sai dữ liệu. | — |
 | X3 ghi chú | Giữ. Repo dùng Flyway forward-only. Trigger chặn DELETE là đầu vào cho ADR 0007. | — |
 
-#14 không đổi code. #15 đổi ở `31dd703` → `ff6a7e5`; phần đã sửa (T8) cần AI review lại trên SHA mới theo ADR 0009 trước khi chủ dự án ký.
+#14 không đổi code. #15 đổi ở `31dd703` → `ff6a7e5` → `3af69fd`.
+
+## Review lại phần sửa T8 lần 1 (`ff6a7e5`)
+
+Agent riêng, chỉ nhận diff `31dd703..ff6a7e5`, hai thay đổi bắt buộc và quyền đọc file tại SHA; agent tự báo **Claude Sonnet 5.5 (claude-sonnet-5-5)**. Nguyên văn:
+
+```text
+Model và phiên bản: Claude Sonnet 5.5 (claude-sonnet-5-5)
+
+SHA đã đọc: ff6a7e5759fb0d13d41525558486068dfe61c18d. Tôi đọc trực tiếp bằng `git show` các file `SelfIntroductionPractice.tsx`, `SelfIntroductionPractice.test.tsx`, `MixedLanguageText.tsx`, `api.ts`, và đọc `pr15-fix.diff`. Tôi chưa chạy test.
+
+B1 — Đạt, nhưng còn hai lỗ hổng nhỏ
+- `SelfIntroductionPractice.tsx:159` (titleEn ở view unit), `:160` (objectiveEn), `:166` (titleEn ở view activity), `:167` (prompt) và `:173` (attribution) đã bọc `MixedLanguageText`. Mỗi đoạn tiếng Nhật được bọc trong span `lang="ja"` riêng.
+- Tôi cũng thấy `:178` (prompt ở submitting/unconfirmed) và `:223` (prompt ở review) đã được bọc.
+- Test `Japanese inside English unit copy and credits is marked lang="ja"` (`SelfIntroductionPractice.test.tsx:215-229`) có tiếng Nhật trong prompt.
+  - Nếu bỏ bọc ở `:167`, `'学生'` không còn được đánh dấu nên test fail, vì các option chỉ có span trọn câu `私は学生です。`.
+  - Nếu bỏ bọc ở `:159` hoặc `:160`, test cũng fail ở assertion thứ nhất.
+  - Nếu bỏ bọc ở `:166`, test fail vì khi đó view unit đã unmount nên `自己紹介` chỉ có thể đến từ heading của activity.
+  - Nếu bỏ bọc ở `:173`, test fail vì `編集部` nằm trong `<details>` đóng nhưng vẫn có trong DOM.
+- Lỗ hổng 1: `:178` và `:223` không có test bắt lỗi. Fixture mặc định có prompt tiếng Anh thuần, và test mới chỉ mở view unit và view activity. Có thể bỏ bọc hai chỗ này mà không test nào fail.
+- Lỗ hổng 2: regex trong `MixedLanguageText.tsx:5` không phủ kanji mặt phẳng bổ sung (U+20000 trở lên). Mức độ rất thấp.
+- Heading focus và accessible name không bị ảnh hưởng: `focusKey` giữ nguyên và chỉ có thêm span lồng trong `<h1>`.
+- Accessible name của radio không đổi, vì `OptionList` không bị đụng tới.
+
+B2 — Đạt, nhưng test 401/403 có hạn chế
+- Mã nguồn: 400/404 ở `:89-91` xóa pending và đặt `reason: 'changed'`. 401 ở `:92` và 403 ở `:93` giữ pending.
+- Test `%i %s reloads the unit and asks for a new answer...` (`test.tsx:174-199`) có thêm hai dòng `[400,'INVALID_ATTEMPT']` và `[404,'ACTIVITY_UNAVAILABLE']`, đều mong đợi heading `Your progress changed`.
+  - Test kiểm `stored()` là null, kiểm không gửi lại đáp án cũ, và kiểm attemptId mới cùng baseVersion mới.
+  - Nếu bỏ nhánh 400/404, view rơi vào `unconfirmed`, heading thành `Not confirmed yet` nên test fail.
+- Test `POST %i %s shows its own state and keeps the pending attempt...` (`test.tsx:201-213`) bao gồm 401 → `Sign in to practise` và 403 PROFILE_INCOMPLETE → `Your learning profile is needed`.
+  - Test kiểm `stored()` chứa attemptId, kiểm submit được gọi đúng 1 lần, và kiểm không có nội dung đáp án.
+  - Nếu 401 hoặc 403 xóa pending, hoặc rơi vào `unconfirmed`, test fail.
+- Hạn chế 1: tên test nói "retry after sign-in" nhưng không có bước đăng nhập lại hay mount lại component để chứng minh `load()` khôi phục sang `unconfirmed`.
+- Hạn chế 2: test không phủ POST 403 với `DIRECTION_UNAVAILABLE` hoặc `FORBIDDEN`. Nhánh nội dung của `profile_needed` ở `:138-142` được chia theo code nhưng test POST chỉ dùng `PROFILE_INCOMPLETE`.
+- Hành vi cần lưu ý: sau POST 403, pending vẫn còn. Khi quay lại trang, `load()` ở `:60-63` hiện `unconfirmed` trước khi kiểm profile. Người học phải bấm Retry để gặp lại 403, hoặc bấm Discard. Việc này chấp nhận được và không bị test chặn.
+
+Khác
+- Lỗi còn sót, đáng sửa: `SelfIntroductionPractice.tsx:141` có chuỗi tĩnh learner nhìn thấy `'Save your learning profile with English → 日本語 before starting this unit.'` trong `<p role="alert">`. Chuỗi này chứa `日本語` mà không có `lang="ja"`, trong khi `:124` đã bọc đúng. Cách sửa là bọc `日本語` bằng span `lang="ja"` hoặc dùng `MixedLanguageText`. Không có test nào kiểm chuỗi này.
+- Các chuỗi còn lại, gồm `explanationEn` (`:217`, `:230`), tên option (`:43`, `:225`, `:216`, `:229`) và chuỗi tĩnh ở các view khác, đều đã đúng hoặc không chứa tiếng Nhật.
+- Tôi không thấy hồi quy ở pending attempt, idempotency hay luồng 409/410.
+
+Kết luận T8 trên ff6a7e5: Cần sửa. Hai thay đổi bắt buộc B1 và B2 đã được đáp ứng, nhưng `:141` còn tiếng Nhật chưa có `lang="ja"`. Khuyến nghị thêm một test cho `profile_needed` và một test cho prompt tiếng Nhật ở view submitting/unconfirmed/review.
+
+Giới hạn của bản review này:
+- Tôi chỉ đọc mã tĩnh và chưa chạy vitest, `tsc` hay lint. Các nhận định "bỏ sửa thì test fail" là suy luận từ mã, chưa thử đột biến thực tế.
+- Tôi chưa kiểm CSS (`learning.css`), screenshot, hay đọc bằng screen reader thật.
+- Tôi chưa đọc backend và OpenAPI, nên chưa xác nhận mã 400/404/403 của POST khớp hợp đồng server.
+- Ký tự trong dải regex hiển thị không rõ nên các dải Unicode ở trên là suy đoán từ mã nguồn.
+```
+
+| Mục | Xử lý ở `3af69fd` |
+|---|---|
+| `:141` `日本語` thiếu `lang="ja"` | **Sửa**: bọc `<span lang="ja">日本語</span>`; test `POST 403 PROFILE_INCOMPLETE marks 日本語 in the alert as Japanese`. |
+| Lỗ hổng 1 (prompt ở saving/unconfirmed/review chưa có test) | **Sửa**: test `a Japanese prompt keeps lang="ja" while saving, unconfirmed and in review`. |
+| Lỗ hổng 2 (kanji mặt phẳng bổ sung) | **Sửa**: regex dùng escape `\u` tường minh, cờ `u`, thêm dải `\u{20000}-\u{3134F}`; test với `𠮷田`. |
+| Hạn chế 1, 2 của B2; 403 rồi reload hiện “unconfirmed” | Giữ. Khôi phục pending sau reload đã có test riêng (`a reload restores the pending attempt…`); 403 các mã khác dùng cùng nhánh code. |
+
+Web 38/38, `tsc -b` exit 0.
+
+## Review lại phần sửa T8 lần 2 (`3af69fd`)
+
+Agent riêng, chỉ nhận diff `ff6a7e5..3af69fd`, các mục còn mở và quyền đọc file tại SHA; agent tự báo **Sonnet 5.5 (claude-sonnet-5-5)**. Nguyên văn:
+
+```text
+Model và phiên bản: Sonnet 5.5 (claude-sonnet-5-5)
+SHA đã đọc: 3af69fd066967e382554eaf83322151a7d5825a9. Tôi đọc diff và hai file nguồn đầy đủ tại SHA này bằng `git show`. Tôi không chạy test.
+
+C1 — Đạt — SelfIntroductionPractice.tsx:141 — Alert PROFILE_INCOMPLETE nay bọc `日本語` trong `<span lang="ja">`. Test 'POST 403 PROFILE_INCOMPLETE marks 日本語…' (SelfIntroductionPractice.test.tsx, dòng mới 59-66) kiểm `[lang="ja"]` trong `role="alert"` bằng `['日本語']`. Nếu bỏ sửa, alert không có span nên test sẽ fail. Test này bắt được lỗi.
+
+C2 — Đạt, nhưng test chỉ là hồi quy — test dòng mới 37-57. Test kiểm `.learn-prompt [lang="ja"]` bằng `['学生']` ở ba view: unconfirmed, submitting (sau Retry) và review. Luồng mock hợp lý: lần 1 reject TypeError, lần 2 promise treo rồi resolve bằng `ack(submit.mock.calls[1][1])`. Các view này đã dùng MixedLanguageText (dòng 178 và 223) từ trước. Vì vậy test này không gắn với bản sửa lần này. Nó pass cả khi không sửa và chỉ chặn việc ai đó sau này bỏ MixedLanguageText. Điều đó chấp nhận được, vì khuyến nghị (b) chỉ yêu cầu có test. Alert profile_needed thì có test thật ở C1. Tôi chưa thấy test cho nhánh DIRECTION_UNAVAILABLE và nhánh còn lại, nhưng hai chuỗi đó không có tiếng Nhật.
+
+C3 — Đạt — MixedLanguageText.tsx:5 — Cú pháp đúng: dải `\u{20000}-\u{3134F}` đi với cờ `u` và `g`. tsconfig target là ES2022 nên không vướng. Tôi đã so từng dải với regex cũ: `　-〿` = U+3000-303F, `぀-ヿ` = U+3040-30FF, `ㇰ-ㇿ` = U+31F0-31FF, `㐀-䶿` = U+3400-4DBF, `一-鿿` = U+4E00-9FFF, `＀-￯` = U+FF00-FFEF. Phần BMP giữ nguyên, nên việc tách chuỗi cũ không đổi. Cờ `u` làm `match.index` và `match[0].length` vẫn tính theo đơn vị UTF-16, nên `slice` đúng. Dải mới phủ CJK Ext B-F (U+20000-2FA1F) và Ext G (U+30000-3134F). Test 'Name 𠮷田 here' (dòng 9-10) tách đúng 3 run. Với regex cũ, 𠮷 là cặp surrogate nên không khớp và test sẽ fail. Test này bắt được lỗi.
+
+Khác —
+- Tôi rà SelfIntroductionPractice.tsx đầy đủ và không còn chuỗi learner nào chứa tiếng Nhật mà thiếu lang="ja". Dòng 124 có span. Tiêu đề, mục tiêu, prompt, credits, giải thích và review đều đi qua MixedLanguageText. Option text, correctText và chosenText đều có `lang="ja"` (dòng 43, 216, 225, 229). Các chuỗi còn lại (148, 154, 170, 185, 191...) chỉ có tiếng Anh, ký tự → và ’ không phải tiếng Nhật.
+- Nhận xét nhỏ, không chặn: regex phủ dải CJK Ext A-G, Hiragana/Katakana, dấu câu CJK và dạng full-width. Nó không phủ U+31F0 trở xuống phần Katakana Phonetic Extensions ngoài 31F0-31FF (đã có), không phủ CJK Compatibility Ideographs (U+F900-FAFF) và không phủ U+2FF0 trở xuống. Dải F900-FAFF là ký tự tương thích như 豈. Nội dung N5 thực tế ít gặp, nên đây là ghi chú về phạm vi, không phải lỗi.
+- `Which sentence uses 学生?` khớp đúng `学生` và dấu `?` thường (ASCII) nằm ngoài run, nên test C2 chính xác.
+
+Kết luận T8 trên 3af69fd: Đạt
+
+Giới hạn của bản review này: Chỉ đọc tĩnh. Tôi không chạy vitest hay tsc, nên "test fail nếu bỏ sửa" là suy luận từ mã. Tôi không xem toàn bộ file test ngoài phần diff và các dòng `ack`/`openActivity`. Tôi không kiểm CSS hay hành vi trình đọc màn hình thật. Tôi không đọc workstreams/.
+```
+
+Xử lý: giữ ghi chú về CJK Compatibility Ideographs (U+F900–FAFF), vì không gặp trong nội dung N5 hiện có. **Mọi thay đổi bắt buộc của AI technical review đã đóng.** #14 `ce474de` (không đổi), #15 `3af69fd`. Chờ chủ dự án ký theo mẫu trong [prompt](ai-tech-review-prompt.md).

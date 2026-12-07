@@ -284,3 +284,7 @@ Content owner ký kết luận ADR 0008 cho packet blob `5825a34` (SHA `203e2e9`
 [ADR 0009](../../docs/adr/0009-ai-technical-review-internal-stage.md) (**Proposed**) đề xuất AI review kỹ thuật độc lập cộng chữ ký chủ dự án cho T003 ở giai đoạn nội bộ, mỗi mục phải trỏ tới test PostgreSQL thật.
 
 **Chờ chủ dự án:** (1) chấp thuận hoặc từ chối ADR 0009; (2) cho phép sửa nhánh UI #15 (worktree `.tools/e3-ui-strict` đang được giữ nguyên) để bọc tiếng Nhật trong `explanationEn` bằng `lang="ja"`; (3) kiểm Narrator theo kịch bản 13 bước trong evals; (4) ADR 0007.
+
+## T003 qua AI technical review — 08/12/2026
+
+ADR 0009 Accepted. [AI technical review](ai-tech-review-2026-12-08-ce474de-31dd703.md) đóng mọi thay đổi bắt buộc: #14 `ce474de` không đổi (T5 giữ 404 có lý do), #15 `3af69fd` sửa T8 và qua review lại. **Chờ chủ dự án:** ký kết luận theo mẫu trong [prompt](ai-tech-review-prompt.md); sau đó tự bấm merge #14 → #15 → #16, mỗi bước chờ CI. Kiểm Narrator theo kịch bản 13 bước (cần Docker Desktop chạy để có stack). Publisher người thật, reviewer kỹ thuật người thật trước production, ADR 0007 vẫn mở.

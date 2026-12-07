@@ -633,3 +633,20 @@ Kiểm được:
 | `mvn -B -o test -Dtest=SelfIntroductionPacketPostgresTest` (Maven 3.9.9 local, PostgreSQL nhúng zonky; Docker không chạy trên máy) | 0 | 1 test, 0 lỗi. CI chạy lại trên service PostgreSQL 17. |
 
 Chưa kiểm: UI thật với dữ liệu này, screen reader, và việc `explanationEn` hiển thị tiếng Nhật thiếu `lang="ja"` (sửa thuộc nhánh UI #15; chưa làm vì worktree #15 được giữ nguyên).
+
+## ADR 0009 Accepted, sửa `lang="ja"` và AI technical review T003 — 08/12/2026
+
+Chủ dự án chấp thuận ADR 0009, cho phép sửa nhánh UI #15 và đồng ý tự kiểm Narrator. Các bước:
+1. #15 `31dd703`: `MixedLanguageText` bọc tiếng Nhật trong `explanationEn` bằng `lang="ja"`. [Run 47874327194](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47874327194) 4/4.
+2. [AI technical review](ai-tech-review-2026-12-08-ce474de-31dd703.md) (Sonnet 5.5) trên #14 `ce474de` + #15 `31dd703`: #14 Cần sửa nhẹ (T5 cần người quyết, T4 khoảng trống test), #15 Cần sửa (T8).
+3. #15 `ff6a7e5`: bọc title/objective/prompt/credits; test POST 400/404/401/403. [Run 47875144286](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47875144286) 4/4. Review lại: còn sót `日本語` trong alert.
+4. #15 `3af69fd`: sửa alert, test prompt tiếng Nhật ở mọi view, regex escape tường minh + kanji mặt phẳng bổ sung. Review lại lần 2: **T8 Đạt**.
+5. T5 giữ 404: trigger V7 chặn mọi UPDATE trên revision `published`, nên nhánh này chỉ gặp revision chưa từng published.
+
+| Lệnh | Exit | Kết quả |
+|---|---:|---|
+| `npm test` (apps/web, worktree #15) | 0 | 38/38 (trước đó 28/28). |
+| `npx tsc -b` | 0 | Typecheck; không chạy `vite build` để giữ nguyên `apps/web/dist/` chưa theo dõi. |
+| `git diff --cached --check`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, credential gate. |
+
+Giới hạn: review AI cùng nhà cung cấp (Anthropic) với model viết code; chỉ đọc tĩnh, không chạy test. Test UI dùng mock; tích hợp backend dựa vào test PostgreSQL. Screen reader thực chưa kiểm. Chưa merge.
