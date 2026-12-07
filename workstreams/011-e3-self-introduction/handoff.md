@@ -276,3 +276,11 @@ Content owner đã xác nhận rõ phạm vi quyền cho `contextJapanese` và `
 ## Gate AI review nội bộ đạt — 07/12/2026
 
 Content owner ký kết luận ADR 0008 cho packet blob `5825a34` (SHA `203e2e9`); nguyên văn ở [evals](evals.md#content-owner-ký-kết-luận-ai-review-adr-0008--07122026). Được phép (khi chủ dự án quyết): merge tài liệu nội dung #16 sau khi #14/#15 vào nhánh đích, hoặc nhập DB thử bằng tài khoản thử gắn nhãn. Sửa nội dung sau blob này phải xác nhận quyền lại và chạy AI review mới. **Bước nhỏ kế tiếp:** dán chữ ký vào comment PR #16; rồi chọn một trong hai — chuẩn bị script nhập DB thử (cần kiểm enum `partOfSpeech` `expression` trong code trước), hoặc rà kỹ thuật #14/#15 (T003). Publisher người thật, screen reader thực, ADR 0007 vẫn mở; giữ #14, #15, #16 Draft.
+
+## Chạy thử packet và ADR 0009 Proposed — 07/12/2026
+
+[`SelfIntroductionPacketPostgresTest`](../../backend/src/test/java/app/jalish/SelfIntroductionPacketPostgresTest.java) chạy dữ liệu packet N5 qua CMS, learner GET và ba attempt trên PostgreSQL tạm: đạt local và CI [run 47870724062](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47870724062) (`f84b35a`, 4/4). Không có DB thử lâu dài hay publish ngoài test. [Chi tiết](evals.md#chạy-thử-packet-n5-qua-cms-learner-get-và-attempt-trên-postgresql--07122026)
+
+[ADR 0009](../../docs/adr/0009-ai-technical-review-internal-stage.md) (**Proposed**) đề xuất AI review kỹ thuật độc lập cộng chữ ký chủ dự án cho T003 ở giai đoạn nội bộ, mỗi mục phải trỏ tới test PostgreSQL thật.
+
+**Chờ chủ dự án:** (1) chấp thuận hoặc từ chối ADR 0009; (2) cho phép sửa nhánh UI #15 (worktree `.tools/e3-ui-strict` đang được giữ nguyên) để bọc tiếng Nhật trong `explanationEn` bằng `lang="ja"`; (3) kiểm Narrator theo kịch bản 13 bước trong evals; (4) ADR 0007.
