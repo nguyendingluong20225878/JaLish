@@ -228,6 +228,37 @@ test('Japanese inside English unit copy and credits is marked lang="ja"', async 
   expect(marked()).toEqual(expect.arrayContaining(['自己紹介', '学生', '編集部']));
 });
 
+test('a Japanese prompt keeps lang="ja" while saving, unconfirmed and in review', async () => {
+  const mixed = unit();
+  mixed.activity.prompt = 'Which sentence uses 学生?';
+  vi.spyOn(learningUnitApi, 'selfIntroduction').mockResolvedValue(mixed);
+  let resolve!: (value: LearningAttemptResult) => void;
+  const submit = vi.spyOn(learningUnitApi, 'submitAttempt')
+    .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+    .mockImplementationOnce(() => new Promise(done => { resolve = done; }));
+  await openActivity();
+  const promptMarked = () => [...document.querySelectorAll('.learn-prompt [lang="ja"]')].map(node => node.textContent);
+  fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }));
+  expect(await screen.findByRole('heading', { name: 'Not confirmed yet' })).toBeTruthy();
+  expect(promptMarked()).toEqual(['学生']);
+  fireEvent.click(screen.getByRole('button', { name: 'Retry to check' }));
+  expect(await screen.findByRole('heading', { name: 'Saving your answer' })).toBeTruthy();
+  expect(promptMarked()).toEqual(['学生']);
+  resolve(ack(submit.mock.calls[1][1]));
+  fireEvent.click(await screen.findByRole('button', { name: 'Review this question' }));
+  expect(await screen.findByRole('heading', { name: 'Review' })).toBeTruthy();
+  expect(promptMarked()).toEqual(['学生']);
+});
+
+test('POST 403 PROFILE_INCOMPLETE marks 日本語 in the alert as Japanese', async () => {
+  vi.spyOn(learningUnitApi, 'selfIntroduction').mockResolvedValue(unit());
+  vi.spyOn(learningUnitApi, 'submitAttempt').mockRejectedValueOnce(new AuthApiError('PROFILE_INCOMPLETE', 403));
+  await openActivity();
+  fireEvent.click(screen.getByRole('button', { name: 'Submit answer' }));
+  const alert = await screen.findByRole('alert');
+  expect([...alert.querySelectorAll('[lang="ja"]')].map(node => node.textContent)).toEqual(['日本語']);
+});
+
 test('offline before submit keeps the choice and sends nothing', async () => {
   vi.spyOn(learningUnitApi, 'selfIntroduction').mockResolvedValue(unit());
   const submit = vi.spyOn(learningUnitApi, 'submitAttempt');
