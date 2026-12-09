@@ -20,7 +20,11 @@ param(
   [string] $BaseUrl = 'http://localhost:5173',
   [string] $Packet = (Join-Path $PSScriptRoot '..\self-introduction-n5-r1-packet.md'),
   # Chỉ đọc packet và in dữ liệu sẽ gửi; không gọi API.
-  [switch] $ParseOnly
+  [switch] $ParseOnly,
+  # Tùy chọn: file JSON {editor:{email,password},publisher:{...}} để chạy không hỏi mật khẩu.
+  [string] $AccountsFile,
+  # Tùy chọn: bỏ qua câu hỏi 'duyet' (chỉ khi người duyệt thử đã đọc màn review theo cách khác).
+  [switch] $AssumeReviewed
 )
 $ErrorActionPreference = 'Stop'
 if ($BaseUrl -notmatch '^http://(localhost|127\.0\.0\.1)(:\d+)?$') { throw 'Chỉ chạy với stack local (localhost).' }
@@ -103,19 +107,30 @@ if ($ParseOnly) {
 
 # ---------- Gọi API ----------
 function Connect-Account([string] $email) {
-  $password = Read-Host "Mật khẩu của $email" -AsSecureString
+  $known = if ($AccountsFile) { (Get-Content -LiteralPath $AccountsFile -Raw | ConvertFrom-Json).PSObject.Properties.Value |
+    Where-Object email -eq $email | Select-Object -First 1 } else { $null }
+  $password = if ($known) { ConvertTo-SecureString $known.password -AsPlainText -Force } else { Read-Host "Mật khẩu của $email" -AsSecureString }
   $session = New-Object Microsoft.PowerShell.Commands.WebRequestSession
-  Invoke-RestMethod "$BaseUrl/api/v1/auth/csrf" -WebSession $session | Out-Null
-  $xsrf = ($session.Cookies.GetCookies($BaseUrl) | Where-Object Name -eq 'XSRF-TOKEN').Value
+  $xsrf = Get-Xsrf $session
   $body = @{ email = $email; password = (ConvertFrom-SecureString $password -AsPlainText) } | ConvertTo-Json
   $access = Invoke-RestMethod "$BaseUrl/api/v1/auth/login" -Method Post -WebSession $session `
     -Headers @{ 'X-XSRF-TOKEN' = $xsrf } -ContentType 'application/json; charset=utf-8' `
     -Body ([Text.Encoding]::UTF8.GetBytes($body))
-  return @{ Session = $session; Xsrf = $xsrf; Token = $access.accessToken; Email = $email }
+  return @{ Session = $session; Token = $access.accessToken; Email = $email }
+}
+function Get-Xsrf($session) {
+  # The API clears the XSRF cookie on some responses; like the web client, fetch a fresh one before each write.
+  $cookie = $session.Cookies.GetCookies($BaseUrl) | Where-Object Name -eq 'XSRF-TOKEN' | Select-Object -First 1
+  if (-not $cookie) {
+    Invoke-RestMethod "$BaseUrl/api/v1/auth/csrf" -WebSession $session | Out-Null
+    $cookie = $session.Cookies.GetCookies($BaseUrl) | Where-Object Name -eq 'XSRF-TOKEN' | Select-Object -First 1
+  }
+  return $cookie.Value
 }
 function Invoke-Cms($account, [string] $method, [string] $path, $body = $null) {
-  $request = @{ Uri = "$BaseUrl/api/v1$path"; Method = $method; WebSession = $account.Session
-    Headers = @{ Authorization = "Bearer $($account.Token)"; 'X-XSRF-TOKEN' = $account.Xsrf } }
+  $headers = @{ Authorization = "Bearer $($account.Token)" }
+  if ($method -ne 'Get') { $headers['X-XSRF-TOKEN'] = Get-Xsrf $account.Session }
+  $request = @{ Uri = "$BaseUrl/api/v1$path"; Method = $method; WebSession = $account.Session; Headers = $headers }
   if ($null -ne $body) {
     $request.ContentType = 'application/json; charset=utf-8'
     $request.Body = [Text.Encoding]::UTF8.GetBytes(($body | ConvertTo-Json -Depth 6))
@@ -124,6 +139,7 @@ function Invoke-Cms($account, [string] $method, [string] $path, $body = $null) {
   catch { throw "$method $path thất bại: $($_.ErrorDetails.Message)" }
 }
 function Confirm-Step([string] $question) {
+  if ($AssumeReviewed) { Write-Host "$question -> đã duyệt thử (AssumeReviewed)" -ForegroundColor Yellow; return }
   $answer = Read-Host "$question Gõ 'duyet' để tiếp tục, phím khác để dừng"
   if ($answer -ne 'duyet') { throw 'Dừng theo lựa chọn của người duyệt thử. Revision vẫn ở trạng thái in_review.' }
 }

@@ -650,3 +650,16 @@ Chủ dự án chấp thuận ADR 0009, cho phép sửa nhánh UI #15 và đồn
 | `git diff --cached --check`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, credential gate. |
 
 Giới hạn: review AI cùng nhà cung cấp (Anthropic) với model viết code; chỉ đọc tĩnh, không chạy test. Test UI dùng mock; tích hợp backend dựa vào test PostgreSQL. Screen reader thực chưa kiểm. Chưa merge.
+
+## Dựng stack học thử nội bộ và nhập packet N5 — 09/12/2026
+
+Theo yêu cầu của chủ dự án, agent dựng stack Compose riêng `jalish-trial` từ worktree #16 (gồm code #14, #15, #16), với [`compose.learning-trial.yaml`](../../infra/compose.learning-trial.yaml) và một override cổng tạm (web `localhost:5174`, Mailpit `localhost:8026`) để không đụng stack demo `infra` đang chạy ở 5173/8025. DB thử nằm trong volume riêng của project `jalish-trial`.
+
+- Ba tài khoản thử `trial-editor`/`trial-publisher`/`trial-learner@example.invalid`, đăng ký và xác minh qua Mailpit; mật khẩu ngẫu nhiên chỉ lưu ngoài repo. Role editor/publisher gán bằng SQL **chỉ trong DB thử**. Learner lưu hồ sơ en → ja.
+- [`import-packet-trial.ps1`](trial/import-packet-trial.ps1) chạy với `-AssumeReviewed`: agent thao tác thay cho người duyệt thử, rồi đối chiếu màn review đã in với packet (display, context, definition, example, ba option, đúng một option đúng, explanation, 7 attribution `JaLish`, `JALISH-ORIGINAL`, `sourceVersion`). **Không phải bằng chứng Publisher** (ADR 0008 mục 4).
+- DB thử: pair, unit, activity đều `published`, `created_by <> reviewed_by`. Option A/B/C và explanation khớp nguyên văn packet.
+- Learner GET (tài khoản learner thử): title, prompt đúng; 6 attribution `JaLish`; progress `not_started` v0; không chứa explanation, `isCorrect`, `"correct"`, `rightsBasis`, `referenceNote`, mã quyền hay tên tác giả.
+
+Lỗi tìm thấy và đã sửa trong script: API xóa cookie `XSRF-TOKEN` sau một số response; script nay lấy CSRF mới trước mỗi request ghi như web client. Ghi chú vận hành: chạy thử nhiều lần chạm giới hạn đăng nhập 15 phút (`RATE_LIMITED`); agent xóa `auth_rate_buckets` **chỉ trong DB thử**.
+
+Chưa làm: học thử trên UI và Narrator (chủ dự án tự làm), dọn stack (`docker compose -p jalish-trial -f infra/compose.yaml down -v`).
