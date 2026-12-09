@@ -177,3 +177,114 @@ Chuẩn bị một revision Self-introduction JA←EN ở trạng thái draft ch
 [PR #15](https://github.com/nguyendingluong20225878/JaLish/pull/15) được rebase trong worktree riêng lên POST `ce474de0aef957b19e0d7bc13a784b0991b3405f`, đã đạt [run 47815083372](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47815083372) 4/4. So sánh với head UI cũ `ad0389d` xác nhận toàn bộ mã web giữ nguyên và request vẫn gửi sáu trường. Web 28/28, backend 38/38 và build local đạt. [Lệnh và giới hạn](evals.md#ui-xếp-lại-trên-post-strict-request--07122026)
 
 Worktree `codex/019-e3-self-introduction-content-draft` vẫn ở `ad0389d` với packet và ADR đang sửa local. Đồng bộ nó với head UI mới ở lượt content sau. Giữ hai PR Draft. Publisher, reviewer kỹ thuật độc lập, screen reader thực và thử với người học còn mở.
+
+## Bàn giao packet học liệu N5 draft — 07/12/2026
+
+- [POST #14](https://github.com/nguyendingluong20225878/JaLish/pull/14) vẫn Draft tại `80182969a10e38da3b7c52ef8f2e354c40438979`. [Run 47807967507 đạt 4/4](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47807967507).
+- [UI #15](https://github.com/nguyendingluong20225878/JaLish/pull/15) vẫn Draft. Hai tài liệu ghi CI đã được commit/push ở `ad0389d0752d8dc224c8118a9b6da4f05b614635`. [Run mới 47811805678 đạt 4/4](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47811805678) trên chính SHA này.
+- Nhánh local `codex/019-e3-self-introduction-content-draft` tách từ `ad0389d` sau khi xác minh CI. [Packet revision 1](self-introduction-n5-r1-packet.md) gồm một mục tiêu JA←EN, một sense và một activity `single_choice`. Gate tài liệu và kiểm tĩnh packet đều exit 0. Packet còn local theo [hướng dẫn Content](../../content/README.md) trong lúc chờ xác nhận quyền. Kết quả CI của UI áp dụng cho head gốc đã push. [Lệnh và giới hạn](evals.md#ci-sau-push-tài-liệu-ui-và-packet-học-liệu-draft--07122026)
+
+**Content owner cần rà trực tiếp** prompt tiếng Anh, câu đích `ミナです。` khi tự giới thiệu, cách lược `私は`, và hai distractor `ミナさんですか。` và `こちらはミナさんです。`. Xác nhận nghĩa EN↔JA, mức N5, giải thích và căn cứ quyền sửa, sử dụng, phân phối cho từng thành phần. AI là nguồn đề xuất ban đầu. Người biên tập và căn cứ quyền cuối cùng còn chờ ghi nhận. Publisher khác tác giả có checklist riêng ngay trong packet.
+
+**Các quyết định và gate còn mở.** [ADR 0007](../../docs/adr/0007-learning-history-retention.md) vẫn Proposed. Giữ UUID và `request_hash` có thể chỉ tách định danh. Chủ dự án cần chốt thị trường, thời hạn, phạm vi/cách cấp export, cách xóa hoặc tách định danh, quyền vận hành và quy tắc với backup khi hết hạn hay restore. Contract `userId` vẫn là bỏ qua trường lạ và lấy owner từ Auth principal. Đề xuất `400 INVALID_ATTEMPT` riêng ở endpoint attempt chờ quyết định. Publisher thật, reviewer kỹ thuật độc lập, screen reader thực và thử với 3–5 người học đều còn mở. Publisher tổng hợp chỉ kiểm workflow CMS trong DB thử.
+
+**PR nhỏ kế tiếp.** Sau khi Content owner biên tập và ghi căn cứ quyền, đưa packet revision 1 cùng checklist lên một PR Draft xếp trên #15 để Publisher khác tác giả rà đúng revision/SHA. Packet vẫn ở dạng tài liệu biên tập. Catalog learner, publish flag và DB thử tiếp tục tách khỏi bước duyệt nội dung này.
+
+## Packet local sau chỉ dẫn biên tập — 07/12/2026
+
+[Packet revision 1](self-introduction-n5-r1-packet.md) giữ prompt, ba lựa chọn và nhãn N5 đề xuất. Đã thay feedback sau ACK đúng câu chữ chủ dự án cung cấp và ghi nguồn Japan Foundation để kiểm cách dùng. Packet vẫn là bản nháp AI. Content owner còn cần rà từng thành phần và xác nhận quyền sử dụng, sửa và phân phối. Packet chưa tracked, chưa tạo CMS revision và chưa mở PR content.
+
+[ADR 0007](../../docs/adr/0007-learning-history-retention.md) vẫn Proposed và ghi ưu tiên B: xóa learning history có kiểm soát khi đủ điều kiện. Thị trường, thời hạn, backup và replay sau xóa còn mở. Tách định danh bằng UUID/`request_hash` chưa chứng minh ẩn danh. Lượt này không làm migration, job, API xóa hay chỉnh DB thử.
+
+[POST #14](https://github.com/nguyendingluong20225878/JaLish/pull/14) tại `ce474de0aef957b19e0d7bc13a784b0991b3405f` thực hiện quyết định `400 INVALID_ATTEMPT` cho trường lạ, gồm `userId`. Owner lấy từ Auth principal. [UI #15](https://github.com/nguyendingluong20225878/JaLish/pull/15) đã được xếp trên POST mới tại `a3f2af0ce14adadcada15ab961e56869fc866f64`. Nhánh content 019 vẫn ở `ad0389d0752d8dc224c8118a9b6da4f05b614635`. Đồng bộ nhánh content với `a3f2af0` ở lượt sau, sau khi bảo toàn diff local.
+
+Gate còn mở gồm quyền theo từng thành phần, Publisher khác tác giả, reviewer kỹ thuật độc lập, screen reader thực và thử với 3–5 người học. CI và fixture không xác nhận các gate này.
+
+Bằng chứng sau push cho thấy [CI của PR #14](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47815083372) và [CI của PR #15](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47815928333) đều đạt 4/4 trên hai head đã ghi.
+
+## Packet N5 chờ Content owner xác nhận — 07/12/2026
+
+[Packet revision 1](self-introduction-n5-r1-packet.md) đã sẵn để Content owner rà. Giữ prompt, ba option, B đúng và nhãn “N5 đề xuất”. Feedback sau ACK khớp nguyên văn chỉ dẫn mới; giải thích lược `私は` chuyển sang ghi chú biên tập. Packet bổ sung: phân tích A/C là hai lỗi khác nhau và giới hạn chẩn đoán vì cả hai cùng có `さん`; điều kiện học trước (`[name]です`, `さん`, `か`, `こちら`) và đề xuất bước “Notice” trước MCQ cần xây sau (CMS hiện một activity mỗi unit); pair đề xuất theo mẫu diễn đạt “I'm [name]” ↔ “[name]です” với đủ trường `POST /api/v1/cms/pairs`; bảng ánh xạ provenance từng thành phần; bảng độ gần với nguồn tham khảo; bảng xác nhận 10 câu cho Content owner. Không điền tác giả, quyền, license, attribution, UUID hay trạng thái published. Packet vẫn chưa tracked; không tạo CMS revision, không seed, không bật publish flag. [Lệnh và giới hạn](evals.md#packet-n5-chờ-content-owner-pair-đề-xuất-và-screen-reader--07122026)
+
+Lưu ý contract cho người điền CMS: attribution của unit hiện ra trong “Credits” trước submit, nên phải giống nhau giữa các option; provenance unit chỉ nhận `original`; pair chỉ có một nguồn và không có `referenceNote`, nên nguồn kiểm cách dùng (Irodori, Marugoto) chỉ ghi trong packet/PR.
+
+**Trạng thái PR.** #14 Draft `ce474de`, #15 Draft `a3f2af0`, cả hai 4/4 CI, SHA không đổi. Nhánh 019 chỉ local ở `ad0389d`, không đồng bộ lượt này; mốc và quy trình đồng bộ ghi trong evals. Không force push.
+
+**Gate còn mở.** Bảng xác nhận Content owner; Publisher EN/JA khác tác giả duyệt riêng pair rồi unit; reviewer kỹ thuật độc lập; screen reader thực (máy chỉ có Narrator, agent không quan sát được lời đọc; kịch bản thủ công đã có trong evals); bước Notice hoặc unit học trước trước khi mời learner; thử với 3–5 người học; ADR 0007 vẫn Proposed với ưu tiên B, chưa chốt thị trường, thời hạn, backup, replay sau xóa.
+
+**Bước nhỏ kế tiếp sau xác nhận quyền.** Ghi câu trả lời vào bảng §5 của packet, tạo nhánh content mới từ head UI đã qua CI theo quy trình trong evals, commit packet + tài liệu, chạy gate, mở PR Draft content xếp trên #15 để Publisher rà đúng SHA.
+
+## Packet N5 bản biên tập cuối — 07/12/2026
+
+[Packet revision 1](self-introduction-n5-r1-packet.md) đã biên tập theo hướng nội dung chủ dự án chọn: giữ mục tiêu, prompt, A `ミナさんですか。`, B `ミナです。` (đúng), C `こちらはミナさんです。`, nhãn “N5 đề xuất” và feedback nguyên văn. Pair chốt một sense “nói tên của chính mình” với lemma nội bộ `I'm [name]`/`[name]です`, display `I'm Mina.`/`ミナです。`, reading `ミナです`, example `I'm Ken.` ↔ `ケンです。`. CMS chưa có slot/template thật; nếu cần tên động hoặc ôn mẫu tổng quát thì đề xuất contract riêng. Bước Notice dùng tên Ken là đề xuất cho PR nội dung/UI sau. Trước khi có bước dạy hoặc unit tương đương, không dùng MCQ như bài học độc lập cho learner thật.
+
+Đề xuất `attribution` chung `JaLish` và mã nội bộ `JALISH-ORIGINAL` (không phải giấy phép mở). Phiếu xác nhận ở §5 của packet thay bảng 10 câu của lượt trước. Đã sửa câu sai trong evals về chữ Nhật trước submit. [Lệnh và giới hạn](evals.md#packet-n5-bản-biên-tập-cuối-chờ-content-owner--07122026)
+
+**Chờ chủ dự án trả lời hai câu:**
+
+1. Tên muốn ghi là người biên tập/tác giả chịu trách nhiệm.
+2. Sau khi tự đọc và chỉnh packet, có xác nhận quyền sử dụng, sửa và phân phối cho từng thành phần (title, objective, prompt, explanation, ba option, pair), đồng ý attribution `JaLish` và mã `JALISH-ORIGINAL` không, hay có ngoại lệ nào?
+
+**Sau xác nhận thực tế:** ghi câu trả lời vào phiếu; tạo nhánh content mới từ head UI đã qua CI và áp diff local theo quy trình trong evals; chạy gate; commit packet; mở PR Draft content xếp trên #15. Publisher khác tác giả duyệt riêng pair rồi unit. #14 (`ce474de`) và #15 (`a3f2af0`) vẫn Draft, CI 4/4. Không merge, deploy, publish hay mời learner thật.
+
+## Hồ sơ provenance packet N5 — 07/12/2026
+
+[Packet](self-introduction-n5-r1-packet.md) đã ghi các giá trị chủ dự án chọn: tên hiển thị `nguyendingluong20225878` cho `authorName`/`sourceAuthor`, attribution `JaLish` cho mọi thành phần unit và mã nội bộ `JALISH-ORIGINAL`. `referenceNote` cho tám thành phần (title, objective, prompt, explanation, ba option, pair) nêu AI hỗ trợ soạn nháp và tài liệu Japan Foundation chỉ dùng để kiểm cách dùng. `sourceKind=original` và `rightsBasis` vẫn CHỜ XÁC NHẬN; câu `rightsBasis` đề xuất chỉ áp sau xác nhận. Rà contract thêm một mục vào checklist Publisher: màn review CMS không hiển thị lemma, loại và định nghĩa sense JA. [Lệnh và giới hạn](evals.md#hồ-sơ-provenance-packet-n5-với-giá-trị-đã-chọn--07122026)
+
+**Đang chờ đúng một xác nhận** (nguyên văn ở §5 của packet). Chưa có câu trả lời thì packet giữ local, không commit, push hay mở PR content. Có câu trả lời thì: ghi nguyên văn và ngoại lệ vào phiếu; áp `sourceKind=original`/`rightsBasis` chỉ cho thành phần được xác nhận; tạo worktree riêng từ head #15 mới nhất đã qua CI; áp diff local bằng `git apply --3way`, chép packet; rà diff, chạy gate; commit/push nhánh content mới; mở PR Draft trên `codex/018-e3-learning-ui`. Máy không có `gh`; nếu không có quyền tạo PR, bàn giao link compare. #14/#15 vẫn Draft, CI 4/4.
+
+## Packet N5 đã có xác nhận quyền, nhánh content trên #15 — 07/12/2026
+
+Content owner `nguyendingluong20225878` xác nhận quyền cho tám thành phần của [packet](self-introduction-n5-r1-packet.md), không có ngoại lệ. Lời xác nhận nguyên văn nằm ở phiếu §5. Nhánh `codex/020-e3-self-introduction-content` xếp trên head UI #15 `a3f2af0` và mang packet cùng các cập nhật ADR 0007/evals/handoff trước đây ở 019. Nhánh 019 local giữ nguyên tại `ad0389d` và không push. [Lệnh và giới hạn](evals.md#xác-nhận-quyền-packet-n5-và-đồng-bộ-lên-ui-15--07122026)
+
+**Gate còn mở trước khi nhập CMS hoặc mời learner.** Publisher EN/JA khác tác giả duyệt riêng pair rồi unit, rà lemma/loại/định nghĩa sense JA theo §3 vì màn review CMS không hiển thị các trường này; bước Notice hoặc unit học trước; screen reader thực; reviewer kỹ thuật độc lập; ADR 0007. Không tạo CMS revision, không bật publish, không seed. Giữ #14, #15 và PR content ở Draft.
+
+## PR Draft content #16 — 07/12/2026
+
+[PR #16](https://github.com/nguyendingluong20225878/JaLish/pull/16) Draft xếp trên #15: head `05c3336` đạt [run 47833244775](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47833244775) 4/4. Content owner đã xác nhận quyền ở packet §5; Publisher độc lập chưa duyệt. [Chi tiết](evals.md#ci-của-pr-draft-content-16--07122026)
+
+**Gate còn mở.** Publisher EN/JA khác tác giả duyệt riêng pair rồi unit trên đúng SHA của #16, gồm lemma/loại/định nghĩa sense JA ở packet §3; bước Notice hoặc unit học trước; screen reader thực; reviewer kỹ thuật độc lập (T003); ADR 0007 Accepted; thử với 3–5 người học. Giữ #14, #15, #16 Draft; không tạo CMS revision, publish, merge hay mời learner.
+
+**Bước nhỏ kế tiếp.** Mời Publisher EN/JA khác tác giả rà packet trên #16 theo checklist §6 và ghi kết quả (người duyệt, ngày, SHA) vào PR. Chỉ sau khi pair được duyệt mới tạo pair draft trong CMS ở môi trường được phép.
+
+## ADR 0008 Proposed và prompt AI review — 07/12/2026
+
+[ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) (**Proposed**) đề xuất cho giai đoạn nội bộ: AI review trong phiên độc lập, Content owner xử lý từng phát hiện và ký. Bước này đủ để merge tài liệu nội dung và nhập DB thử với tài khoản thử được gắn nhãn. Không mời learner thật hay publish ở môi trường có learner thật trước khi có Publisher người thật. Không dùng tài khoản thứ hai để approve nội dung thật. [Prompt và mẫu ký](ai-review-prompt.md) dùng packet blob `e87ff0a` tại `8bf3756`.
+
+**Bước kế tiếp.** (1) Chủ dự án duyệt ADR 0008 và chuyển Accepted nếu đồng ý. (2) Chạy prompt trong một phiên mới, tốt nhất là model khác, rồi dán kết quả vào PR #16. (3) Content owner xử lý từng mục và ký theo mẫu. Gate T003, screen reader và ADR 0007 không đổi.
+
+## ADR 0008 Accepted — 07/12/2026
+
+[ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) đã Accepted; ADR 0006 có chú thích bổ sung. Bước kế tiếp: chạy [prompt AI review](ai-review-prompt.md) trong phiên mới (ưu tiên model khác), dán kết quả vào PR #16, Content owner xử lý từng mục và ký. Sau đó mới merge tài liệu hoặc nhập DB thử. Không mời learner thật trước khi có Publisher người thật.
+
+## AI review lần 1 và xác nhận lại pair — 07/12/2026
+
+[AI review](ai-review-2026-12-07-e87ff0a.md) trên blob `e87ff0a`: Pair và Unit **Cần sửa**, không có lỗi nghĩa. Agent tự báo trùng model soạn nháp nên độc lập yếu. Content owner đổi `contextJapanese` (về mức N5) và usage note, giữ feedback và bộ option (chấp nhận giới hạn gợi ý đáp án), rồi xác nhận lại quyền cho hai trường pair trên blob `6e4463a`. Bước kế tiếp: chạy lại AI review trên SHA mới, tốt nhất ở model của nhà cung cấp khác, rồi Content owner ký kết luận theo mẫu trong [prompt](ai-review-prompt.md). [Chi tiết](evals.md#ai-review-lần-1-và-xác-nhận-lại-pair--07122026)
+
+## AI review lần 2 và xác nhận lại pair lần 3 — 07/12/2026
+
+[AI review lần 2](ai-review-2026-12-07-b7c26cc.md) (agent tự báo Sonnet 5.5) trên blob `b7c26cc`: Pair **Cần sửa** vì `contextJapanese` vượt mức N5; Unit **Cần sửa nhẹ**. Content owner đổi `contextJapanese` thành `はじめての人に、名前を言います。`, đổi `englishDefinition` sang “Used to…”, sửa Notice (thêm dòng về さん, vẫn là đề xuất cho lát cắt sau), rồi xác nhận lại quyền cho pair trên blob `a27d353` (packet §5). Bước kế tiếp: AI review lần 3 trên SHA mới, tốt nhất ở model của nhà cung cấp khác; sau đó Content owner ký kết luận theo mẫu trong [prompt](ai-review-prompt.md). [Chi tiết](evals.md#ai-review-lần-2-và-xác-nhận-lại-pair-lần-3--07122026)
+
+## AI review lần 3 — 07/12/2026
+
+[AI review lần 3](ai-review-2026-12-07-e6312e8.md) (Haiku 5.5) trên blob `e6312e8`: không còn lỗi nội dung mới; A7 mức N5 đạt. CI `600aa1e` 4/4 (run 47860667790). **Còn chặn duy nhất ở phía nội dung:** Content owner gửi câu xác nhận quyền nêu rõ phạm vi cho `contextJapanese` và `englishDefinition` (mẫu câu ở packet §5, cùng dạng lần 2). Sau đó: ghi nguyên văn vào §5, đổi trạng thái pair sang đã xác nhận, Content owner ký kết luận theo mẫu trong [prompt](ai-review-prompt.md). Chỉ sau khi ký mới merge tài liệu hoặc nhập DB thử. Publisher người thật, screen reader thực, T003, ADR 0007 vẫn mở. [Chi tiết](evals.md#ai-review-lần-3-và-ci-của-600aa1e--07122026)
+
+## Xác nhận lần 3 hoàn tất — 07/12/2026
+
+Content owner đã xác nhận rõ phạm vi quyền cho `contextJapanese` và `englishDefinition` (packet §5); B4b của [AI review lần 3](ai-review-2026-12-07-e6312e8.md) đã đóng. **Bước kế tiếp:** Content owner ký kết luận theo mẫu trong [prompt](ai-review-prompt.md) trên SHA mới nhất của #16. Sau khi ký mới được merge tài liệu nội dung hoặc nhập DB thử với tài khoản thử gắn nhãn. Publisher người thật, screen reader thực, T003, ADR 0007 vẫn mở. [Chi tiết](evals.md#xác-nhận-lần-3-nêu-rõ-phạm-vi--07122026)
+
+## Gate AI review nội bộ đạt — 07/12/2026
+
+Content owner ký kết luận ADR 0008 cho packet blob `5825a34` (SHA `203e2e9`); nguyên văn ở [evals](evals.md#content-owner-ký-kết-luận-ai-review-adr-0008--07122026). Được phép (khi chủ dự án quyết): merge tài liệu nội dung #16 sau khi #14/#15 vào nhánh đích, hoặc nhập DB thử bằng tài khoản thử gắn nhãn. Sửa nội dung sau blob này phải xác nhận quyền lại và chạy AI review mới. **Bước nhỏ kế tiếp:** dán chữ ký vào comment PR #16; rồi chọn một trong hai — chuẩn bị script nhập DB thử (cần kiểm enum `partOfSpeech` `expression` trong code trước), hoặc rà kỹ thuật #14/#15 (T003). Publisher người thật, screen reader thực, ADR 0007 vẫn mở; giữ #14, #15, #16 Draft.
+
+## Chạy thử packet và ADR 0009 Proposed — 07/12/2026
+
+[`SelfIntroductionPacketPostgresTest`](../../backend/src/test/java/app/jalish/SelfIntroductionPacketPostgresTest.java) chạy dữ liệu packet N5 qua CMS, learner GET và ba attempt trên PostgreSQL tạm: đạt local và CI [run 47870724062](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47870724062) (`f84b35a`, 4/4). Không có DB thử lâu dài hay publish ngoài test. [Chi tiết](evals.md#chạy-thử-packet-n5-qua-cms-learner-get-và-attempt-trên-postgresql--07122026)
+
+[ADR 0009](../../docs/adr/0009-ai-technical-review-internal-stage.md) (**Proposed**) đề xuất AI review kỹ thuật độc lập cộng chữ ký chủ dự án cho T003 ở giai đoạn nội bộ, mỗi mục phải trỏ tới test PostgreSQL thật.
+
+**Chờ chủ dự án:** (1) chấp thuận hoặc từ chối ADR 0009; (2) cho phép sửa nhánh UI #15 (worktree `.tools/e3-ui-strict` đang được giữ nguyên) để bọc tiếng Nhật trong `explanationEn` bằng `lang="ja"`; (3) kiểm Narrator theo kịch bản 13 bước trong evals; (4) ADR 0007.
+
+## T003 qua AI technical review — 08/12/2026
+
+ADR 0009 Accepted. [AI technical review](ai-tech-review-2026-12-08-ce474de-31dd703.md) đóng mọi thay đổi bắt buộc: #14 `ce474de` không đổi (T5 giữ 404 có lý do), #15 `3af69fd` sửa T8 và qua review lại. **Chờ chủ dự án:** ký kết luận theo mẫu trong [prompt](ai-tech-review-prompt.md); sau đó tự bấm merge #14 → #15 → #16, mỗi bước chờ CI. Kiểm Narrator theo kịch bản 13 bước (cần Docker Desktop chạy để có stack). Publisher người thật, reviewer kỹ thuật người thật trước production, ADR 0007 vẫn mở.

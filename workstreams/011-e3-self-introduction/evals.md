@@ -352,3 +352,314 @@ POST [run 47815083372](https://github.com/nguyendingluong20225878/JaLish/actions
 | `git diff --check`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace và scoped secret gate. |
 
 Lượt này kiểm hợp đồng và build sau rebase. Chưa chạy lại E2E hay kiểm screen reader. Các gate Publisher, reviewer độc lập và thử với 3–5 người học vẫn mở.
+
+## CI sau push tài liệu UI và packet học liệu draft — 07/12/2026
+
+Rà lại CI của `8018296` và `dd43607` trước khi ghi commit. Cả #14 và #15 vẫn Draft và bằng chứng khớp run/job đã ghi ở trên. Chuyển hai câu về thời điểm local sang thì quá khứ để giữ đúng mốc lịch sử. Commit `ad0389d0752d8dc224c8118a9b6da4f05b614635` chỉ chứa `evals.md` và `handoff.md`, đã push lên UI.
+
+| PR tại thời điểm bàn giao | Head | Run | `credential-gate` | `backend` | `frontend` | `compose-smoke` |
+|---|---|---|---|---|---|---|
+| [POST #14 Draft](https://github.com/nguyendingluong20225878/JaLish/pull/14) | `80182969a10e38da3b7c52ef8f2e354c40438979` | [47807967507](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47807967507) · 4/4 | success · `146590706386` | success · `146590826993` | success · `146590826916` | success · `146590826922` |
+| [UI #15 Draft](https://github.com/nguyendingluong20225878/JaLish/pull/15) | `ad0389d0752d8dc224c8118a9b6da4f05b614635` | [47811805678](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47811805678) · 4/4 | success · `146603843755` | success · `146603943913` | success · `146603943895` | success · `146603943897` |
+
+Run mới của #15, attempt 1, hoàn tất lúc 18:38 (UTC+7). GitHub trả event `pull_request` gắn với #15 và cả bốn job đều báo đúng head `ad0389d`. Sau đó tách `codex/019-e3-self-introduction-content-draft` từ commit này. Packet, chỉnh ADR và hai cập nhật workstream ở worktree của nhánh mới. GitHub CI trong bảng xác nhận các head đã push của #14/#15. Packet đang chờ biên tập và xác nhận quyền theo [hướng dẫn Content](../../content/README.md).
+
+| Lệnh hoặc kiểm | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git status --short`, `git branch --show-current`, `git worktree list`, `git log -12 --oneline --decorate` | 0 mỗi lệnh | Xác nhận đúng worktree và hai diff local trước khi commit. |
+| `git diff --check`, `git diff --cached --check`, `node evals/check-repo-secrets.mjs` trên nhánh UI | 0 mỗi lệnh | Diff tài liệu qua whitespace và scoped secret gate. Index có đúng hai tài liệu. |
+| `git commit -m 'docs(e3): record verified CI for stacked learning PRs'`, `git push origin HEAD:refs/heads/codex/018-e3-learning-ui` | 0 mỗi lệnh | Commit/push `ad0389d` tới đúng nhánh UI. |
+| `Invoke-RestMethod` tới `pulls/{number}`, `actions/runs?head_sha=<sha>&event=pull_request`, `actions/runs/47811805678` và jobs của run tương ứng | 0 | Đối chiếu Draft, head, liên kết PR và kết luận bốn job của từng SHA trong bảng. |
+| `git switch -c codex/019-e3-self-introduction-content-draft ad0389d0752d8dc224c8118a9b6da4f05b614635` | 0 | Tạo nhánh từ head UI đã xác nhận. Worktree giữ các thư mục untracked có từ trước. |
+| `git diff --check`, `node evals/check-repo-secrets.mjs` trên nhánh content | 0 mỗi lệnh | Kiểm diff tài liệu tracked. |
+| Kiểm một lần với `node --input-type=module` và `scanCandidate` | 0 | Kiểm riêng packet chưa tracked: một mục tiêu, một MCQ, ba lựa chọn, một key khớp, learner copy EN/JA, hồ sơ quyền theo thành phần, liên kết local, whitespace và mẫu secret đã biết. Không xác minh chuyên môn hoặc quyền. |
+| `git hash-object workstreams/011-e3-self-introduction/self-introduction-n5-r1-packet.md` | 0 | Blob của bản nháp đã rà: `dcf5b6b66c124ab50e675cae554bdbebfbdda350`. |
+
+Đã rà tĩnh cách phân câu, vai giao tiếp và ranh giới learner copy/feedback. Packet không đi vào app, catalog hay DB. Lượt này không chạy browser E2E, không test screen reader, không chạy Compose local và không có review học thuật hoặc xác nhận quyền. Phần diễn giải ADR 0007 giữ trạng thái Proposed. POST giữ hành vi hiện hành với trường lạ `userId`.
+
+## Chỉnh feedback packet local và định hướng lưu giữ — 07/12/2026
+
+Giữ prompt, ba lựa chọn và N5 đề xuất. Feedback sau ACK khớp nguyên văn chỉ dẫn của chủ dự án. Hai tài liệu Japan Foundation hỗ trợ đối chiếu tự giới thiệu, câu hỏi với `さん` và `か`, và giới thiệu người khác với `こちら`. Đây là nguồn kiểm cách dùng. Packet vẫn là nháp AI có chỉ dẫn biên tập, chờ rà từng thành phần và xác nhận quyền sử dụng, sửa, phân phối. Không tạo CMS revision hay PR content.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git diff --check`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace và scoped secret gate trên file tracked. |
+| Kiểm riêng packet với `node --input-type=module` và `scanCandidate` | 0 | So khớp nguyên văn prompt, ba lựa chọn và feedback, nhãn N5 đề xuất, trạng thái quyền, hai nguồn Japan Foundation và checklist trống. Kiểm tĩnh. |
+| `git hash-object workstreams/011-e3-self-introduction/self-introduction-n5-r1-packet.md` | 0 | Blob bản local: `0c182387a33bcfe82ce34e63f5fdafb9081f6b36`. |
+
+ADR 0007 vẫn Proposed với ưu tiên B khi đủ điều kiện. UUID và `request_hash` còn có thể cho phép liên kết lại sau khi tách định danh. Chưa chốt thị trường, hạn giữ, backup và kết quả replay sau xóa. Lượt này chỉnh tài liệu, chưa làm migration, job hay API xóa.
+
+Đối chiếu ref sau push bằng `git ls-remote origin` exit 0. GitHub REST qua `Invoke-RestMethod` exit 0 xác nhận [#14 Draft](https://github.com/nguyendingluong20225878/JaLish/pull/14) head `ce474de0aef957b19e0d7bc13a784b0991b3405f`, [run 47815083372 4/4](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47815083372), và [#15 Draft](https://github.com/nguyendingluong20225878/JaLish/pull/15) head `a3f2af0ce14adadcada15ab961e56869fc866f64`, [run 47815928333 4/4](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47815928333). Kết quả và lệnh chi tiết được ghi trong `evals.md` và `handoff.md` ở worktree POST/UI tương ứng. Content 019 vẫn dựa trên `ad0389d`. CI của hai PR áp dụng cho các SHA đã push, còn packet và các chỉnh sửa local cần đồng bộ ở lượt content sau.
+
+## Packet N5 chờ Content owner, pair đề xuất và screen reader — 07/12/2026
+
+**Trạng thái đối chiếu.** GitHub REST (`curl` tới `pulls/14`, `pulls/15`, `commits/<sha>/check-runs`) exit 0: [#14](https://github.com/nguyendingluong20225878/JaLish/pull/14) Draft, head `ce474de0aef957b19e0d7bc13a784b0991b3405f`, base `codex/016-e3-learner-get` `8a83279`; [#15](https://github.com/nguyendingluong20225878/JaLish/pull/15) Draft, head `a3f2af0ce14adadcada15ab961e56869fc866f64`, base `codex/017-e3-attempt-progress` `ce474de`. Cả hai head có 4/4 check `success` (`credential-gate`, `backend`, `frontend`, `compose-smoke`). SHA không đổi so với bàn giao.
+
+**Nhánh content.** `codex/019-e3-self-introduction-content-draft` chỉ có ở local (`git ls-remote origin "refs/heads/codex/019*"` rỗng), vẫn ở `ad0389d`. `git merge-base --is-ancestor ad0389d a3f2af0` exit 1: UI đã rebase lên POST strict. Khác biệt `ad0389d..a3f2af0` là code POST strict và các mục tài liệu nối thêm ở `evals.md`, `handoff.md`, `intent.md`, `review-checklist.md`, `spec.md`; không chạm packet hay ADR 0007. Biên tập packet (file chưa tracked) không phụ thuộc base, nên **không đồng bộ lượt này**: không reset/stash/rebase, không push. Mốc đồng bộ: sau khi Content owner trả lời bảng xác nhận trong packet, tạo nhánh content mới từ `a3f2af0` (hoặc head UI mới hơn đã qua CI) trong worktree riêng, áp `git diff ad0389d -- docs/adr/0007-learning-history-retention.md workstreams/011-e3-self-introduction/` bằng `git apply --3way`, chép packet, giải xung đột ở phần nối cuối `evals.md`/`handoff.md`, rồi kiểm `git range-diff`/`git diff a3f2af0` trước commit.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git status --short`, `git branch --show-current`, `git worktree list`, `git log --oneline -8`, `git fetch origin --prune`, `git branch -vv` | 0 mỗi lệnh | Đúng worktree 019; worktree POST `ce474de` và UI `a3f2af0` giữ nguyên; `apps/web/dist/`, `artifacts/` không bị chạm. `gh` không có trên máy nên dùng REST công khai. |
+| Đọc V3, V4, V7, `ContentService`, `JdbcContentService`, `LearningContentService`, `JdbcLearningContentService`, component học tại `a3f2af0` | — | Rút ràng buộc CMS ghi vào packet §3–4: pair một nguồn chung, không có `referenceNote`, example không lưu reading; provenance unit chỉ `original`; attribution được trả cho learner trước submit. |
+| Đọc PDF Irodori Starter L3 (L3-1–3, L3-14–16) và Marugoto Elementary 1 A2 Activities/Lesson review trang 5 | — | Xác nhận `[name]です` và lược 私 (L3-14), `さんですか` và không dùng さん cho tên mình (L3-16), `こちらは…さんです` giới thiệu người khác (Marugoto A2 Can-do 37). Không tìm thấy こちら trong các trang L3 đã đọc; chưa rà toàn bài. Không nhập văn bản nguồn. |
+| `node <scratchpad>/check-packet.mjs <repo>` (script tạm ngoài repo, dùng `scanCandidate` của secret gate) | 0 | Prompt, ba option, B đúng và feedback khớp nguyên văn; không chữ Việt trong learner copy; không UUID bịa; nhãn N5 đề xuất; ô quyền còn “chờ xác nhận”; liên kết local tồn tại; không trailing whitespace; 0 secret finding. Kiểm tĩnh, không xác minh chuyên môn hay quyền. |
+| `git diff --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | xem bảng cuối mục | Gate trên tài liệu tracked đã sửa. |
+
+**Rà nghĩa EN↔JA (tự rà, không thay Publisher).** B `ミナです。` thực hiện đúng hành động “give your own name” trong vai Mina; A là câu hỏi xác nhận tên người đối diện; C giới thiệu một người tên Mina với người khác. Prompt không chứa dấu hiệu bề mặt của đáp án. Giới hạn: người rà là AI, không phải người bản ngữ hay Publisher; A và C cùng chứa `さん` nên câu hỏi không chẩn đoán riêng hai lỗi; nhãn N5 chỉ là ước lượng (nguồn dùng thang 入門/A2 của JF, không phải JLPT).
+
+**Screen reader thực: chưa kiểm, gate vẫn mở.** Máy chỉ có Narrator (`C:\Windows\System32\Narrator.exe`); không có NVDA hay JAWS. Phiên agent không có công cụ điều khiển desktop hay ghi lại lời đọc, và bật Narrator sẽ chiếm bàn phím/âm thanh trên desktop đang dùng của chủ dự án. Vì vậy không khởi động môi trường Auth/Spring/PostgreSQL thử cho bước này và không sửa UI. Accessibility tree, kiểm bàn phím và test component trước đây **không** được tính là screen reader test đạt. Ghi nhận cần kiểm: `explanationEn` là văn bản thuần chứa câu Nhật, UI render trong `<p>` không có `lang="ja"`, nên giọng đọc tiếng Anh có thể đọc sai ba câu Nhật trong feedback (chưa tái hiện).
+
+### Kịch bản kiểm screen reader thủ công cho `/learn`
+
+Môi trường: Auth/Spring/PostgreSQL thử cô lập khỏi Compose người dùng (theo mục E2E trước đây), tài khoản thử, học liệu tổng hợp trong DB thử; không dùng packet này như nội dung đã duyệt. Chạy Narrator (Win+Ctrl+Enter) với Edge, và nếu có, NVDA với Chrome/Firefox. Ghi lại nguyên văn lời đọc hoặc bật Speech Viewer của NVDA; ghi phiên bản screen reader, trình duyệt, SHA UI.
+
+| # | Thao tác | Kỳ vọng nghe được |
+|---|---|---|
+| 1 | Mở `/learn`, chờ tải | Heading “Loading your unit” rồi tiêu đề unit được đọc khi focus chuyển tới heading. |
+| 2 | Tab tới “Start practice”, Enter | Focus tới heading unit; prompt đọc được bằng phím đọc tiếp. |
+| 3 | Tab vào nhóm lựa chọn | Đọc legend “Choose one answer”, vai “radio”, “1 of 3”; câu Nhật được đọc bằng giọng Nhật (`lang="ja"`). |
+| 4 | Mũi tên lên/xuống, Space | Chọn đổi đúng một radio; trạng thái “checked” được đọc. |
+| 5 | Tab tới “Submit answer” trước khi chọn | Nút được báo “unavailable/dimmed”. |
+| 6 | Submit | Heading “Saving your answer”; status “Saving your answer… The result appears after the server confirms it.”; radio bị khóa; không có đáp án/feedback trước ACK. |
+| 7 | Mất mạng trước submit, rồi lặp lại với mất phản hồi sau khi request đã gửi | Trước gửi: alert “You are offline. Your choice is kept…”. Mất ACK: heading “Not confirmed yet” và alert được đọc một lần; “Retry to check” và “Discard this attempt” đạt được bằng Tab. |
+| 8 | Bật mạng, “Retry to check” | Cùng attempt; heading “Correct”/“Not quite”; status “Practice saved by the server · In progress” được đọc; ký hiệu ✓/↻ không bị đọc. |
+| 9 | Nghe feedback và “Correct answer” | Ghi lại cách đọc ba câu Nhật trong `explanationEn` (rủi ro thiếu `lang`). |
+| 10 | “Review this question” | Heading “Review”; đáp án đúng và “You chose” đọc rõ; “Practise again” đạt được. |
+| 11 | Gây 409 `STALE_PROGRESS` (nộp từ tab thứ hai) | Heading “Your progress changed” và alert được đọc; “Reload the unit” hoạt động; đáp án cũ không tự gửi lại. |
+| 12 | Gây 410 (thu hồi revision trong DB thử) | Heading “This question has changed” và alert; reload về trạng thái hợp lệ. |
+| 13 | Lỗi tải/401/403/404 | Lần lượt nghe “The unit could not be loaded”/“Sign in to practise”/“Your learning profile is needed”/“No reviewed unit yet”. |
+
+Đạt khi mọi bước nghe được đúng thông tin, không thông báo lặp hoặc mất, focus không bị kẹt. Chỉ sửa lỗi UI tái hiện được, chạy lại test/build và CI đúng SHA nếu push lên #15.
+
+| Gate cuối lượt | Exit | Kết quả |
+|---|---:|---|
+| `git diff --check` | 0 | Không lỗi whitespace trên ADR 0007, `evals.md`, `handoff.md`. |
+| `node --test evals/check-repo-secrets.test.mjs` | 0 | 5/5 pass. |
+| `node evals/check-repo-secrets.mjs` | 0 | Credential gate đạt cho file tracked; packet chưa tracked được quét riêng bằng `scanCandidate`. |
+| `git hash-object workstreams/011-e3-self-introduction/self-introduction-n5-r1-packet.md` | 0 | Blob bản chờ Content owner: `2693a4fac02b0d35b59eaf215c3fefce2b1a8f90` (trước đó `0c182387a33bcfe82ce34e63f5fdafb9081f6b36`). |
+
+Không chạy test web/backend vì lượt này không đổi code. Không commit, không push; packet chưa tracked theo hướng dẫn Content.
+
+## Packet N5 bản biên tập cuối chờ Content owner — 07/12/2026
+
+**Trạng thái đối chiếu.** GitHub REST (`curl` tới `pulls/14`, `pulls/15`, `commits/<sha>/check-runs`) exit 0: #14 Draft, head `ce474de0aef957b19e0d7bc13a784b0991b3405f`; #15 Draft, head `a3f2af0ce14adadcada15ab961e56869fc866f64`; mỗi head 4/4 check `success`. Nhánh 019 vẫn chỉ ở local tại `ad0389d`, chưa đồng bộ; mốc và quy trình đồng bộ giữ như mục trước.
+
+**Thay đổi packet.** Biên tập theo lựa chọn của chủ dự án: giữ mục tiêu, prompt, ba option theo thứ tự A/B/C với B đúng, dấu `。` ở A, nhãn “N5 đề xuất” và feedback nguyên văn; lược `私は` chỉ trong ghi chú biên tập. Pair chốt một sense “nói tên của chính mình”: lemma `I'm [name]`/`[name]です` (nhãn biên tập nội bộ, CMS không có slot thật), `expression`, display `I'm Mina.`/`ミナです。`, reading `ミナです`, example `I'm Ken.` ↔ `ケンです。`. Bước Notice với tên Ken là đề xuất cho PR nội dung/UI sau, không thêm schema. Provenance theo title, objective, prompt, explanation, từng option và pair. Đề xuất `attribution` chung `JaLish` và mã nội bộ `JALISH-ORIGINAL`, có định nghĩa rõ không phải giấy phép mở. Tác giả, `sourceKind`, `rightsBasis`, license và attribution đều CHƯA XÁC NHẬN. Bảng 10 câu được rút thành phiếu hai câu hỏi.
+
+**Sửa câu sai.** Mục trước ghi kiểm “không chữ Nhật trong copy trước submit”; câu này sai vì ba option tiếng Nhật phải hiện trước submit, và đã được bỏ khỏi bảng. Đúng là: trước ACK, response và UI không lộ đáp án đúng, `isCorrect`, explanation hay provenance nội bộ; learner thấy title, objective, prompt, ba option và attribution công khai. Script cũ chỉ kiểm title/objective/prompt không có chữ Nhật. Packet cũng sửa câu “độ dài không gợi đáp án”: B ngắn nhất, giới hạn này được ghi cho Publisher. Rà `handoff.md` không thấy câu tương tự.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git status --short`, `git branch --show-current`, `git worktree list`, `git log --oneline -3` | 0 mỗi lệnh | Đúng worktree 019; worktree POST/UI, `apps/web/dist/`, `artifacts/` giữ nguyên. |
+| Đọc `ContentService.Create`, `JdbcContentService.create`, V3/V4/V7 | — | Đối chiếu tên trường pair và cột lưu: `englishDefinition` vào cả sense EN và `pair_revisions.definition_en`; `japaneseSenseDefinition` vào sense JA; example không nhận reading; một nguồn chung cho pair. |
+| `node <scratchpad>/check-packet.mjs <repo>` | 0 | Learner copy và thứ tự option khớp; copy tiếng Anh trước submit không nhắc `さん`/`か`/`こちら`; feedback nguyên văn; giá trị pair khớp lựa chọn; không có `[name]` trong display, reading, example, definition, usage note, context; ba câu Notice; không chữ Việt trong chuỗi EN/JA; tám hàng provenance đều còn CHƯA XÁC NHẬN cho tác giả/quyền; hai câu hỏi phiếu còn trống; không UUID; định nghĩa mã nội bộ; liên kết local; whitespace; 0 secret finding. |
+| Cùng script trên bản sao tạm có feedback thêm câu `私は` và display `[name]です。` | 1 | Kiểm âm tính: báo đúng ba lỗi (feedback, display/reading, `[name]`). |
+
+Kiểm tĩnh chỉ cho biết packet khớp lựa chọn đã ghi. Nó không chứng minh quyền đã được xác nhận, mức N5, chất lượng EN/JA hay khả năng truy cập. Screen reader thực, Publisher EN/JA khác tác giả, reviewer kỹ thuật độc lập và thử với 3–5 người học vẫn là gate mở. Không commit, không push, không tạo CMS revision.
+
+| Gate cuối lượt | Exit | Kết quả |
+|---|---:|---|
+| `git diff --check` | 0 | Không lỗi whitespace trên file tracked đã sửa. |
+| `node --test evals/check-repo-secrets.test.mjs` | 0 | 5/5 pass. |
+| `node evals/check-repo-secrets.mjs` | 0 | Credential gate đạt cho file tracked; packet chưa tracked được quét bằng `scanCandidate` trong script trên. |
+| `git hash-object workstreams/011-e3-self-introduction/self-introduction-n5-r1-packet.md` | 0 | Blob bản chờ Content owner: `d4a8e97524ac92799f06beb3c59e69d172db5d2d` (trước đó `2693a4fac02b0d35b59eaf215c3fefce2b1a8f90`). |
+
+## Hồ sơ provenance packet N5 với giá trị đã chọn — 07/12/2026
+
+**Trạng thái đối chiếu.** GitHub REST (`curl` tới `pulls/14`, `pulls/15`, `commits/<sha>/check-runs`) exit 0: #14 Draft `ce474de0aef957b19e0d7bc13a784b0991b3405f`, #15 Draft `a3f2af0ce14adadcada15ab961e56869fc866f64`, mỗi head 4/4 `success`. Nhánh 019 vẫn local ở `ad0389d`, chưa đồng bộ.
+
+**Thay đổi packet.** Ghi giá trị chủ dự án đã chọn: `authorName`/`sourceAuthor` = `nguyendingluong20225878` (tên hiển thị công khai, không phải tên pháp lý), `attribution` = `JaLish` cho mọi thành phần unit, `licenseCode` = `JALISH-ORIGINAL` (mã quyền nội bộ, không phải giấy phép mở hay xác nhận quyền tự động). `referenceNote` của tám thành phần nêu AI hỗ trợ soạn nháp; với các thành phần có đối chiếu, nêu tài liệu Japan Foundation chỉ dùng để kiểm cách dùng, không nhập văn bản hay asset. `sourceKind=original` và `rightsBasis` vẫn CHỜ XÁC NHẬN cho từng thành phần và pair; câu `rightsBasis` đề xuất giữ chỗ `<YYYY-MM-DD>`. Phiếu §5 rút còn đúng một câu hỏi; các ô ghi nhận vẫn CHỜ XÁC NHẬN.
+
+**Rà nhất quán với contract (đọc `JdbcContentService` `create`/`review`/`detail`/`search`).** Lemma `[name]` không vào response public: detail và search chỉ đọc display, reading, definition, usage note, context và example. Display/reading/example nhất quán với một sense. Phát hiện màn review CMS cũng không trả lemma, `partOfSpeech` hay định nghĩa sense JA. Cách sửa ít thay đổi nhất: thêm vào checklist Publisher, không đổi contract. Ghi giới hạn: `create` dùng lại lexeme nhưng luôn tạo sense mới mỗi pair. Lemma phải dùng nháy ASCII nhất quán, vì chuẩn hóa chỉ đổi chữ thường. Ghi thứ tự nhập: CMS bắt buộc đủ provenance và chỉ nhận `original` khi tạo draft, nên không tạo draft trước xác nhận.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git status --short`, `git branch --show-current`, `git worktree list`, `git log --oneline -2` | 0 mỗi lệnh | Đúng worktree 019; POST/UI worktree, `apps/web/dist/`, `artifacts/` giữ nguyên. |
+| `node <scratchpad>/check-packet.mjs <repo>` | 0 | Ngoài các kiểm trước: tám hàng provenance có `sourceKind` và `rightsBasis` CHỜ XÁC NHẬN; `referenceNote` nêu AI hỗ trợ và không nhập, nguồn JF chỉ để kiểm cách dùng, dưới 2000 ký tự; tên/attribution/mã chung cho mọi hàng unit; pair dùng `sourceAuthor` và mã đã chọn; câu hỏi duy nhất khớp nguyên văn; bốn ô ghi nhận còn chờ; không còn nhãn cũ. |
+| Cùng script trên bản sao tạm có `rightsBasis` bị điền sẵn và câu hỏi bị sửa | 1 | Kiểm âm tính báo đúng hai lỗi. |
+| `git diff --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, scan file tracked. |
+| `git hash-object workstreams/011-e3-self-introduction/self-introduction-n5-r1-packet.md` | 0 | Blob: `2ecd3ca705b6a76f7405b9de6523febaf3254525` (trước đó `d4a8e97524ac92799f06beb3c59e69d172db5d2d`). |
+
+Không đổi code nên không chạy backend/web/browser test. Giá trị đã chọn không phải bằng chứng quyền. Lời xác nhận của Content owner, Publisher EN/JA khác tác giả, screen reader thực, reviewer kỹ thuật độc lập và thử với 3–5 người học vẫn mở. Không commit, push hay tạo CMS revision.
+
+## Xác nhận quyền packet N5 và đồng bộ lên UI #15 — 07/12/2026
+
+**Xác nhận.** Content owner `nguyendingluong20225878` đọc packet blob `2ecd3ca705b6a76f7405b9de6523febaf3254525` rồi xác nhận quyền sử dụng, sửa và phân phối trong JaLish cho title, objective, prompt, explanation, ba option và toàn bộ pair. Nội dung có AI hỗ trợ soạn nháp, không nhập văn bản hay asset từ nguồn ngoài, không có ngoại lệ. Lời xác nhận được ghi nguyên văn vào phiếu §5. `sourceKind=original` và `rightsBasis` (ngày 2026-12-07) được áp cho cả tám thành phần. So với blob đã đọc, packet chỉ đổi trạng thái, hai cột quyền, phiếu §5 và câu về điều kiện commit. Learner copy, giá trị pair và `referenceNote` giữ nguyên. Publisher EN/JA khác tác giả **chưa duyệt**. Không tạo CMS revision, không publish.
+
+**Đồng bộ.** #15 Draft, head `a3f2af0ce14adadcada15ab961e56869fc866f64`, 4/4 `success`; `git rev-parse origin/codex/018-e3-learning-ui` sau `git fetch` khớp. Nhánh 019 đang checkout ở worktree chính nên giữ nguyên tại `ad0389d`. Nhánh content mới `codex/020-e3-self-introduction-content` tạo từ `a3f2af0` trong worktree `.tools/e3-content`.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git diff ad0389d -- <ADR 0007, evals.md, handoff.md> > <scratchpad>/content-local.patch` | 0 | Patch của diff local, sha256 `ab8e4d26…eeab1`; worktree chính không bị đổi. |
+| `git worktree add -b codex/020-e3-self-introduction-content .tools/e3-content a3f2af0` | 0 | `.tools/` nằm trong `.gitignore`. Trước đó `git ls-remote` không có `codex/020*`. |
+| `git apply --3way <patch>` | 1 | ADR 0007 áp sạch. `evals.md` và `handoff.md` xung đột ở phần nối cuối file: mục “UI xếp lại trên POST strict” của head UI và các mục content local. Giải bằng cách giữ cả hai, mục UI trước. |
+| So sánh các dòng `+`/`-` của `git diff a3f2af0` với patch (sắp xếp, `diff`) | 0 | Trùng hoàn toàn: không mất hay thêm dòng khi giải xung đột. |
+| Chép packet; cập nhật câu điều kiện commit trong packet và tiến độ T002 trong `tasks.md` | — | T002 vẫn mở vì Publisher chưa duyệt. |
+| `node <scratchpad>/check-packet.mjs <worktree>` | 0 | Learner copy, pair và tám hàng provenance đã xác nhận; lời xác nhận nguyên văn, ngày, “Không có” ngoại lệ; không còn nhãn chờ; câu Publisher chưa duyệt và chưa tạo CMS revision có mặt; liên kết local; 0 secret finding. |
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs`, `node evals/check-compose-required-env.mjs` | xem bảng cuối mục | Gate tài liệu và credential gate trên file sẽ commit. |
+
+Không đổi code nên không chạy backend, web hay browser test. CI chỉ chạy khi có `pull_request`, nên SHA content cần PR Draft để có CI. Publisher độc lập, screen reader thực, reviewer kỹ thuật độc lập, thử với 3–5 người học, bước Notice và ADR 0007 vẫn mở.
+
+| Gate cuối lượt (trước commit) | Exit | Kết quả |
+|---|---:|---|
+| `git diff --cached --check` | 0 | Không lỗi whitespace trên năm file sẽ commit. |
+| `node --test evals/check-repo-secrets.test.mjs` | 0 | 5/5 pass. |
+| `node evals/check-repo-secrets.mjs` | 0 | Credential gate đạt cho file tracked, gồm packet đã stage. |
+| `node evals/check-compose-required-env.mjs` | 0 | Compose yêu cầu `JALISH_OUTBOX_KEY`; không đổi Compose. |
+| `git hash-object workstreams/011-e3-self-introduction/self-introduction-n5-r1-packet.md` | 0 | Blob packet commit: `e87ff0a51d19b3bed59ec87992ccf17ebde33d03`. |
+
+## CI của PR Draft content #16 — 07/12/2026
+
+[PR #16](https://github.com/nguyendingluong20225878/JaLish/pull/16) Draft, open, chưa merge. Head `codex/020-e3-self-introduction-content` `05c33364a4408c62402991df9a94a0cb55383130`; base `codex/018-e3-learning-ui` `a3f2af0ce14adadcada15ab961e56869fc866f64` (head #15). #14 `ce474de` và #15 `a3f2af0` vẫn Draft.
+
+| PR | Head | Run | `credential-gate` | `backend` | `frontend` | `compose-smoke` |
+|---|---|---|---|---|---|---|
+| [#16 Draft](https://github.com/nguyendingluong20225878/JaLish/pull/16) | `05c33364a4408c62402991df9a94a0cb55383130` | [47833244775](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47833244775) · attempt 1 · event `pull_request` · 4/4 | success · `146677340277` | success · `146677454533` | success · `146677454970` | success · `146677455849` |
+
+| Lệnh | Exit | Kết quả |
+|---|---:|---|
+| `curl` GitHub REST `pulls/16`, `pulls/14`, `pulls/15` | 0 | Draft, base/head như trên. |
+| `curl` `actions/runs?head_sha=05c3336…`, `actions/runs/47833244775`, `…/jobs` | 0 | Một run `pull_request` gắn #16; bốn job báo đúng head `05c3336`, kết thúc 13:43 UTC. |
+
+CI chỉ xác nhận gate kỹ thuật trên SHA đã ghi: credential gate, backend, frontend và Compose smoke. CI không duyệt nội dung, quyền, mức N5 hay accessibility. Commit ghi mục này tạo SHA mới và cần CI riêng, được ghi trong mô tả PR/handoff lượt sau. Content owner đã xác nhận quyền ở packet §5. Publisher EN/JA khác tác giả chưa duyệt. Không có CMS revision, không publish, không merge, không mời người học thử.
+
+## Đề xuất AI review độc lập thay Publisher ở giai đoạn nội bộ — 07/12/2026
+
+Chủ dự án chưa có Publisher người thật. Chủ dự án đã cân nhắc ba hướng: dùng AI duyệt, bỏ gate, hoặc tạo hồ sơ duyệt giả. Hướng tạo hồ sơ giả bị loại. Chủ dự án đồng ý soạn [ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) ở trạng thái **Proposed**: ở giai đoạn nội bộ, AI review độc lập cộng chữ ký Content owner thay gate duyệt nội dung để merge tài liệu và nhập DB thử. Publisher người thật vẫn bắt buộc trước learner thật. [Prompt AI review](ai-review-prompt.md) yêu cầu chạy trong phiên mới, ưu tiên model khác, tự đánh giá learner copy và pair trước khi đọc lý do biên tập, và trả kết quả theo định dạng cố định. ADR 0006 chưa đổi.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git cat-file -p 8bf3756:<packet> \| git hash-object --stdin` | 0 | Blob `e87ff0a51d19b3bed59ec87992ccf17ebde33d03`, khớp blob ghi trong prompt. |
+| `curl -s -o /dev/null -w "%{http_code}" <raw packet tại 8bf3756>` | 0 | HTTP 200; link trong prompt mở được. |
+| Kiểm liên kết tương đối trong ADR 0008, prompt và ADR README | 0 | Mọi file đích tồn tại. |
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
+
+Chưa chạy AI review. Phiên agent này đã soạn nháp packet, nên không phải người duyệt độc lập theo ADR 0008. ADR 0008 chưa Accepted; Publisher, screen reader thực, reviewer kỹ thuật và ADR 0007 vẫn mở. Không tạo CMS revision, không publish, không merge.
+
+## ADR 0008 Accepted — 07/12/2026
+
+Chủ dự án `nguyendingluong20225878` chấp thuận [ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) trong phiên làm việc với agent. ADR 0008 chuyển sang Accepted. ADR 0006 thêm chú thích bổ sung gate, phần còn lại giữ nguyên. Chỉ mục ADR và [prompt](ai-review-prompt.md) được cập nhật theo. Chưa chạy AI review, nên gate duyệt nội dung của packet N5 vẫn mở. Publisher người thật vẫn bắt buộc trước learner thật. Screen reader thực, T003 và ADR 0007 không đổi.
+
+| Lệnh | Exit | Kết quả |
+|---|---:|---|
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
+
+## AI review lần 1 và xác nhận lại pair — 07/12/2026
+
+[AI review](ai-review-2026-12-07-e87ff0a.md) chạy theo [ADR 0008](../../docs/adr/0008-ai-content-review-internal-stage.md) trên blob `e87ff0a` (commit `8bf3756`): Pair **Cần sửa**, Unit/MCQ **Cần sửa**; không có lỗi nghĩa. Giới hạn độc lập: đã yêu cầu Fable 5.2 nhưng agent tự báo **Claude Opus 5.5**, trùng model soạn nháp. Agent thấy thông tin môi trường của phiên, không thấy lịch sử soạn nháp. Không mở nguồn tham khảo hay code.
+
+Quyết định của Content owner: đổi `contextJapanese` thành `はじめて会った人に、名前を言うとき。`; đổi usage note thành “Use your name without さん. … 私は is often left out.”; giữ feedback; giữ bộ option và chấp nhận giới hạn gợi ý đáp án. Agent bổ sung giới hạn, Irodori L3-1 vào `referenceNote` của pair, và `sourceVersion` = `packet-blob:6e4463a…`. Content owner xác nhận lại quyền cho hai trường đã sửa trên blob `6e4463a7f7dcc3482b0a542201eeafb50babf695`, không có ngoại lệ (packet §5).
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git cat-file -p e87ff0a… > <scratchpad>/ai-review-input/packet.md`, `git hash-object` | 0 | Đầu vào review đúng blob `e87ff0a`. |
+| Dựng lại blob `2ecd3ca` từ bản sao tạm và `git hash-object` | 0 | Hash khớp `2ecd3ca705b6a76f7405b9de6523febaf3254525`; `git diff --no-index` với `e87ff0a` chỉ đổi trạng thái, hai cột quyền của 8 hàng provenance và phiếu (kiểm từng hàng bằng script). |
+| `git diff --no-index <bản 6e4463a> <packet>` | 1 (có khác biệt, đúng kỳ vọng) | Sau khi ghi xác nhận lại, chỉ đổi trạng thái quyền của pair, `sourceVersion` và phiếu. |
+| `node <scratchpad>/check-packet.mjs <worktree>` | 0 | Learner copy và option không đổi; `contextJapanese` mới không còn 初/対/相/伝/場; usage note mới; 7 hàng unit giữ xác nhận lần 1; pair đã xác nhận lại, `referenceNote` có L3-1; `sourceVersion` cụ thể; không còn nhãn chờ; liên kết; 0 secret finding. |
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
+| `git hash-object <packet>` | 0 | Blob commit: `b7c26cc8c0c81be8538dfa0888aaa40d323ed3e3`. |
+
+Còn mở: AI review lại trên SHA mới (ADR 0008), Content owner ký kết luận, Publisher người thật trước learner thật, screen reader thực, T003, ADR 0007. Không tạo CMS revision, không publish, không merge.
+
+## AI review lần 2 và xác nhận lại pair lần 3 — 07/12/2026
+
+[AI review lần 2](ai-review-2026-12-07-b7c26cc.md) chạy trên blob `b7c26cc` (commit `78c7426`) trong phiên agent riêng; agent tự báo **Sonnet 5.5**, khác model soạn nháp nhưng cùng nhà cung cấp. Kết quả: Pair **Cần sửa** (A7: `contextJapanese` dùng た-form và thể thông thường + とき, vượt mức N5), Unit/MCQ **Cần sửa nhẹ** (giới hạn gợi ý đáp án đã được chấp nhận; thêm điểm “politely” và tên Mina cố định).
+
+Quyết định của Content owner (theo đề xuất của agent): `contextJapanese` → `はじめての人に、名前を言います。` (chỉ thể ます, bỏ khung câu Irodori L3-1); `englishDefinition` → “Used to tell someone your own name, …”; nhãn Notice “You ask whether the other person is Ken.” và thêm dòng “You don't add さん to your own name.”; tiêu đề packet ghi “N5 đề xuất”; bổ sung hai giới hạn. Giữ feedback và bộ option. Content owner trả lời câu hỏi xác nhận lại lần 3 trên blob `a27d353273920aea5da58b736586cf712c83d47b` bằng “tôi chốt, bạn hoàn thành giúp tôi”, không nêu ngoại lệ. Câu trả lời ngắn, không nhắc lại từng ý; agent ghi nguyên văn kèm câu hỏi ở packet §5 để Publisher tự đánh giá.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `git hash-object <packet>` trước khi ghi xác nhận | 0 | `a27d353273920aea5da58b736586cf712c83d47b`, blob đã đưa cho Content owner. |
+| Script thay chuỗi có `assert count == 1` cho từng chỗ | 0 | Sau xác nhận chỉ đổi đoạn trạng thái, `sourceKind`/`sourceVersion`/căn cứ quyền của pair, hàng provenance pair và phiếu lần 3. |
+| `node <scratchpad>/check-packet.mjs <worktree>` | 0 | `contextJapanese` thể ます, không còn 会った/とき/初/対/相/伝/場; `englishDefinition` mới; Notice có dòng さん; 7 hàng unit giữ xác nhận lần 1; pair xác nhận lần 3; `sourceVersion` = `packet-blob:a27d353…`; không còn nhãn chờ; 0 secret finding. |
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
+
+Còn mở: AI review lần 3 trên SHA mới (ADR 0008, có thể giới hạn ở các trường vừa đổi), Content owner ký kết luận, Publisher người thật trước learner thật, screen reader thực, T003, ADR 0007. Không tạo CMS revision, không publish, không merge.
+
+## AI review lần 3 và CI của `600aa1e` — 07/12/2026
+
+[Run 47860667790](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47860667790) trên head `600aa1e` của #16: credential-gate, backend, frontend, compose-smoke đều success.
+
+[AI review lần 3](ai-review-2026-12-07-e6312e8.md) chạy trên blob `e6312e8` (commit `600aa1e`) trong phiên agent riêng; agent tự báo **Haiku 5.5** và tự kiểm blob khớp. Không còn lỗi nội dung mới: A5–A8 đạt, A7 (mức N5) đạt. A3 vẫn Không đạt (gợi ý đáp án, đã được chấp nhận). Content owner giao agent chọn cách xử lý; các mục Cần người quyết được giữ kèm lý do. B4b: câu xác nhận lần 3 chưa nêu rõ phạm vi. Content owner đề nghị agent xác nhận thay; agent từ chối. Packet ghi quyền lần 3 của pair là **chờ câu xác nhận nêu rõ phạm vi**.
+
+| Lệnh | Exit | Kết quả |
+|---|---:|---|
+| `git cat-file -p e6312e8… > <scratchpad>/ai-review-input-3/packet.md`, `git hash-object` | 0 | Đầu vào review đúng blob `e6312e8`. |
+| `node <scratchpad>/check-packet.mjs <worktree>` | 0 | Trạng thái quyền lần 3 của pair ghi chờ ở cả ba chỗ; nội dung learner copy và pair không đổi. |
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
+
+Chưa ký kết luận theo ADR 0008 vì còn B4b. Không nhập DB thử, không tạo CMS revision, không publish, không merge.
+
+## Xác nhận lần 3 nêu rõ phạm vi — 07/12/2026
+
+[Run 47863221302](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47863221302) trên `ea5ab85`: 4/4 success. Content owner gửi hai câu bổ sung, cùng phủ mọi ý của câu hỏi lần 3 (đọc hai trường trên blob `a27d353`; quyền sử dụng, sửa, phân phối; không nhập văn bản/asset từ nguồn ngoài; giữ `nguyendingluong20225878`, `JALISH-ORIGINAL`; không có ngoại lệ). Agent ghi nguyên văn ở packet §5, chuyển quyền của pair sang đã xác nhận (lần 1–3) và đóng mục B4b của AI review lần 3. Nội dung learner copy và pair không đổi.
+
+| Lệnh | Exit | Kết quả |
+|---|---:|---|
+| `node <scratchpad>/check-packet.mjs <worktree>` | 0 | Pair xác nhận lần 1–3; phiếu §5 có nguyên văn câu (1)–(3); không còn nhãn chờ. |
+| `git diff --cached --check`, `node --test evals/check-repo-secrets.test.mjs`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, 5/5 test, credential gate. |
+
+Còn mở: Content owner ký kết luận theo mẫu ADR 0008; Publisher người thật trước learner thật; screen reader thực; T003; ADR 0007. Không tạo CMS revision, không publish, không merge.
+
+## Content owner ký kết luận AI review (ADR 0008) — 07/12/2026
+
+[Run 47864476736](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47864476736) trên `203e2e9`: 4/4 success. Content owner gửi chữ ký kết luận theo mẫu trong [prompt](ai-review-prompt.md), trong phiên làm việc với agent. Nguyên văn:
+
+```text
+AI review: lần 1 ai-review-2026-12-07-e87ff0a.md, lần 2 ai-review-2026-12-07-b7c26cc.md, lần 3 ai-review-2026-12-07-e6312e8.md (PR #16)
+Đã xử lý từng mục Không đạt/Cần người quyết: theo bảng "Xử lý" trong từng file review. Đã sửa contextJapanese, usageNoteEnglish, englishDefinition và Notice. Giữ bộ option và feedback, chấp nhận giới hạn gợi ý đáp án (A3).
+SHA sau xử lý: 203e2e955e0f3f94a5c2c9b569e29ff3e764ae30 (packet blob 5825a34d2585e6132c85353b58432728270e74aa)
+Xác nhận lại quyền cho thành phần đã sửa: có, lần 2 và lần 3 trong packet §5
+Content owner: nguyendingluong20225878 — ngày: 07/12/2026
+Ghi chú: AI review không thay Publisher người thật trước khi mời learner thật.
+```
+
+Kết quả: gate duyệt nội dung **giai đoạn nội bộ** theo ADR 0008 đạt cho packet blob `5825a34`. Gate này chỉ cho phép merge tài liệu nội dung và nhập DB thử bằng tài khoản thử có gắn nhãn; không mời learner thật, không publish ở môi trường có learner thật. Mọi sửa nội dung sau blob `5825a34` cần xác nhận quyền lại và AI review mới. Giới hạn độc lập: ba lần review đều do agent Anthropic (Opus 5.5, Sonnet 5.5, Haiku 5.5) trong phiên riêng; chưa có review từ nhà cung cấp khác. Chữ ký chưa được đăng thành comment trên PR #16 vì máy không có `gh`; bản ghi này là nguồn chính.
+
+Còn mở: Publisher người thật trước learner thật; screen reader thực; T003; ADR 0007; bước Notice hoặc unit học trước; thử với 3–5 learner. Chưa merge, chưa nhập DB thử, chưa tạo CMS revision, chưa publish.
+
+## Chạy thử packet N5 qua CMS, learner GET và attempt trên PostgreSQL — 07/12/2026
+
+[`SelfIntroductionPacketPostgresTest`](../../backend/src/test/java/app/jalish/SelfIntroductionPacketPostgresTest.java) đọc giá trị trực tiếp từ bảng §1, §3, §4 của packet (không chép tay), rồi chạy qua guard thật trên database PostgreSQL riêng của test: pair draft → in_review → approved → published; unit create → submit → approve → publish; learner GET; ba attempt A, B, C. Tài khoản editor/publisher là tài khoản thử của test, chỉ tồn tại trong DB tạm, **không phải bằng chứng Publisher** (ADR 0008). Không có DB thử lâu dài, không seed, không bật publish ngoài test.
+
+Kiểm được:
+- CMS nhận đủ dữ liệu packet: `partOfSpeech` `expression` (cột text tự do, V3), `sourceKind` `original`, provenance 7 thành phần, độ dài trong giới hạn V7, nháy cong “ ” trong explanation lưu và trả nguyên văn.
+- `GET /api/v1/pairs/{id}` trả display và `contextJapanese`, không chứa `[name]`.
+- Learner GET: title, objective, prompt và ba option đúng thứ tự A, B, C như packet; 6 attribution (title, objective, prompt, ba option) đều là `JaLish`; không có explanation, `correct`/`isCorrect`, `authorName`, `rightsBasis`, `licenseCode` hay `referenceNote`.
+- ACK: chỉ B đúng; `correctOptionId` là B; `explanationEn` trùng nguyên văn packet ở cả ba lần; progress version 1 → 3.
+
+| Lệnh | Exit | Kết quả và giới hạn |
+|---|---:|---|
+| `mvn -B -o test -Dtest=SelfIntroductionPacketPostgresTest` (Maven 3.9.9 local, PostgreSQL nhúng zonky; Docker không chạy trên máy) | 0 | 1 test, 0 lỗi. CI chạy lại trên service PostgreSQL 17. |
+
+Chưa kiểm: UI thật với dữ liệu này, screen reader, và việc `explanationEn` hiển thị tiếng Nhật thiếu `lang="ja"` (sửa thuộc nhánh UI #15; chưa làm vì worktree #15 được giữ nguyên).
+
+## ADR 0009 Accepted, sửa `lang="ja"` và AI technical review T003 — 08/12/2026
+
+Chủ dự án chấp thuận ADR 0009, cho phép sửa nhánh UI #15 và đồng ý tự kiểm Narrator. Các bước:
+1. #15 `31dd703`: `MixedLanguageText` bọc tiếng Nhật trong `explanationEn` bằng `lang="ja"`. [Run 47874327194](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47874327194) 4/4.
+2. [AI technical review](ai-tech-review-2026-12-08-ce474de-31dd703.md) (Sonnet 5.5) trên #14 `ce474de` + #15 `31dd703`: #14 Cần sửa nhẹ (T5 cần người quyết, T4 khoảng trống test), #15 Cần sửa (T8).
+3. #15 `ff6a7e5`: bọc title/objective/prompt/credits; test POST 400/404/401/403. [Run 47875144286](https://github.com/nguyendingluong20225878/JaLish/actions/runs/47875144286) 4/4. Review lại: còn sót `日本語` trong alert.
+4. #15 `3af69fd`: sửa alert, test prompt tiếng Nhật ở mọi view, regex escape tường minh + kanji mặt phẳng bổ sung. Review lại lần 2: **T8 Đạt**.
+5. T5 giữ 404: trigger V7 chặn mọi UPDATE trên revision `published`, nên nhánh này chỉ gặp revision chưa từng published.
+
+| Lệnh | Exit | Kết quả |
+|---|---:|---|
+| `npm test` (apps/web, worktree #15) | 0 | 38/38 (trước đó 28/28). |
+| `npx tsc -b` | 0 | Typecheck; không chạy `vite build` để giữ nguyên `apps/web/dist/` chưa theo dõi. |
+| `git diff --cached --check`, `node evals/check-repo-secrets.mjs` | 0 mỗi lệnh | Whitespace, credential gate. |
+
+Giới hạn: review AI cùng nhà cung cấp (Anthropic) với model viết code; chỉ đọc tĩnh, không chạy test. Test UI dùng mock; tích hợp backend dựa vào test PostgreSQL. Screen reader thực chưa kiểm. Chưa merge.
+
+## Dựng stack học thử nội bộ và nhập packet N5 — 09/12/2026
+
+Theo yêu cầu của chủ dự án, agent dựng stack Compose riêng `jalish-trial` từ worktree #16 (gồm code #14, #15, #16), với [`compose.learning-trial.yaml`](../../infra/compose.learning-trial.yaml) và một override cổng tạm (web `localhost:5174`, Mailpit `localhost:8026`) để không đụng stack demo `infra` đang chạy ở 5173/8025. DB thử nằm trong volume riêng của project `jalish-trial`.
+
+- Ba tài khoản thử `trial-editor`/`trial-publisher`/`trial-learner@example.invalid`, đăng ký và xác minh qua Mailpit; mật khẩu ngẫu nhiên chỉ lưu ngoài repo. Role editor/publisher gán bằng SQL **chỉ trong DB thử**. Learner lưu hồ sơ en → ja.
+- [`import-packet-trial.ps1`](trial/import-packet-trial.ps1) chạy với `-AssumeReviewed`: agent thao tác thay cho người duyệt thử, rồi đối chiếu màn review đã in với packet (display, context, definition, example, ba option, đúng một option đúng, explanation, 7 attribution `JaLish`, `JALISH-ORIGINAL`, `sourceVersion`). **Không phải bằng chứng Publisher** (ADR 0008 mục 4).
+- DB thử: pair, unit, activity đều `published`, `created_by <> reviewed_by`. Option A/B/C và explanation khớp nguyên văn packet.
+- Learner GET (tài khoản learner thử): title, prompt đúng; 6 attribution `JaLish`; progress `not_started` v0; không chứa explanation, `isCorrect`, `"correct"`, `rightsBasis`, `referenceNote`, mã quyền hay tên tác giả.
+
+Lỗi tìm thấy và đã sửa trong script: API xóa cookie `XSRF-TOKEN` sau một số response; script nay lấy CSRF mới trước mỗi request ghi như web client. Ghi chú vận hành: chạy thử nhiều lần chạm giới hạn đăng nhập 15 phút (`RATE_LIMITED`); agent xóa `auth_rate_buckets` **chỉ trong DB thử**.
+
+Chưa làm: học thử trên UI và Narrator (chủ dự án tự làm), dọn stack (`docker compose -p jalish-trial -f infra/compose.yaml down -v`).

@@ -1,0 +1,8 @@
+# Opt-in override for an internal learning trial on a throwaway local database (ADR 0008 §4).
+# Use only with a separate Compose project name, e.g.:
+#   docker compose -p jalish-trial -f infra/compose.yaml -f infra/compose.learning-trial.yaml up --build -d
+# Default Compose keeps learning publication off. Never use this file for a shared or production environment.
+services:
+  api:
+    environment:
+      JALISH_LEARNING_LOCAL_PUBLISH_ENABLED: "true"
