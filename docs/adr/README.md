@@ -6,6 +6,8 @@ Các ADR còn phải xác nhận theo §13 của [đặc tả](../spec/system-sp
 
 Đang đề xuất: [ADR 0007 — learning history retention/xóa](0007-learning-history-retention.md) (Proposed, chặn học thử E3).
 
+Đang đề xuất: [ADR 0010 — lemma mẫu `[name]` và dùng lại sense trùng nghĩa](0010-lemma-template-and-sense-reuse.md) (Proposed 14/12/2026; khuyến nghị chọn lại sense có sẵn bằng ID; cần quyết trước pair thứ hai cùng mẫu).
+
 Đã chốt: [ADR 0008 — AI review độc lập thay Publisher ở giai đoạn nội bộ](0008-ai-content-review-internal-stage.md) (Accepted 07/12/2026; Publisher người thật vẫn bắt buộc trước learner thật).
 
 Đã chốt: [ADR 0009 — AI review kỹ thuật độc lập cho T003 ở giai đoạn nội bộ](0009-ai-technical-review-internal-stage.md) (Accepted 08/12/2026; reviewer kỹ thuật người thật vẫn bắt buộc trước production/learner thật).
