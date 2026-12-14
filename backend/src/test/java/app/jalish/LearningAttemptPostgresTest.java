@@ -466,6 +466,134 @@ class LearningAttemptPostgresTest {
         assertEquals(2,attempts(learner));assertEquals(2,version(learner));
     }
 
+    private void awaitLockWaiters(int expected) throws InterruptedException {
+        long deadline=System.nanoTime()+TimeUnit.SECONDS.toNanos(15);
+        while (db.queryForObject("""
+                SELECT count(*) FROM pg_stat_activity WHERE datname=current_database() AND wait_event_type='Lock'
+                """,Integer.class)<expected) {
+            assertTrue(System.nanoTime()<deadline,"Expected "+expected+" sessions waiting on a lock");
+            Thread.sleep(20);
+        }
+    }
+
+    /**
+     * Version-0 race for a learner with no progress row yet. A holder transaction inserts the same
+     * placeholder row the service inserts, so both requests block on the unique key; rolling it back
+     * releases them together onto a learner who still has no progress.
+     */
+    private List<Reply> concurrentlyFromVersionZero(List<Map<String,Object>> bodies,String bearer,UUID learner)
+            throws Exception {
+        Fixture f=fixture();
+        try (var holder=dataSource.getConnection();var pool=Executors.newFixedThreadPool(bodies.size())) {
+            holder.setAutoCommit(false);
+            try (var statement=holder.prepareStatement(
+                    "INSERT INTO learning_progress(user_id,unit_id,state,version) VALUES (?,?,'not_started',0)")) {
+                statement.setObject(1,learner);statement.setObject(2,f.unitId());
+                assertEquals(1,statement.executeUpdate());
+            }
+            CountDownLatch start=new CountDownLatch(1);
+            List<Future<Reply>> futures=new ArrayList<>();
+            for (var body:bodies) futures.add(pool.submit(()->{start.await(10,TimeUnit.SECONDS);return submit(bearer,body);}));
+            start.countDown();
+            awaitLockWaiters(bodies.size());
+            holder.rollback();
+            List<Reply> replies=new ArrayList<>();
+            for (var future:futures) replies.add(future.get(15,TimeUnit.SECONDS));
+            return replies;
+        }
+    }
+
+    @Test void concurrentFirstAttemptRetryAtVersionZeroCommitsOnce() throws Exception {
+        Fixture f=fixture();
+        UUID learner=learner();
+        String bearer=token(learner);
+        UUID attemptId=v4();
+        var replies=concurrentlyFromVersionZero(
+            List.of(payload(attemptId,f.correctOptionId(),0),payload(attemptId,f.correctOptionId(),0)),bearer,learner);
+        JsonNode first=expect(replies.get(0),200,null),second=expect(replies.get(1),200,null);
+        assertEquals(first,second,"The losing request must replay the committed response");
+        assertEquals(attemptId.toString(),first.path("attemptId").asText());
+        assertEquals(1,first.path("progress").path("version").asLong());
+        assertEquals(1,attempts(learner));assertEquals(1,answers(learner));
+        assertEquals(1,progressRows(learner));assertEquals(1,version(learner));
+    }
+
+    @Test void concurrentReuseOfOneAttemptIdWithDifferentPayloadCommitsOnce() throws Exception {
+        Fixture f=fixture();
+        UUID learner=learner();
+        String bearer=token(learner);
+        UUID attemptId=v4();
+        var replies=concurrentlyFromVersionZero(
+            List.of(payload(attemptId,f.correctOptionId(),0),payload(attemptId,f.wrongOptionId(),0)),bearer,learner);
+        assertEquals(Set.of(200,409),Set.of(replies.get(0).status(),replies.get(1).status()));
+        Reply winner=replies.stream().filter(reply->reply.status()==200).findFirst().orElseThrow();
+        Reply loser=replies.stream().filter(reply->reply.status()==409).findFirst().orElseThrow();
+        expect(loser,409,"IDEMPOTENCY_KEY_REUSED");
+        assertEquals(1,attempts(learner));assertEquals(1,answers(learner));assertEquals(1,version(learner));
+        // The stored answer is the winner's, and only the winner's payload replays.
+        boolean winnerCorrect=winner.body().path("correct").asBoolean();
+        assertEquals(winnerCorrect,db.queryForObject("""
+            SELECT a.is_correct FROM learning_attempt_answers a JOIN learning_attempts t ON t.id=a.attempt_row_id
+            WHERE t.user_id=?""",Boolean.class,learner));
+        UUID winnerOption=winnerCorrect?f.correctOptionId():f.wrongOptionId();
+        UUID loserOption=winnerCorrect?f.wrongOptionId():f.correctOptionId();
+        assertEquals(winner.body(),expect(submit(bearer,payload(attemptId,winnerOption,0)),200,null));
+        expect(submit(bearer,payload(attemptId,loserOption,0)),409,"IDEMPOTENCY_KEY_REUSED");
+    }
+
+    @Test void archiveWaitingBehindAnInFlightAttemptLetsItCommitFirst() throws Exception {
+        Fixture f=fixture();
+        UUID learner=learner();
+        String bearer=token(learner);
+        expect(submit(bearer,payload(v4(),f.correctOptionId(),0)),200,null);
+        try (var lock=dataSource.getConnection();var pool=Executors.newFixedThreadPool(2)) {
+            lock.setAutoCommit(false);
+            try (var statement=lock.prepareStatement(
+                    "SELECT version FROM learning_progress WHERE user_id=? AND unit_id=? FOR UPDATE")) {
+                statement.setObject(1,learner);statement.setObject(2,f.unitId());
+                try (var rows=statement.executeQuery()) { assertTrue(rows.next()); }
+            }
+            // The attempt reads its snapshot (FOR SHARE on the unit) and then waits on the progress lock.
+            var attempt=pool.submit(()->submit(bearer,payload(v4(),f.wrongOptionId(),1)));
+            awaitLockWaiters(1);
+            // Archiving now has to wait for the attempt's share lock on the unit row.
+            var archive=pool.submit(()->db.update("UPDATE learning_units SET archived_at=now() WHERE id=?",f.unitId()));
+            awaitLockWaiters(2);
+            lock.commit();
+            JsonNode committed=expect(attempt.get(15,TimeUnit.SECONDS),200,null);
+            assertEquals(1,archive.get(15,TimeUnit.SECONDS));
+            assertEquals(2,committed.path("progress").path("version").asLong());
+            assertEquals(2,attempts(learner));assertEquals(2,answers(learner));assertEquals(2,version(learner));
+            // After the archive commits, new attempts are retired and write nothing.
+            expect(submit(bearer,payload(v4(),f.correctOptionId(),2)),410,"CONTENT_RETIRED");
+            assertEquals(2,attempts(learner));assertEquals(2,version(learner));
+        } finally {
+            db.update("UPDATE learning_units SET archived_at=NULL WHERE id=?",f.unitId());
+        }
+    }
+
+    @Test void attemptWaitingBehindAnInFlightArchiveIsRetiredWithoutWriting() throws Exception {
+        Fixture f=fixture();
+        UUID learner=learner();
+        String bearer=token(learner);
+        expect(submit(bearer,payload(v4(),f.correctOptionId(),0)),200,null);
+        try (var archive=dataSource.getConnection();var pool=Executors.newFixedThreadPool(1)) {
+            archive.setAutoCommit(false);
+            try (var statement=archive.prepareStatement("UPDATE learning_units SET archived_at=now() WHERE id=?")) {
+                statement.setObject(1,f.unitId());
+                assertEquals(1,statement.executeUpdate());
+            }
+            // The attempt's snapshot (FOR SHARE on the unit) waits for the uncommitted archive.
+            var attempt=pool.submit(()->submit(bearer,payload(v4(),f.wrongOptionId(),1)));
+            awaitLockWaiters(1);
+            archive.commit();
+            expect(attempt.get(15,TimeUnit.SECONDS),410,"CONTENT_RETIRED");
+            assertEquals(1,attempts(learner));assertEquals(1,answers(learner));assertEquals(1,version(learner));
+        } finally {
+            db.update("UPDATE learning_units SET archived_at=NULL WHERE id=?",f.unitId());
+        }
+    }
+
     @Test void retiredContentRejectsNewAttemptsButReplaysCommittedOnes() throws Exception {
         Fixture f=fixture();
         UUID learner=learner();

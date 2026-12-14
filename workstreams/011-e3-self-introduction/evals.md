@@ -663,3 +663,15 @@ Theo yêu cầu của chủ dự án, agent dựng stack Compose riêng `jalish-
 Lỗi tìm thấy và đã sửa trong script: API xóa cookie `XSRF-TOKEN` sau một số response; script nay lấy CSRF mới trước mỗi request ghi như web client. Ghi chú vận hành: chạy thử nhiều lần chạm giới hạn đăng nhập 15 phút (`RATE_LIMITED`); agent xóa `auth_rate_buckets` **chỉ trong DB thử**.
 
 Chưa làm: học thử trên UI và Narrator (chủ dự án tự làm), dọn stack (`docker compose -p jalish-trial -f infra/compose.yaml down -v`).
+
+## Test đồng thời cho POST attempt (khoảng trống T4 của AI tech review) — 14/12/2026
+
+Thêm bốn test trong `LearningAttemptPostgresTest`, không sửa code sản phẩm:
+- `concurrentFirstAttemptRetryAtVersionZeroCommitsOnce`: hai request cùng `attemptId`, cùng payload, learner chưa có progress. Hai request bị chặn cùng lúc trên placeholder version 0 (transaction giữ chỗ rồi rollback). Kết quả: cả hai 200 với body giống nhau, 1 attempt, version 1.
+- `concurrentReuseOfOneAttemptIdWithDifferentPayloadCommitsOnce`: cùng `attemptId`, khác đáp án. Kết quả: một 200, một 409 `IDEMPOTENCY_KEY_REUSED`, 1 attempt; đáp án lưu là của bên thắng, chỉ payload bên thắng replay được.
+- `archiveWaitingBehindAnInFlightAttemptLetsItCommitFirst`: archive chờ khóa `FOR SHARE` của attempt đang chạy. Attempt commit 200 trước, archive sau; attempt mới sau đó 410, không ghi.
+- `attemptWaitingBehindAnInFlightArchiveIsRetiredWithoutWriting`: attempt chờ archive chưa commit. Sau khi archive commit, attempt nhận 410 `CONTENT_RETIRED`, không ghi attempt/answer/progress.
+
+Đồng bộ bằng `pg_stat_activity` (`wait_event_type='Lock'`) để chắc các phiên thật sự tranh khóa trước khi thả.
+
+`mvn -B -o test -Dtest=LearningAttemptPostgresTest`: exit 0, 15/15. Full `mvn -B -o test`: exit 0, 43/43 (embedded PostgreSQL). Giới hạn: chưa đổi current revision đồng thời (chỉ archive unit); chưa chạy lặp nhiều lần để dò flaky; CI chờ PR của nhánh `codex/021-auto-night`.
