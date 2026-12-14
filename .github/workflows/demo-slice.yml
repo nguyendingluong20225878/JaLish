@@ -16,6 +16,8 @@ jobs:
       - run: node --test evals/check-repo-secrets.test.mjs
       - run: node evals/check-repo-secrets.mjs
       - run: node evals/check-compose-required-env.mjs
+      - name: Check trial import packet parse (no API, no Docker)
+        run: node evals/check-packet-parse.mjs
       - name: Check changed-line whitespace
         shell: bash
         env:

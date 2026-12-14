@@ -692,3 +692,23 @@ Test `coercibleJsonTypesAreRejectedBeforeWritingOrReplaying` kiểm các trườ
 - replay bị chặn với bản ép kiểu của payload đã commit.
 
 `mvn -B -o test`: exit 0, 44/44. CI chờ PR của nhánh `codex/021-auto-night`.
+
+## Kiểm tự động phần đọc packet của script nhập học thử — 15/12/2026
+
+Thêm `evals/check-packet-parse.mjs` và một bước mới trong job `credential-gate` (các bước khác giữ nguyên). Bước này chạy `import-packet-trial.ps1 -ParseOnly`, rồi so kết quả với một bộ đọc độc lập viết theo đúng logic của `SelfIntroductionPacketPostgresTest`:
+- 18 trường pair;
+- ba option theo thứ tự A/B/C, B đúng, kèm provenance;
+- explanation;
+- `sourceVersion`.
+
+Bước này cũng kiểm các bất biến mà dry run PostgreSQL kiểm (author, attribution, license, lemma, từ loại, `sourceKind`). Bước không gọi API, không cần Docker và không đọc secret.
+
+- Local: `node evals/check-packet-parse.mjs` exit 0, "Packet parse check passed: pair (18 fields), 3 options, explanation and packet-blob:a27d353… match".
+- Mutation check trên bản sửa tạm của script (đã khôi phục, `git status` sạch):
+  - đổi option đúng sang A: exit 1;
+  - đọc `displayJapanese` từ hàng `displayEnglish`: exit 1.
+- Giới hạn:
+  - Hai bộ đọc chỉ được chứng minh là khớp nhau; đúng sai của nội dung packet không được chứng minh.
+  - Phần gọi API của script (CSRF, thứ tự duyệt) vẫn chỉ được kiểm bằng lần chạy thật ngày 09/12/2026.
+  - Script đòi `-EditorEmail`/`-PublisherEmail` cả khi `-ParseOnly`, nên bước CI truyền địa chỉ `example.invalid` không dùng tới.
+  - CI chờ PR của nhánh `codex/021-auto-night`.
