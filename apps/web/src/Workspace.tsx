@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { authApi, AuthApiError } from './features/auth/api';
 import { contentApi } from './features/content/api';
+import { UnitRevisionReview } from './features/content/UnitRevisionReview';
 import type { Profile } from './features/auth/types';
 import { ProfileEditor } from './features/auth/ProfileEditor';
 import { SelfIntroductionPractice } from './features/learning/SelfIntroductionPractice';
@@ -141,6 +142,7 @@ export function Workspace() {
               {review.draft.status === 'approved' && <button disabled={busy} onClick={() => run(async () => { await contentApi.publish(review.draft); await loadReview(); }, 'Published.')}>Publish</button>}
             </div>
           </div></div>}
+        <UnitRevisionReview />
       </section>}
     </main>
   </div>;

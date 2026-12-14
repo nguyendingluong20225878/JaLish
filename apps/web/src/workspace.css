@@ -19,3 +19,5 @@
 .workspace-profile-fields{border:0;padding:0;margin:0;display:grid;gap:16px;min-width:0}
 @media(max-width:620px){.workspace-profile-grid{grid-template-columns:1fr}.workspace-profile-heading{display:block}.workspace-profile-heading span{display:block;margin-top:8px}}
 @media(max-width:620px){.workspace-header{display:block}.workspace-header nav{margin-top:12px;gap:12px}.workspace-main{padding-top:28px}.workspace-pair{grid-template-columns:1fr;gap:0}}
+.workspace-error{border:1px solid var(--danger);border-radius:8px;background:var(--danger-soft);padding:12px;color:var(--ink)}.workspace-unit{display:grid;grid-template-columns:minmax(120px,max-content) 1fr;gap:8px 18px;margin:0}.workspace-unit dt{font-weight:700}.workspace-unit dd{margin:0}.workspace-table-wrap{overflow-x:auto}.workspace-table{border-collapse:collapse;width:100%;font-size:15px}.workspace-table th,.workspace-table td{border-top:1px solid var(--line);padding:8px;text-align:left;vertical-align:top;overflow-wrap:anywhere}
+@media (max-width:600px){.workspace-unit{grid-template-columns:1fr}.workspace-unit dd{margin-bottom:8px}}
