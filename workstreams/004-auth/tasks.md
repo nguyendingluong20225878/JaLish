@@ -9,3 +9,5 @@
 - [ ] T007 — Remote CI JDK 21, review bảo mật độc lập và handoff.
 
 Chỉ Done khi eval tương ứng có bằng chứng và review. Không tự cấp role cao hoặc triển khai production.
+
+> Đối chiếu 14/12/2026: chưa task nào đủ eval + review để tick; trạng thái từng task và việc cần người xem [012 assessment](../012-status-audit/assessment.md).

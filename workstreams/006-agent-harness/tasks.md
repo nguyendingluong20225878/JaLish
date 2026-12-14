@@ -6,3 +6,5 @@
 - [ ] T004 — Evals local và CI trên commit của thay đổi này; review độc lập.
 
 Chỉ chuyển Done sau eval và review theo `docs/adlc/operating-model.md`. CI của commit cũ không đủ cho T004.
+
+> Đối chiếu 14/12/2026: chưa task nào đủ eval + review để tick; trạng thái từng task và việc cần người xem [012 assessment](../012-status-audit/assessment.md).

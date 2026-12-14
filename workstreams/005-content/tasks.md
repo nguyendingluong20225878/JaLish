@@ -9,3 +9,5 @@
 - [ ] T007 — Remote CI, review độc lập, handoff và xác định gate P1/P2 còn mở.
 
 Chỉ Done sau eval/review. 005 không tự cấp Publisher, không publish học liệu thật và không đổi nghĩa nội dung đã xuất bản khi chưa có người chịu trách nhiệm phê duyệt.
+
+> Đối chiếu 14/12/2026: chưa task nào đủ eval + review để tick; trạng thái từng task và việc cần người xem [012 assessment](../012-status-audit/assessment.md).
