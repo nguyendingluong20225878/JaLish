@@ -304,6 +304,39 @@ class LearningAttemptPostgresTest {
         assertEquals(1,version(learner));
     }
 
+    @Test void coercibleJsonTypesAreRejectedBeforeWritingOrReplaying() throws Exception {
+        Fixture f=fixture();
+        UUID learner=learner();
+        String bearer=token(learner);
+        UUID attemptId=v4();
+        var valid=payload(attemptId,f.correctOptionId(),0);
+        List<Object> notIntegers=new ArrayList<>(List.of("0",0.9,0.0,true,"1e0"));
+        notIntegers.add(null);
+        for (Object bad:notIntegers) {
+            var body=new LinkedHashMap<>(valid);body.put("baseVersion",bad);
+            expect(submit(bearer,body),400,"INVALID_ATTEMPT");
+        }
+        expect(send(bearer,f.activityId().toString(),
+            JSON.writeValueAsString(valid).replace("\"baseVersion\":0","\"baseVersion\":99999999999999999999")),
+            400,"INVALID_ATTEMPT");
+        for (String field:List.of("attemptId","unitRevisionId","activityRevisionId","pairRevisionId","selectedOptionId")) {
+            for (Object bad:List.of(42,true,List.of(valid.get(field).toString()),Map.of("id",valid.get(field).toString()))) {
+                var body=new LinkedHashMap<>(valid);body.put(field,bad);
+                expect(submit(bearer,body),400,"INVALID_ATTEMPT");
+            }
+        }
+        assertEquals(0,attempts(learner));assertEquals(0,answers(learner));assertEquals(0,progressRows(learner));
+
+        JsonNode committed=expect(submit(bearer,valid),200,null);
+        // A committed attemptId is not replayed for a coerced copy of its payload.
+        for (Object bad:List.of("0",0.0,false)) {
+            var body=new LinkedHashMap<>(valid);body.put("baseVersion",bad);
+            expect(submit(bearer,body),400,"INVALID_ATTEMPT");
+        }
+        assertEquals(committed,expect(submit(bearer,valid),200,null));
+        assertEquals(1,attempts(learner));assertEquals(1,answers(learner));assertEquals(1,version(learner));
+    }
+
     @Test void lostAckRetryReplaysAndStaleOrReusedKeysAreRejected(CapturedOutput output) throws Exception {
         Fixture f=fixture();
         UUID learner=learner();

@@ -26,6 +26,8 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/v1/learning/activities")
 public class LearningAttemptController {
+    private static final Set<String> UUID_FIELDS = Set.of("attemptId", "unitRevisionId",
+            "activityRevisionId", "pairRevisionId", "selectedOptionId");
     private static final Set<String> ATTEMPT_FIELDS = Set.of("attemptId", "unitRevisionId",
             "activityRevisionId", "pairRevisionId", "selectedOptionId", "baseVersion");
 
@@ -56,7 +58,7 @@ public class LearningAttemptController {
     @ApiResponses({
         @ApiResponse(responseCode="200",description="Committed result, or the same learner's committed result replayed for the same attemptId and payload",
                 content=@Content(mediaType="application/json",schema=@Schema(implementation=LearningAttemptService.Result.class))),
-        @ApiResponse(responseCode="400",description="Invalid JSON, attempt fields or option. Unknown attempt fields return INVALID_ATTEMPT.",
+        @ApiResponse(responseCode="400",description="Invalid JSON, attempt fields or option. Unknown attempt fields, non-string IDs and a baseVersion that is not a JSON integer (string, decimal, boolean, null) return INVALID_ATTEMPT; a string that is not a UUID returns INVALID_JSON.",
                 content=@Content(mediaType="application/json",schema=@Schema(implementation=ApiErrorResponse.class))),
         @ApiResponse(responseCode="401",description="Authentication required",
                 content=@Content(mediaType="application/json",schema=@Schema(implementation=ApiErrorResponse.class))),
@@ -82,6 +84,14 @@ public class LearningAttemptController {
         for (var fields = body.fieldNames(); fields.hasNext();) {
             if (!ATTEMPT_FIELDS.contains(fields.next())) throw new AuthProblem(400,"INVALID_ATTEMPT");
         }
+        // No Jackson coercion for this contract: IDs must be JSON strings and baseVersion a JSON integer,
+        // so "0", 0.9, true or null never become a valid attempt or replay a committed one.
+        for (String field : UUID_FIELDS) {
+            if (body.has(field) && !body.get(field).isTextual()) throw new AuthProblem(400,"INVALID_ATTEMPT");
+        }
+        JsonNode baseVersion = body.get("baseVersion");
+        if (baseVersion != null && !(baseVersion.isIntegralNumber() && baseVersion.canConvertToLong()))
+            throw new AuthProblem(400,"INVALID_ATTEMPT");
         AttemptRequest request = json.treeToValue(body, AttemptRequest.class);
         return attempts.submit(learner,activityId,new LearningAttemptService.Submit(request.attemptId(),
                 request.unitRevisionId(),request.activityRevisionId(),request.pairRevisionId(),request.selectedOptionId(),

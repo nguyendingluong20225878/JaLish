@@ -675,3 +675,20 @@ Thêm bốn test trong `LearningAttemptPostgresTest`, không sửa code sản ph
 Đồng bộ bằng `pg_stat_activity` (`wait_event_type='Lock'`) để chắc các phiên thật sự tranh khóa trước khi thả.
 
 `mvn -B -o test -Dtest=LearningAttemptPostgresTest`: exit 0, 15/15. Full `mvn -B -o test`: exit 0, 43/43 (embedded PostgreSQL). Giới hạn: chưa đổi current revision đồng thời (chỉ archive unit); chưa chạy lặp nhiều lần để dò flaky; CI chờ PR của nhánh `codex/021-auto-night`.
+
+## Siết kiểu JSON ở POST attempt (AI tech review T3) — 14/12/2026
+
+Lỗi thật trước khi sửa: Jackson ép `"baseVersion":"0"` thành `0`, nên request được ghi và trả 200. Đã xác nhận bằng cách chạy test mới trên controller cũ: exit 1, `expected 400 but was 200`.
+
+Sửa riêng trong `LearningAttemptController`, không đổi cấu hình Jackson toàn cục:
+- năm trường ID phải là chuỗi JSON;
+- `baseVersion` phải là số nguyên JSON nằm trong khoảng `long`.
+
+Sai một trong hai thì trả 400 `INVALID_ATTEMPT` trước khi ghi hoặc replay. Chuỗi không phải UUID vẫn trả `INVALID_JSON` như trước. Request hợp lệ không đổi hành vi. Đã cập nhật mô tả 400 trong OpenAPI và [spec](spec.md). Client DTO không đổi vì đã gửi đúng kiểu.
+
+Test `coercibleJsonTypesAreRejectedBeforeWritingOrReplaying` kiểm các trường hợp sau:
+- `baseVersion` là `"0"`, `0.9`, `0.0`, `true`, `"1e0"`, `null`, hoặc số vượt `long`;
+- trường ID là số, boolean, mảng hoặc object;
+- replay bị chặn với bản ép kiểu của payload đã commit.
+
+`mvn -B -o test`: exit 0, 44/44. CI chờ PR của nhánh `codex/021-auto-night`.
